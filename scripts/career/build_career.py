@@ -33,8 +33,9 @@ LOCK = HERE / "ids.lock.json"
 
 sys.path.insert(0, str(HERE))
 import applied_ai  # noqa: E402
+import full_stack_developer  # noqa: E402
 
-ROADMAPS = [applied_ai]
+ROADMAPS = [applied_ai, full_stack_developer]
 ID = re.compile(r"^[a-z0-9][a-z0-9.-]{0,60}$")
 LINK_KINDS = ("concept", "block", "resource")
 EVALUABLE = ("concepts", "blocks", "assessments")
