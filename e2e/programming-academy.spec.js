@@ -201,6 +201,7 @@ test("proyecto: requisitos, enlaces validados, rúbrica y entrega que cuenta par
   await expect(page.locator("#pa-repo-error")).toBeEmpty();
   await expect(page.locator("#pa-demo-error")).toBeEmpty();
   await expect(page.getByLabel("Demo publicada")).not.toHaveAttribute("aria-invalid", "true");
+  await expect(page.locator("#pa-demo-hint").getByRole("link", { name: /abrir/ })).toHaveAttribute("href", "https://ana.github.io/recetas/");
   // El teclado vuelve a la opción elegida de la rúbrica tras guardarla
   await page.locator(`[data-pa-rubric="${recetas.rubric[0].id}"][value="3"]`).check();
   await expect(page.locator(`#pa-rub-${recetas.rubric[0].id}-3`)).toBeFocused();
@@ -209,6 +210,14 @@ test("proyecto: requisitos, enlaces validados, rúbrica y entrega que cuenta par
   await expect(page.locator("#pa-project-state")).toContainText("Entregado el");
   await expect(page.locator(".pa-hero .pa-badge")).toHaveText("Entregado");
 
+  // Vaciar la demo de un proyecto entregado lo devuelve a «En curso» sin repintar el formulario
+  await page.getByLabel("Demo publicada").fill("");
+  await page.getByLabel("Repositorio en GitHub").click();
+  await expect(page.locator(".pa-hero .pa-badge")).toHaveText("En curso");
+  await expect(page.getByRole("button", { name: "Marcar como entregado" })).toBeVisible();
+  await page.getByLabel("Demo publicada").fill("https://ana.github.io/recetas/");
+  await page.getByRole("button", { name: "Marcar como entregado" }).click();
+  await expect(page.locator(".pa-hero .pa-badge")).toHaveText("Entregado");
   // Tras recargar sigue igual, y el módulo lo cuenta
   await page.reload();
   await expect(page.getByLabel("Repositorio en GitHub")).toHaveValue("https://github.com/ana/recetas");

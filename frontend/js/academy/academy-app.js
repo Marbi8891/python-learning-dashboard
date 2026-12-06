@@ -330,6 +330,12 @@ function lessonView(roadmap, module, lesson) {
     </article>`;
 }
 
+const savedLink = (url) => (url ? ` Guardado: ${external(url, "abrir")}.` : "");
+const DELIVER_BUTTON = Object.freeze({
+  deliver: { text: "Marcar como entregado", className: "btn btn--success" },
+  reopen: { text: "Volver a abrir la entrega", className: "btn btn--ghost" },
+});
+
 function projectView(roadmap, module, project) {
   const saved = projectOf(academy, project.id);
   const status = projectStatus(academy, project);
@@ -340,7 +346,7 @@ function projectView(roadmap, module, project) {
     const error = urlErrors.find((e) => e.project === project.id && e.kind === kind);
     return `<div class="pa-field"><label for="pa-${kind}">${label}</label>
         <input type="url" id="pa-${kind}" name="${kind}" inputmode="url" autocomplete="url" maxlength="${LIMITS.url}" placeholder="https://" value="${escapeHtml(error ? error.value : value)}" data-pa-url="${kind}" aria-describedby="pa-${kind}-hint pa-${kind}-error"${error ? ' aria-invalid="true"' : ""}>
-        <p class="pa-muted" id="pa-${kind}-hint">${hint}${value ? ` Guardado: ${external(value, "abrir")}.` : ""}</p>
+        <p class="pa-muted" id="pa-${kind}-hint">${hint}<span data-pa-saved="${kind}">${savedLink(value)}</span></p>
         <p class="pa-error" id="pa-${kind}-error" role="alert">${error ? `${escapeHtml(error.problem)} No se ha guardado.` : ""}</p></div>`;
   };
   const checks = project.requirements
@@ -382,7 +388,7 @@ function projectView(roadmap, module, project) {
           <p class="pa-muted">Sé sincero: sirve para que veas qué repasar, no da puntos.</p>${rubric}</section>
         <section class="course-section pa-complete" aria-labelledby="pa-deliver"><h2 class="section-title" id="pa-deliver">Entrega</h2>
           <p class="pa-project-state" id="pa-project-state" role="status" tabindex="-1">${state}</p>
-          <button class="btn ${delivered ? "btn--ghost" : "btn--success"}" type="submit" data-deliver="${delivered ? "reopen" : "deliver"}">${delivered ? "Volver a abrir la entrega" : "Marcar como entregado"}</button></section>
+          <button class="${DELIVER_BUTTON[delivered ? "reopen" : "deliver"].className}" type="submit" data-deliver="${delivered ? "reopen" : "deliver"}">${DELIVER_BUTTON[delivered ? "reopen" : "deliver"].text}</button></section>
       </form>
       ${resources ? `<section class="course-section" aria-labelledby="pa-ref"><h2 class="section-title" id="pa-ref">Referencia</h2><p class="pa-muted">El enunciado de arriba es de PLD. Si quieres comparar, este es un proyecto parecido de otra plataforma.</p><ul class="pa-resources">${resources}</ul></section>` : ""}
       <nav class="pa-pager" aria-label="Volver"><a href="${moduleHref(roadmap, module)}#pa-projects">← Proyectos del módulo</a></nav>
@@ -545,9 +551,26 @@ function updateUrlField(projectId, input) {
   else input.removeAttribute("aria-invalid");
   const box = $(`#pa-${kind}-error`);
   if (box) box.textContent = error ? `${error.problem} No se ha guardado.` : "";
+  const saved = root().querySelector(`[data-pa-saved="${kind}"]`);
+  if (saved) saved.innerHTML = savedLink(projectOf(academy, projectId)[kind]);
   const project = index.projects.get(projectId);
+  if (!project) return;
+  // Estado, insignia y botón de entrega, cambiando atributos y texto: el botón sigue en su sitio (un clic en
+  // curso no se pierde)
+  const status = projectStatus(academy, project);
+  const badge = root().querySelector(".pa-hero .pa-badge");
+  if (badge) badge.outerHTML = projectBadge(status);
+  // Solo de «reabrir» a «entregar»: al revés, el clic que provocó este cambio pediría reabrir lo que el alumno
+  // quería entregar (vaciar la demo y volver a escribirla conserva la fecha de entrega)
+  const mode = status === "delivered" ? "reopen" : "deliver";
+  const button = root().querySelector("[data-deliver]");
+  if (button && mode === "deliver" && button.dataset.deliver !== mode) {
+    button.dataset.deliver = mode;
+    button.className = DELIVER_BUTTON[mode].className;
+    button.textContent = DELIVER_BUTTON[mode].text;
+  }
   const state = $("#pa-project-state");
-  if (project && state && projectStatus(academy, project) !== "delivered") {
+  if (state && status !== "delivered") {
     const missing = projectMissing(academy, project);
     state.textContent = missing.length ? `Para entregarlo: ${missing.join(" ")}` : "Todo listo para entregar.";
   }
