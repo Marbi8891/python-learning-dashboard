@@ -1,0 +1,54 @@
+{
+ "roadmaps": [
+  "full-stack",
+  "frontend",
+  "backend",
+  "python-developer",
+  "data-analyst",
+  "data-engineer",
+  "ai-engineer",
+  "cybersecurity-developer"
+ ],
+ "modules": [
+  "fs-fundamentos",
+  "fs-html-css",
+  "fs-javascript",
+  "fs-js-avanzado",
+  "fs-react",
+  "fs-backend",
+  "fs-proyectos",
+  "fs-profesional"
+ ],
+ "skills": [
+  "web-basics",
+  "cli-git",
+  "html",
+  "css-layout",
+  "js-basics",
+  "dom-events",
+  "problem-solving"
+ ],
+ "lessons": [
+  "fs1-web",
+  "fs1-internet",
+  "fs1-terminal",
+  "fs1-git",
+  "fs1-html",
+  "fs1-css",
+  "fs1-flexbox",
+  "fs1-js-basics",
+  "fs1-dom",
+  "fs1-events",
+  "fs1-problemas"
+ ],
+ "tests": [
+  "fs1-test"
+ ],
+ "projects": [
+  "fs1-p-recetas",
+  "fs1-p-landing",
+  "fs1-p-ppt",
+  "fs1-p-pizarra",
+  "fs1-p-calculadora"
+ ]
+}

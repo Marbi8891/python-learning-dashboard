@@ -43,6 +43,7 @@ import { initLearnSync, loadLearningContent } from "./learn/learn-store.js";
 import { initPlannerSync } from "./learn/planner-store.js";
 import { initCareerSync } from "./career/career-store.js";
 import { initCyberSync } from "./cybersecurity-store.js";
+import { initAcademySync } from "./academy/academy-store.js";
 import { lightDismiss } from "./dialogs.js";
 import { watchMeters } from "./meters.js";
 import { initPrefs } from "./prefs.js";
@@ -69,6 +70,8 @@ const ZONE_LOADERS = {
   excel: (load) => load("./excel/course.js"),
   // Mi Carrera en IA (DEC-012): el itinerario profesional, solo en sus rutas
   career: (load) => load("./career/career-app.js"),
+  // Academia de programación (DEC-022): rutas como Full Stack, solo en sus rutas
+  academy: (load) => load("./academy/academy-app.js"),
   cyber: (load) =>
     load("./cybersecurity.js").then((module) => {
       module.initCyber();
@@ -148,6 +151,7 @@ const EXCEL_ROUTE = "#/academia/excel";
 const EXCEL_ALIAS = "#/excel-academy"; // nombre alternativo: se reescribe a EXCEL_ROUTE
 const CYBER_ROUTE = "#/ciberseguridad";
 const CAREER_ROUTE = "#/carrera";
+const ACADEMY_ROUTE = "#/academia"; // Academia de programación; #/academia/excel va antes, a su zona
 const mobile = window.matchMedia("(max-width: 900px)");
 
 const content = {
@@ -501,6 +505,8 @@ const VIEWS = {
   // Excel profesional se pinta solo (openExcel): tiene ejercicios a medio escribir que no se deben repintar
   excel: { element: "#excel-view", title: "Excel profesional · Python Learning Dashboard", focus: null, render: null },
   career: { element: "#career-view", title: "Mi Carrera en IA · Python Learning Dashboard", focus: null, render: null },
+  // La academia se pinta sola (openAcademy): tiene notas y quizzes a medio responder
+  academy: { element: "#academy-view", title: "Academia de programación · Python Learning Dashboard", focus: null, render: null },
   // Página no encontrada (NAV-01) o contenido que no se pudo cargar
   notfound: { element: "#notfound-view", title: () => content.statusTitle, focus: "#notfound-title", render: () => content.statusHtml },
 };
@@ -530,7 +536,7 @@ function updatePrivateNav() {
 }
 
 /** Entrada del menú que corresponde a la vista actual. */
-const NAV_OF_VIEW = { plans: "planes", cyber: "cyber", home: "pcap-curso", lesson: "pcap-curso", certificate: "pcap-curso", pcap: "pcap", daw: "daw", excel: "excel", career: "carrera", profile: "progreso", private: "panel" };
+const NAV_OF_VIEW = { plans: "planes", cyber: "cyber", home: "pcap-curso", lesson: "pcap-curso", certificate: "pcap-curso", pcap: "pcap", daw: "daw", excel: "excel", career: "carrera", academy: "academia", profile: "progreso", private: "panel" };
 
 function updateSiteNav() {
   const key = content.view === "learn" ? learnNavKey(location.hash) : NAV_OF_VIEW[content.view];
@@ -757,6 +763,12 @@ function navigate({ moveFocus = true } = {}) {
     if (awaitZone("excel", moveFocus)) return;
     showPage("excel", { moveFocus: false });
     zones.excel.openExcel(location.hash, { moveFocus });
+    return;
+  }
+  if (location.hash === ACADEMY_ROUTE || location.hash.startsWith(`${ACADEMY_ROUTE}/`)) {
+    if (awaitZone("academy", moveFocus)) return;
+    showPage("academy", { moveFocus: false });
+    zones.academy.openAcademy(location.hash, { moveFocus });
     return;
   }
   if (location.hash === CAREER_ROUTE || location.hash.startsWith(`${CAREER_ROUTE}/`)) {
@@ -1002,11 +1014,13 @@ async function init() {
     zones.daw?.refreshDaw();
     zones.excel?.refreshExcel();
     zones.career?.refreshCareer(); // las competencias usan la práctica de los cursos de DAW
+  zones.academy?.refreshAcademy();
   });
   initLearnSync();
   initPlannerSync();
   initCareerSync();
   initCyberSync();
+  initAcademySync();
   const flash = takeFlash(); // aviso tras cerrar sesión o borrar la cuenta
   if (flash) showToast(flash);
   restoreSession();
