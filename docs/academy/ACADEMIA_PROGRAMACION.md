@@ -86,6 +86,9 @@ Por eso, y porque PLD tiene planes de pago:
   cursos; se resolvería para todos a la vez escuchando el evento `storage` de la limpieza. Del mismo modo, cada
   pestaña sube su propia copia: si otra pestaña guardó una nota en el navegador y se cerró antes de subirla,
   cerrar sesión desde esta puede borrarla. Es el modelo de sincronización común (sync-gate, uploader).
+- Cada entrega de proyecto se fusiona entera (gana la más reciente): si en dos dispositivos se edita a la vez la
+  misma entrega, un campo cambiado solo en la copia más antigua se pierde. Si hiciera falta, se fusionaría campo a
+  campo con fecha propia.
 
 ## 5. Ampliar la ruta
 

@@ -330,6 +330,13 @@ function lessonView(roadmap, module, lesson) {
     </article>`;
 }
 
+/** Texto del estado de la entrega (texto plano: quien lo pinta en HTML lo escapa). */
+function projectStateText(project) {
+  if (projectStatus(academy, project) === "delivered") return `Entregado el ${new Date(projectOf(academy, project.id).delivered).toLocaleDateString("es-ES")}.`;
+  const missing = projectMissing(academy, project);
+  return missing.length ? `Para entregarlo: ${missing.join(" ")}` : "Todo listo para entregar.";
+}
+
 const savedLink = (url) => (url ? ` Guardado: ${external(url, "abrir")}.` : "");
 const DELIVER_BUTTON = Object.freeze({
   deliver: { text: "Marcar como entregado", className: "btn btn--success" },
@@ -365,11 +372,7 @@ function projectView(roadmap, module, project) {
     .join("");
   const skills = project.skills.map((id) => escapeHtml(index.skills.get(id)?.title ?? id)).join(", ");
   const after = index.lessons.get(project.after);
-  const state = delivered
-    ? `Entregado el ${escapeHtml(new Date(saved.delivered).toLocaleDateString("es-ES"))}.`
-    : missing.length
-      ? `Para entregarlo: ${missing.map(escapeHtml).join(" ")}`
-      : "Todo listo para entregar.";
+  const state = escapeHtml(projectStateText(project));
   return `${crumbs([{ href: BASE, label: "Academia" }, { href: `${BASE}/${roadmap.id}`, label: roadmap.title }, { href: moduleHref(roadmap, module), label: module.title }, { label: project.title }])}
     <article class="pa-project" lang="es">
       <header class="course-hero pa-hero"><p class="eyebrow">Proyecto · ${projectBadge(status)}</p>
@@ -533,9 +536,13 @@ function onChange(event) {
   if (el.dataset.paCheck) setProjectCheck(academy, id, el.dataset.paCheck, el.checked);
   else if (el.dataset.paRubric) setProjectRubric(academy, id, el.dataset.paRubric, Number(el.value));
   else if (el.dataset.paUrl) {
+    const project = index.projects.get(id);
+    const wasDelivered = project && projectStatus(academy, project) === "delivered";
+    // Una entrega que deja de estar completa se reabre: la fecha de entrega no sobrevive a un enlace borrado
+    if (saveUrl(id, el) && wasDelivered && projectMissing(academy, project).length) deliverProject(academy, project, false);
     // Sin repintar: este change llega al salir del campo, a veces por pulsar «Marcar como entregado», y
     // sustituir el formulario en ese momento haría que el navegador perdiera el clic
-    if (saveUrl(id, el)) saveAcademy();
+    saveAcademy();
     updateUrlField(id, el);
     return;
   } else return;
@@ -560,20 +567,15 @@ function updateUrlField(projectId, input) {
   const status = projectStatus(academy, project);
   const badge = root().querySelector(".pa-hero .pa-badge");
   if (badge) badge.outerHTML = projectBadge(status);
-  // Solo de «reabrir» a «entregar»: al revés, el clic que provocó este cambio pediría reabrir lo que el alumno
-  // quería entregar (vaciar la demo y volver a escribirla conserva la fecha de entrega)
   const mode = status === "delivered" ? "reopen" : "deliver";
   const button = root().querySelector("[data-deliver]");
-  if (button && mode === "deliver" && button.dataset.deliver !== mode) {
+  if (button && button.dataset.deliver !== mode) {
     button.dataset.deliver = mode;
     button.className = DELIVER_BUTTON[mode].className;
     button.textContent = DELIVER_BUTTON[mode].text;
   }
   const state = $("#pa-project-state");
-  if (state && status !== "delivered") {
-    const missing = projectMissing(academy, project);
-    state.textContent = missing.length ? `Para entregarlo: ${missing.join(" ")}` : "Todo listo para entregar.";
-  }
+  if (state) state.textContent = projectStateText(project);
 }
 
 /** Guarda un enlace si ha cambiado. false si no es válido (el error queda en urlErrors y se pinta). */
@@ -592,7 +594,9 @@ function onSubmit(event) {
     event.preventDefault();
     const item = index.projects.get(project.dataset.paProject);
     if (!item) return;
-    const reopen = project.querySelector("[data-deliver]")?.dataset.deliver === "reopen";
+    // La acción del botón tal como estaba al pulsarlo: el blur del enlace puede cambiarlo antes del submit
+    const reopen = (pendingAction ?? project.querySelector("[data-deliver]")?.dataset.deliver) === "reopen";
+    pendingAction = null;
     // Un enlace escrito y sin salir del campo (Intro) también cuenta al entregar; reabrir no depende de él
     const urls = [...project.querySelectorAll("[data-pa-url]")];
     const urlsOk = urls.map((input) => saveUrl(item.id, input)).every(Boolean);
@@ -626,6 +630,13 @@ function onSubmit(event) {
 }
 
 let pendingNote = null;
+/** Acción del botón de entrega en el momento de pulsarlo (antes de que el blur de un enlace lo actualice). */
+let pendingAction = null;
+function rememberAction(event) {
+  if (event.type === "keydown" && event.key !== "Enter" && event.key !== " ") return;
+  // Solo cuenta si se pulsa el propio botón; cualquier otra pulsación borra lo recordado
+  pendingAction = event.target.closest?.("[data-deliver]")?.dataset.deliver ?? null;
+}
 
 /** Guarda ya la nota que se está escribiendo (al salir del campo o de la lección). */
 function flushNote() {
@@ -664,6 +675,8 @@ export function openAcademy(hash, { moveFocus = true } = {}) {
     view.addEventListener("submit", onSubmit);
     view.addEventListener("input", onInput);
     view.addEventListener("change", onChange);
+    view.addEventListener("pointerdown", rememberAction, true);
+    view.addEventListener("keydown", rememberAction, true);
     window.addEventListener("pagehide", flushNote);
     view.addEventListener("focusout", (event) => {
       if (event.target.id === "pa-note") flushNote();

@@ -59,8 +59,10 @@ jobs:
           # El registro de ids de la rama base: un PR no puede quitar un id del registro y del catálogo a la vez.
           # Si la rama base aún no tiene registro (primera publicación), se compara con uno vacío.
           git fetch --no-tags --depth=1 origin "$BASE_REF"
-          # Solo un registro que no existe en la base cuenta como vacío; cualquier otro error de lectura hace fallar el paso.
-          if git cat-file -e "FETCH_HEAD:scripts/academy/ids.lock.json" 2>/dev/null; then
+          # Solo un registro que no existe en la base cuenta como vacío. ls-tree lista la ruta si existe y falla
+          # (y con él el paso, bash -e) si no puede leer el árbol; git show también falla si no lee el objeto.
+          listed=$(git ls-tree --name-only FETCH_HEAD scripts/academy/ids.lock.json)
+          if [ -n "$listed" ]; then
             git show "FETCH_HEAD:scripts/academy/ids.lock.json" > "$RUNNER_TEMP/base-lock.json"
           else
             : > "$RUNNER_TEMP/base-lock.json"

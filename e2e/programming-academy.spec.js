@@ -210,11 +210,13 @@ test("proyecto: requisitos, enlaces validados, rúbrica y entrega que cuenta par
   await expect(page.locator("#pa-project-state")).toContainText("Entregado el");
   await expect(page.locator(".pa-hero .pa-badge")).toHaveText("Entregado");
 
-  // Vaciar la demo de un proyecto entregado lo devuelve a «En curso» sin repintar el formulario
+  // Vaciar la demo de un proyecto entregado reabre la entrega, sin repintar el formulario
   await page.getByLabel("Demo publicada").fill("");
   await page.getByLabel("Repositorio en GitHub").click();
   await expect(page.locator(".pa-hero .pa-badge")).toHaveText("En curso");
+  await expect(page.locator("#pa-project-state")).toContainText("Falta el enlace a la demo");
   await expect(page.getByRole("button", { name: "Marcar como entregado" })).toBeVisible();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("pld:academy")).projects["fs1-p-recetas"].delivered)).toBeNull();
   await page.getByLabel("Demo publicada").fill("https://ana.github.io/recetas/");
   await page.getByRole("button", { name: "Marcar como entregado" }).click();
   await expect(page.locator(".pa-hero .pa-badge")).toHaveText("Entregado");
