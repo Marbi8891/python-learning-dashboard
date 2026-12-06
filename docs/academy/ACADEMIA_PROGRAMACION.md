@@ -83,7 +83,9 @@ Por eso, y porque PLD tiene planes de pago:
 ### Deuda conocida
 - Cerrar sesión con otra pestaña abierta: esa pestaña conserva el documento en memoria y, si el alumno sigue
   usándola, vuelve a escribir `pld:academy` en este navegador (no en la cuenta). Pasa igual con el resto de
-  cursos; se resolvería para todos a la vez escuchando el evento `storage` de la limpieza.
+  cursos; se resolvería para todos a la vez escuchando el evento `storage` de la limpieza. Del mismo modo, cada
+  pestaña sube su propia copia: si otra pestaña guardó una nota en el navegador y se cerró antes de subirla,
+  cerrar sesión desde esta puede borrarla. Es el modelo de sincronización común (sync-gate, uploader).
 
 ## 5. Ampliar la ruta
 

@@ -112,6 +112,8 @@ export function projectUrlProblem(kind, value) {
 
 const cleanUrl = (kind, value) => (typeof value === "string" && value.trim() && !projectUrlProblem(kind, value) ? new URL(value.trim()).href : "");
 
+const PROJECT_KEYS = new Set(["checks", "repo", "demo", "rubric", "delivered", "at"]);
+
 function cleanProject(p) {
   if (!isObject(p) || !isIso(p.at) || !(p.delivered === null || p.delivered === undefined || isIso(p.delivered))) return null;
   const checks = Array.isArray(p.checks) ? [...new Set(p.checks.filter(isId))].slice(0, LIMITS.items) : [];
@@ -121,7 +123,9 @@ function cleanProject(p) {
       if (Object.keys(rubric).length >= LIMITS.items) break;
       if (isId(id) && [1, 2, 3].includes(level)) rubric[id] = level;
     }
-  return { checks, repo: cleanUrl("repo", p.repo), demo: cleanUrl("demo", p.demo), rubric, delivered: p.delivered ?? null, at: p.at };
+  // Campos que esta versión no conoce (p. ej. comentarios de un mentor en una versión futura): se conservan (DEC-007)
+  const extra = Object.fromEntries(Object.entries(p).filter(([key]) => !PROJECT_KEYS.has(key) && EXTRA_KEY.test(key)));
+  return { ...extra, checks, repo: cleanUrl("repo", p.repo), demo: cleanUrl("demo", p.demo), rubric, delivered: p.delivered ?? null, at: p.at };
 }
 
 /** Valida un documento que llega de fuera (localStorage o la cuenta). Conserva los bloques que no conoce. */
@@ -246,7 +250,7 @@ export function projectMissing(doc, project) {
   if (pending) missing.push(pending === 1 ? "Falta 1 requisito por comprobar." : `Faltan ${pending} requisitos por comprobar.`);
   if (!p.repo) missing.push("Falta el enlace al repositorio de GitHub.");
   if (project.demo && !p.demo) missing.push("Falta el enlace a la demo publicada.");
-  const unrated = project.rubric.filter((c) => !p.rubric[c.id]).length;
+  const unrated = project.rubric.filter((c) => !own(p.rubric, c.id)).length;
   if (unrated) missing.push(unrated === 1 ? "Falta 1 criterio de la rúbrica por autoevaluar." : `Faltan ${unrated} criterios de la rúbrica por autoevaluar.`);
   return missing;
 }

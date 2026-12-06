@@ -200,6 +200,10 @@ test("proyecto: requisitos, enlaces validados, rúbrica y entrega que cuenta par
   await page.getByLabel("Demo publicada").focus();
   await expect(page.locator("#pa-repo-error")).toBeEmpty();
   await expect(page.locator("#pa-demo-error")).toBeEmpty();
+  await expect(page.getByLabel("Demo publicada")).not.toHaveAttribute("aria-invalid", "true");
+  // El teclado vuelve a la opción elegida de la rúbrica tras guardarla
+  await page.locator(`[data-pa-rubric="${recetas.rubric[0].id}"][value="3"]`).check();
+  await expect(page.locator(`#pa-rub-${recetas.rubric[0].id}-3`)).toBeFocused();
   for (const c of recetas.rubric) await page.locator(`[data-pa-rubric="${c.id}"][value="3"]`).check();
   await page.getByRole("button", { name: "Marcar como entregado" }).click();
   await expect(page.locator("#pa-project-state")).toContainText("Entregado el");
@@ -211,10 +215,12 @@ test("proyecto: requisitos, enlaces validados, rúbrica y entrega que cuenta par
   await expect(page.locator(`[data-pa-rubric="${recetas.rubric[0].id}"][value="3"]`)).toBeChecked();
   await page.goto("/#/academia/full-stack/fs-fundamentos");
   await expect(page.locator(".pa-facts")).toContainText("1 de 5");
-  // Reabrir la entrega
+  // Reabrir la entrega aunque haya un enlace a medio escribir que no vale (no se guarda)
   await page.goto(PROJECT);
+  await page.getByLabel("Demo publicada").fill("no es una url");
   await page.getByRole("button", { name: "Volver a abrir la entrega" }).click();
   await expect(page.locator(".pa-hero .pa-badge")).toHaveText("En curso");
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("pld:academy")).projects["fs1-p-recetas"].demo)).toBe("https://ana.github.io/recetas/");
 });
 
 for (const colorScheme of ["light", "dark"]) {

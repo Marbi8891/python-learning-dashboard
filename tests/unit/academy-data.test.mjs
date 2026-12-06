@@ -346,3 +346,15 @@ test("proyectos: la fusión se queda con la versión más reciente de cada entre
   assert.equal(projectOf(a, "fs1-p-ppt").repo, "https://github.com/alumna/ppt");
   assert.equal(mergeAcademy(a, JSON.parse(JSON.stringify(a))), false);
 });
+
+test("proyectos: un criterio sin valorar con id «constructor» sigue faltando y los campos desconocidos se conservan", () => {
+  const doc = emptyAcademy();
+  const project = { id: "p-raro", demo: false, requirements: [{ id: "a", text: "A" }], rubric: [{ id: "constructor", title: "C", good: "G" }] };
+  setProjectCheck(doc, project.id, "a", true, T1);
+  setProjectUrl(doc, project.id, "repo", "https://github.com/ana/raro", T1);
+  assert.match(projectMissing(doc, project).join(" "), /rúbrica/);
+  assert.equal(deliverProject(doc, project, true, T1).length, 1);
+  const clean = cleanAcademy({ projects: { "fs1-p-ppt": { checks: [], repo: "", demo: "", rubric: {}, delivered: null, at: T1.toISOString(), mentorFeedback: { ok: true }, "mal campo": 1 } } });
+  assert.deepEqual(clean.projects["fs1-p-ppt"].mentorFeedback, { ok: true });
+  assert.equal(clean.projects["fs1-p-ppt"]["mal campo"], undefined);
+});

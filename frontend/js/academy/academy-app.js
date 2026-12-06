@@ -350,7 +350,7 @@ function projectView(roadmap, module, project) {
     .map(
       (c) => `<fieldset class="pa-question"><legend>${escapeHtml(c.title)}</legend><p class="pa-muted">Conseguido: ${renderInline(c.good)}</p>
         <div class="pa-levels">${Object.entries(RUBRIC_LEVELS)
-          .map(([level, text]) => `<label class="pa-option"><input type="radio" name="rub-${escapeHtml(c.id)}" value="${level}" data-pa-rubric="${escapeHtml(c.id)}"${saved.rubric[c.id] === Number(level) ? " checked" : ""}> <span>${text}</span></label>`)
+          .map(([level, text]) => `<label class="pa-option"><input type="radio" id="pa-rub-${escapeHtml(c.id)}-${level}" name="rub-${escapeHtml(c.id)}" value="${level}" data-pa-rubric="${escapeHtml(c.id)}"${saved.rubric[c.id] === Number(level) ? " checked" : ""}> <span>${text}</span></label>`)
           .join("")}</div></fieldset>`,
     )
     .join("");
@@ -527,10 +527,30 @@ function onChange(event) {
   if (el.dataset.paCheck) setProjectCheck(academy, id, el.dataset.paCheck, el.checked);
   else if (el.dataset.paRubric) setProjectRubric(academy, id, el.dataset.paRubric, Number(el.value));
   else if (el.dataset.paUrl) {
-    if (!saveUrl(id, el)) return repaint();
+    // Sin repintar: este change llega al salir del campo, a veces por pulsar «Marcar como entregado», y
+    // sustituir el formulario en ese momento haría que el navegador perdiera el clic
+    if (saveUrl(id, el)) saveAcademy();
+    updateUrlField(id, el);
+    return;
   } else return;
   saveAcademy();
   repaint();
+}
+
+/** Pinta en su sitio el resultado de guardar un enlace: error, marca de inválido, enlace guardado y estado. */
+function updateUrlField(projectId, input) {
+  const kind = input.dataset.paUrl;
+  const error = urlErrors.find((e) => e.project === projectId && e.kind === kind);
+  if (error) input.setAttribute("aria-invalid", "true");
+  else input.removeAttribute("aria-invalid");
+  const box = $(`#pa-${kind}-error`);
+  if (box) box.textContent = error ? `${error.problem} No se ha guardado.` : "";
+  const project = index.projects.get(projectId);
+  const state = $("#pa-project-state");
+  if (project && state && projectStatus(academy, project) !== "delivered") {
+    const missing = projectMissing(academy, project);
+    state.textContent = missing.length ? `Para entregarlo: ${missing.join(" ")}` : "Todo listo para entregar.";
+  }
 }
 
 /** Guarda un enlace si ha cambiado. false si no es válido (el error queda en urlErrors y se pinta). */
@@ -550,9 +570,11 @@ function onSubmit(event) {
     const item = index.projects.get(project.dataset.paProject);
     if (!item) return;
     const reopen = project.querySelector("[data-deliver]")?.dataset.deliver === "reopen";
-    // Un enlace escrito y sin salir del campo (Intro) también cuenta
-    const urlsOk = [...project.querySelectorAll("[data-pa-url]")].map((input) => saveUrl(item.id, input)).every(Boolean);
-    const missing = urlsOk ? deliverProject(academy, item, !reopen) : ["Corrige los enlaces marcados."];
+    // Un enlace escrito y sin salir del campo (Intro) también cuenta al entregar; reabrir no depende de él
+    const urls = [...project.querySelectorAll("[data-pa-url]")];
+    const urlsOk = urls.map((input) => saveUrl(item.id, input)).every(Boolean);
+    for (const input of urls) updateUrlField(item.id, input); // que el repintado no conserve marcas viejas
+    const missing = reopen ? deliverProject(academy, item, false) : urlsOk ? deliverProject(academy, item, true) : ["Corrige los enlaces marcados."];
     saveAcademy();
     repaint();
     const state = $("#pa-project-state");
