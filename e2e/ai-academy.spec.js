@@ -88,6 +88,8 @@ test("el progreso se guarda en la cuenta y vuelve tras cerrar sesión", async ({
 
   await page.locator("#account-button").click();
   await page.locator("#account-dialog").getByRole("button", { name: "Cerrar sesión" }).click();
+  // Cerrar sesión recarga la página: el aviso sale después de recargar, así que ya no hay navegación en curso
+  await expect(page.locator("#toast")).toContainText("Tus datos se han borrado de este navegador");
   await expect(page.locator("#account-label")).toHaveText("Iniciar sesión");
   expect(await page.evaluate(() => localStorage.getItem("pld:ai-academy:v1"))).toBeNull();
 
