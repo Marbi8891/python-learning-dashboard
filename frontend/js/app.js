@@ -43,7 +43,7 @@ import { initLearnSync, loadLearningContent } from "./learn/learn-store.js";
 import { initPlannerSync } from "./learn/planner-store.js";
 import { initCareerSync } from "./career/career-store.js";
 import { initCyberSync } from "./cybersecurity-store.js";
-import { renderAIacademy } from "./ai-academy.js";
+import { initAIAcademySync } from "./ai-academy-store.js";
 import { lightDismiss } from "./dialogs.js";
 import { watchMeters } from "./meters.js";
 import { initPrefs } from "./prefs.js";
@@ -70,7 +70,8 @@ const ZONE_LOADERS = {
   excel: (load) => load("./excel/course.js"),
   // Mi Carrera en IA (DEC-012): el itinerario profesional, solo en sus rutas
   career: (load) => load("./career/career-app.js"),
-  aiacademy: (load) => load("./ai-academy.js"),
+  // AI Academy: catálogo, temarios y lecciones (~45 KB) solo se descargan en sus rutas
+  aiacademy: (load) => load("./ai-academy.js").then((module) => (module.initAIAcademy(), module)),
   cyber: (load) =>
     load("./cybersecurity.js").then((module) => {
       module.initCyber();
@@ -503,10 +504,13 @@ const VIEWS = {
   // Excel profesional se pinta solo (openExcel): tiene ejercicios a medio escribir que no se deben repintar
   excel: { element: "#excel-view", title: "Excel profesional · Python Learning Dashboard", focus: null, render: null },
   career: { element: "#career-view", title: "Mi Carrera en IA · Python Learning Dashboard", focus: null, render: null },
-  aiacademy: { element: "#ai-academy-view", title: "AI Academy · Python Learning Dashboard", focus: "#ai-academy-title", render: () => renderAIacademy(location.hash) },
+  aiacademy: { element: "#ai-academy-view", title: () => zones.aiacademy.aiAcademyTitle(location.hash), focus: "#ai-academy-title", render: () => renderAIacademy(location.hash) },
   // Página no encontrada (NAV-01) o contenido que no se pudo cargar
   notfound: { element: "#notfound-view", title: () => content.statusTitle, focus: "#notfound-title", render: () => content.statusHtml },
 };
+
+/** HTML de AI Academy para la ruta (la zona ya está cargada cuando se llama). */
+const renderAIacademy = (hash) => zones.aiacademy.renderAIAcademy(hash);
 
 /** Muestra una vista de página completa (portada o perfil) en lugar de la lección. */
 function showPage(name, { moveFocus = true } = {}) {
@@ -1015,6 +1019,7 @@ async function init() {
   initPlannerSync();
   initCareerSync();
   initCyberSync();
+  initAIAcademySync();
   const flash = takeFlash(); // aviso tras cerrar sesión o borrar la cuenta
   if (flash) showToast(flash);
   restoreSession();

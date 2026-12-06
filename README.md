@@ -23,9 +23,9 @@ Proyecto de 2º de DAW: una web para **aprender Python entendiendo lo que haces*
 
 PLD incorpora un currículo de Inteligencia Artificial de 20 cursos y 354 horas de catálogo (314 horas mínimo si se cursan dos optativas): fundamentos, IA generativa, prompting, productividad, Python para IA, Machine Learning, Deep Learning, LLM Engineering, RAG, agentes, automatización, despliegue, IA local, multimodalidad, seguridad y proyecto final.
 
-- Catálogo en la ruta `#/ai-academy`.
+- Catálogo en la ruta `#/ai-academy`, enlazado en el menú («Otros cursos») y en la portada.
 - Itinerarios por nivel y curso con índice curricular.
-- Seguimiento de temas local en el navegador.
+- Seguimiento de temas en el navegador y, con sesión iniciada, en la cuenta (`/api/course-state/aiacademy`).
 - El curso 01 ya incluye 8 lecciones con explicación, ejemplos y quizzes. Los demás cursos tienen índice curricular; su contenido completo, laboratorios y evaluaciones se desarrollarán por fases. No se presenta como formación completada ni certificación.
 - Currículo: [docs/academy/AI-ACADEMY-CURRICULUM.md](docs/academy/AI-ACADEMY-CURRICULUM.md).
 - Plan de integración: [docs/academy/AI-ACADEMY-IMPLEMENTATION-SPEC.md](docs/academy/AI-ACADEMY-IMPLEMENTATION-SPEC.md).
