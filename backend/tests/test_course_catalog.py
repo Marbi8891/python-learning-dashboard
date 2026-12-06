@@ -12,8 +12,8 @@ from app.schemas import COURSES
 
 CATALOG = Path(__file__).resolve().parents[2] / "frontend" / "js" / "catalog.js"
 # Documentos del núcleo, no son cursos del catálogo ("career": itinerario profesional, DEC-012;
-# "cybersecurity": curso de ciberseguridad, con su propio almacén)
-CORE_STORES = {"learn", "game", "planner", "career", "cybersecurity"}
+# "cybersecurity": curso de ciberseguridad y "aiacademy": AI Academy, cada uno con su almacén)
+CORE_STORES = {"learn", "game", "planner", "career", "cybersecurity", "aiacademy"}
 
 
 def catalog_ids() -> list[str]:

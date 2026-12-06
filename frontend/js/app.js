@@ -43,6 +43,7 @@ import { initLearnSync, loadLearningContent } from "./learn/learn-store.js";
 import { initPlannerSync } from "./learn/planner-store.js";
 import { initCareerSync } from "./career/career-store.js";
 import { initCyberSync } from "./cybersecurity-store.js";
+import { initAIAcademySync } from "./ai-academy-store.js";
 import { lightDismiss } from "./dialogs.js";
 import { watchMeters } from "./meters.js";
 import { initPrefs } from "./prefs.js";
@@ -69,6 +70,8 @@ const ZONE_LOADERS = {
   excel: (load) => load("./excel/course.js"),
   // Mi Carrera en IA (DEC-012): el itinerario profesional, solo en sus rutas
   career: (load) => load("./career/career-app.js"),
+  // AI Academy: catálogo, temarios y lecciones (~45 KB) solo se descargan en sus rutas
+  aiacademy: (load) => load("./ai-academy.js").then((module) => (module.initAIAcademy(), module)),
   cyber: (load) =>
     load("./cybersecurity.js").then((module) => {
       module.initCyber();
@@ -501,9 +504,13 @@ const VIEWS = {
   // Excel profesional se pinta solo (openExcel): tiene ejercicios a medio escribir que no se deben repintar
   excel: { element: "#excel-view", title: "Excel profesional · Python Learning Dashboard", focus: null, render: null },
   career: { element: "#career-view", title: "Mi Carrera en IA · Python Learning Dashboard", focus: null, render: null },
+  aiacademy: { element: "#ai-academy-view", title: () => zones.aiacademy.aiAcademyTitle(location.hash), focus: "#ai-academy-title", render: () => renderAIacademy(location.hash) },
   // Página no encontrada (NAV-01) o contenido que no se pudo cargar
   notfound: { element: "#notfound-view", title: () => content.statusTitle, focus: "#notfound-title", render: () => content.statusHtml },
 };
+
+/** HTML de AI Academy para la ruta (la zona ya está cargada cuando se llama). */
+const renderAIacademy = (hash) => zones.aiacademy.renderAIAcademy(hash);
 
 /** Muestra una vista de página completa (portada o perfil) en lugar de la lección. */
 function showPage(name, { moveFocus = true } = {}) {
@@ -530,7 +537,7 @@ function updatePrivateNav() {
 }
 
 /** Entrada del menú que corresponde a la vista actual. */
-const NAV_OF_VIEW = { plans: "planes", cyber: "cyber", home: "pcap-curso", lesson: "pcap-curso", certificate: "pcap-curso", pcap: "pcap", daw: "daw", excel: "excel", career: "carrera", profile: "progreso", private: "panel" };
+const NAV_OF_VIEW = { aiacademy: "ai-academy", plans: "planes", cyber: "cyber", home: "pcap-curso", lesson: "pcap-curso", certificate: "pcap-curso", pcap: "pcap", daw: "daw", excel: "excel", career: "carrera", profile: "progreso", private: "panel" };
 
 function updateSiteNav() {
   const key = content.view === "learn" ? learnNavKey(location.hash) : NAV_OF_VIEW[content.view];
@@ -757,6 +764,11 @@ function navigate({ moveFocus = true } = {}) {
     if (awaitZone("excel", moveFocus)) return;
     showPage("excel", { moveFocus: false });
     zones.excel.openExcel(location.hash, { moveFocus });
+    return;
+  }
+  if (location.hash === "#/ai-academy" || location.hash.startsWith("#/ai-academy/")) {
+    if (awaitZone("aiacademy", moveFocus)) return;
+    showPage("aiacademy", { moveFocus });
     return;
   }
   if (location.hash === CAREER_ROUTE || location.hash.startsWith(`${CAREER_ROUTE}/`)) {
@@ -1007,6 +1019,7 @@ async function init() {
   initPlannerSync();
   initCareerSync();
   initCyberSync();
+  initAIAcademySync();
   const flash = takeFlash(); // aviso tras cerrar sesión o borrar la cuenta
   if (flash) showToast(flash);
   restoreSession();

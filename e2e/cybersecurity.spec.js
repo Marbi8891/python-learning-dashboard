@@ -48,6 +48,8 @@ test("una semana completada sigue en la cuenta después de cerrar sesión y volv
   // Cerrar sesión sin conservar los datos: este navegador se queda sin el progreso…
   await page.locator("#account-button").click();
   await dialog(page).getByRole("button", { name: "Cerrar sesión" }).click();
+  // Cerrar sesión recarga la página: el aviso sale después de recargar, así que ya no hay navegación en curso
+  await expect(page.locator("#toast")).toContainText("Tus datos se han borrado de este navegador");
   await expect(page.locator("#account-label")).toHaveText("Iniciar sesión");
   expect(await page.evaluate(() => localStorage.getItem("pld:cybersecurity:v1"))).toBeNull();
 
