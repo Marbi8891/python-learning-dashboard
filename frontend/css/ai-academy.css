@@ -25,4 +25,4 @@
 .aia-quiz input{margin-right:8px}.aia-quiz-result{min-height:24px;color:var(--color-text-muted)}
 .aia-complete{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:26px;padding-top:18px;border-top:1px solid var(--color-border)}
 .aia-pager{display:flex;justify-content:space-between;gap:12px;margin-top:22px;padding-top:16px;border-top:1px solid var(--color-border);font-size:14px}
-@media(max-width:700px){.aia-unit{align-items:flex-start}.aia-unit__state{display:none}.aia-complete{align-items:flex-start;flex-direction:column}.aia-detail{padding:18px}.aia-breadcrumb{flex-wrap:wrap}}
+@media(max-width:700px){.aia-unit{align-items:flex-start}.aia-complete{align-items:flex-start;flex-direction:column}.aia-detail{padding:18px}.aia-breadcrumb{flex-wrap:wrap}}

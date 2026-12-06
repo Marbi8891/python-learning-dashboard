@@ -4,6 +4,7 @@
    La vista la pinta showPage() de app.js con renderAIAcademy(); aquí solo se atienden los botones. */
 
 import { escapeHtml } from "./markdown.js";
+import { focusSelector, keepForms } from "./form-keep.js";
 import { PASS_SCORE, isUnitDone, setUnitQuizScore, toggleUnit, unitQuizScore } from "./ai-academy-data.js";
 import { aiAcademy, onAIAcademyMerged, saveAIAcademy } from "./ai-academy-store.js";
 
@@ -60,7 +61,7 @@ function unitPage(unit) {
         `<fieldset><legend>${i + 1}. ${escapeHtml(q.question)}</legend>${q.options.map((option, j) => `<label><input type="radio" name="aia-q-${i}" value="${j}"> ${escapeHtml(option)}</label>`).join("")}</fieldset>`,
     )
     .join("");
-  return `<nav class="aia-breadcrumb" aria-label="Ruta"><a href="${AI_ACADEMY_ROUTE}">← Volver a AI Academy</a><span>Unidad ${unit.number} de ${total}</span></nav><article class="aia-detail"><p class="eyebrow">Unidad ${pad(unit.number)} · ${course.hoursPerUnit} horas orientativas</p><h1 id="ai-academy-title" tabindex="-1">${escapeHtml(unit.title)}</h1><p class="aia-lead">${escapeHtml(unit.goal)}</p><section><h2>Contenidos</h2><ul>${list(unit.topics)}</ul></section><section><h2>Prácticas</h2><ol>${list(unit.labs)}</ol></section><section><h2>Entregables</h2><ul>${list(unit.deliverables)}</ul></section><section><h2>Documentación</h2><ul>${list(unit.resources)}</ul></section><section class="aia-quiz"><h2>Comprueba lo aprendido</h2><p>Responde a las ${unit.quiz.length} preguntas. Necesitas al menos ${PASS_SCORE} aciertos para superar la unidad.</p>${quiz}<button class="btn btn--primary" type="button" data-aia-action="quiz" data-unit="${unit.id}">Corregir cuestionario</button><p class="aia-quiz-result" role="status">${score === undefined ? "" : `Último resultado: ${score}/${unit.quiz.length}`}</p></section><div class="aia-complete"><span>${done ? "Unidad completada" : "Completa la unidad al superar el cuestionario"}</span><button class="btn ${done ? "btn--ghost" : "btn--success"}" type="button" data-aia-action="complete" data-unit="${unit.id}"${!done && (score ?? 0) < PASS_SCORE ? " disabled" : ""}>${done ? "Marcar como pendiente" : "Marcar unidad como completada"}</button></div><nav class="aia-pager" aria-label="Unidades"><a href="${prev}">${unit.number > 1 ? "← Unidad anterior" : "← Volver al curso"}</a><a href="${next}">${unit.number < total ? "Unidad siguiente →" : "Volver al curso"}</a></nav></article>`;
+  return `<nav class="aia-breadcrumb" aria-label="Ruta"><a href="${AI_ACADEMY_ROUTE}">← Volver a AI Academy</a><span>Unidad ${unit.number} de ${total}</span></nav><article class="aia-detail"><p class="eyebrow">Unidad ${pad(unit.number)} · ${course.hoursPerUnit} horas orientativas</p><h1 id="ai-academy-title" tabindex="-1">${escapeHtml(unit.title)}</h1><p class="aia-lead">${escapeHtml(unit.goal)}</p><section><h2>Contenidos</h2><ul>${list(unit.topics)}</ul></section><section><h2>Prácticas</h2><ol>${list(unit.labs)}</ol></section><section><h2>Entregables</h2><ul>${list(unit.deliverables)}</ul></section><section><h2>Documentación</h2><ul>${list(unit.resources)}</ul></section><section class="aia-quiz"><h2>Comprueba lo aprendido</h2><p>Responde a las ${unit.quiz.length} preguntas. Necesitas al menos ${PASS_SCORE} aciertos para superar la unidad.</p><form id="aia-quiz-${unit.id}" class="aia-quiz-form">${quiz}<button class="btn btn--primary" type="button" data-aia-action="quiz" data-unit="${unit.id}">Corregir cuestionario</button><p class="aia-quiz-result" role="status">${score === undefined ? "" : `Último resultado: ${score}/${unit.quiz.length}`}</p></form></section><div class="aia-complete"><span>${done ? "Unidad completada" : "Completa la unidad al superar el cuestionario"}</span><button class="btn ${done ? "btn--ghost" : "btn--success"}" type="button" data-aia-action="complete" data-unit="${unit.id}"${!done && (score ?? 0) < PASS_SCORE ? " disabled" : ""}>${done ? "Marcar como pendiente" : "Marcar unidad como completada"}</button></div><nav class="aia-pager" aria-label="Unidades"><a href="${prev}">${unit.number > 1 ? "← Unidad anterior" : "← Volver al curso"}</a><a href="${next}">${unit.number < total ? "Unidad siguiente →" : "Volver al curso"}</a></nav></article>`;
 }
 
 /** HTML de la vista para la ruta (#/ai-academy o #/ai-academy/unidad-NN). */
@@ -82,6 +83,17 @@ export function aiAcademyTitle(hash) {
 function repaint(focusSelector) {
   $("#ai-academy-view").innerHTML = renderAIAcademy(location.hash);
   if (focusSelector) $(`#ai-academy-view ${focusSelector}`)?.focus();
+}
+
+/** Repinta por un cambio que llega de la cuenta sin perder las respuestas aún sin corregir ni el foco
+    (el cuestionario es un formulario con id: keepForms lo conserva, igual que en los repintados de app.js). */
+function repaintInBackground() {
+  const view = $("#ai-academy-view");
+  const focused = focusSelector(view);
+  keepForms(view, () => {
+    view.innerHTML = renderAIAcademy(location.hash);
+  });
+  if (focused) view.querySelector(focused)?.focus({ preventScroll: true });
 }
 
 function onClick(event) {
@@ -121,8 +133,10 @@ export async function initAIAcademy() {
     loadError = error.message; // la vista lo explica; recargar la página lo vuelve a intentar
   }
   $("#ai-academy-view").addEventListener("click", onClick);
+  // El cuestionario se corrige con su botón, nunca enviando el formulario (Intro en un campo)
+  $("#ai-academy-view").addEventListener("submit", (event) => event.preventDefault());
   // La copia de la cuenta puede traer unidades de otro dispositivo: se repinta sin mover el foco
   onAIAcademyMerged(() => {
-    if (course && (location.hash === AI_ACADEMY_ROUTE || location.hash.startsWith(`${AI_ACADEMY_ROUTE}/`))) repaint(null);
+    if (course && (location.hash === AI_ACADEMY_ROUTE || location.hash.startsWith(`${AI_ACADEMY_ROUTE}/`))) repaintInBackground();
   });
 }

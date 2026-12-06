@@ -29,11 +29,11 @@ export function cleanAIAcademy(raw) {
   for (const [key, value] of Object.entries(source)) if (!KNOWN.has(key)) doc[key] = value;
   for (const [id, entry] of Object.entries(isObject(source.units) ? source.units : {})) {
     const at = isoOrNull(entry?.at);
-    if (UNIT_ID.test(id) && typeof entry.done === "boolean" && at) doc.units[id] = { done: entry.done, at };
+    if (UNIT_ID.test(id) && isObject(entry) && typeof entry.done === "boolean" && at) doc.units[id] = { done: entry.done, at };
   }
   for (const [id, entry] of Object.entries(isObject(source.quiz) ? source.quiz : {})) {
     const at = isoOrNull(entry?.at);
-    if (UNIT_ID.test(id) && isScore(entry.score) && at) doc.quiz[id] = { score: entry.score, at };
+    if (UNIT_ID.test(id) && isObject(entry) && isScore(entry.score) && at) doc.quiz[id] = { score: entry.score, at };
   }
   return doc;
 }

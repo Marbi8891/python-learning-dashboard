@@ -60,6 +60,17 @@ test("un documento cualquiera queda limpio y conserva los campos que no conoce",
   assert.deepEqual(doc.futuro, { a: 1 });
 });
 
+test("una entrada nula no tira el resto del progreso", () => {
+  const doc = cleanAIAcademy({
+    units: { "unidad-01": null, "unidad-02": { done: true, at: T1.toISOString() } },
+    quiz: { "unidad-01": null, "unidad-02": { score: 2, at: T1.toISOString() } },
+  });
+  assert.deepEqual(Object.keys(doc.units), ["unidad-02"]);
+  assert.deepEqual(Object.keys(doc.quiz), ["unidad-02"]);
+  const local = cleanAIAcademy(null);
+  assert.equal(mergeAIAcademy(local, { units: { "unidad-03": null } }), false);
+});
+
 test("solo se completa una unidad con el cuestionario superado, y se puede desmarcar", () => {
   const doc = cleanAIAcademy(null);
   toggleUnit(doc, "unidad-01", T1);

@@ -97,3 +97,26 @@ test("el progreso se guarda en la cuenta y vuelve tras cerrar sesión", async ({
   await login();
   await expect(page.locator(".aia-progress-label")).toHaveText(`1 de ${total} unidades completadas · ${Math.round(100 / total)}%`);
 });
+
+test("al entrar, el progreso de la cuenta se pinta sin borrar las respuestas aún sin corregir", async ({ page, request }) => {
+  const email = uniqueEmail();
+  await request.post(`${API}/api/v1/auth/register`, { data: { email, password: PASSWORD, display_name: "Ana", accept_privacy: true } });
+  const token = (await (await request.post(`${API}/api/v1/auth/login`, { form: { username: email, password: PASSWORD } })).json()).access_token;
+  const unit = course.units[2];
+  // La cuenta ya tiene la unidad completada desde otro dispositivo
+  await request.put(`${API}/api/v1/course-state/aiacademy`, {
+    headers: { Authorization: `Bearer ${token}` },
+    data: { data: { v: 1, units: { [unit.id]: { done: true, at: new Date().toISOString() } }, quiz: { [unit.id]: { score: 3, at: new Date().toISOString() } } }, version: 0 },
+  });
+
+  await page.goto(`/#/ai-academy/${unit.id}`);
+  await page.locator('input[name="aia-q-0"][value="1"]').check();
+  await page.locator('input[name="aia-q-1"][value="2"]').check();
+  await page.getByRole("button", { name: "Iniciar sesión" }).click();
+  await page.locator("#login-form").getByLabel("Email").fill(email);
+  await page.locator("#login-form").getByLabel("Contraseña").fill(PASSWORD);
+  await page.locator("#login-form").getByRole("button", { name: "Entrar" }).click();
+  await expect(page.getByRole("button", { name: "Marcar como pendiente" })).toBeVisible();
+  await expect(page.locator('input[name="aia-q-0"][value="1"]')).toBeChecked();
+  await expect(page.locator('input[name="aia-q-1"][value="2"]')).toBeChecked();
+});
