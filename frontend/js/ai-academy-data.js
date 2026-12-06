@@ -1,8 +1,8 @@
 /* AI Academy curriculum catalogue. Syllabus outlines are not yet full lesson content. */
 export const AI_ACADEMY_TRACKS = [
  {id:"essentials",title:"AI Essentials",level:"Inicial",hours:50,description:"Comprender la IA y aprender a usarla de forma profesional.",courseIds:["ai-01","ai-02","ai-03","ai-04","ai-05"]},
- {id:"practitioner",title:"AI Practitioner",level:"Aplicación",hours:65,description:"Aplicar IA a procesos de trabajo y crear automatizaciones.",courseIds:["ai-06","ai-08","ai-13"]},
- {id:"developer",title:"AI Developer",level:"Técnico",hours:115,description:"Construir aplicaciones con modelos, datos y sistemas inteligentes.",courseIds:["ai-07","ai-08","ai-09","ai-10","ai-11","ai-12","ai-14","ai-15"]},
+ {id:"practitioner",title:"AI Practitioner",level:"Aplicación",hours:42,description:"Aplicar IA a procesos de trabajo y crear automatizaciones.",courseIds:["ai-06","ai-08","ai-13"]},
+ {id:"developer",title:"AI Developer",level:"Técnico",hours:146,description:"Construir aplicaciones con modelos, datos y sistemas inteligentes.",courseIds:["ai-07","ai-08","ai-09","ai-10","ai-11","ai-12","ai-14","ai-15"]},
  {id:"specialist",title:"AI Specialist",level:"Especialización",hours:62,description:"Profundizar en IA local, multimodalidad, seguridad y áreas especializadas.",courseIds:["ai-16","ai-17","ai-18","ai-19"]},
  {id:"capstone",title:"Capstone",level:"Proyecto",hours:30,description:"Diseñar, construir, evaluar y defender una solución real de IA.",courseIds:["ai-20"]}
 ];

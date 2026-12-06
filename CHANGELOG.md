@@ -10,9 +10,9 @@ cambios se agrupan por fecha de merge, con el número de pull request entre par�
 
 ### Añadido
 - AI Academy (`#/ai-academy`, enlace en el menú «Otros cursos» y en la portada): catálogo de 20 cursos en 5
-  itinerarios, temario de cada curso con seguimiento por temas y las 8 lecciones de Fundamentos de IA, que se
-  completan al acertar su quiz. Sin APIs de pago ni XP. El progreso se guarda en el navegador y, con sesión, en
-  `/api/course-state/aiacademy` (nuevo id en `COURSES`, sin tablas); el de la primera versión
+  itinerarios, temario de cada curso con seguimiento por temas y las 8 lecciones de Fundamentos de IA: acertar su quiz habilita
+  «Marcar lección como completada», y la lección queda completada al pulsarlo. Sin APIs de pago ni XP. El progreso se guarda en el navegador y, con sesión, en
+  `/api/v1/course-state/aiacademy` (nuevo id en `COURSES`, sin tablas); el de la primera versión
   (`pld:ai-academy:progress`) se migra solo. La zona se descarga al abrirla y no usa estilos en línea.
 - IA con NEXARO AI, Fase 4: «Preguntar al tutor IA» en el panel del asistente de cada lección (preguntar,
   pedir pista, explicar mi error y revisar mi código), solo si el servidor ofrece la IA y con sesión iniciada. El

@@ -70,7 +70,21 @@ export const isLessonDone = (doc, id) => doc.lessons[id]?.done === true;
 /** Temas hechos de una lista de ids (los de un curso o un itinerario). */
 export const doneCount = (doc, ids) => ids.filter((id) => isLessonDone(doc, id)).length;
 
+/** Fecha para un cambio: la de ahora, pero siempre posterior a la del cambio anterior del tema (un
+    reloj atrasado no puede dejar el cambio por detrás del que ya había y perderlo al fusionar). */
+function stamp(doc, id, now) {
+  const before = doc.lessons[id]?.at;
+  const time = before ? Math.max(now.getTime(), Date.parse(before) + 1) : now.getTime();
+  return new Date(time).toISOString();
+}
+
 /** Marca o desmarca un tema. */
 export function setLesson(doc, id, done, now = new Date()) {
-  if (LESSON_ID.test(id) && isLessonDone(doc, id) !== done) doc.lessons[id] = { done, at: now.toISOString() };
+  if (LESSON_ID.test(id) && isLessonDone(doc, id) !== done) doc.lessons[id] = { done, at: stamp(doc, id, now) };
+}
+
+/** Reinicia los temas (de un curso): deja cada uno pendiente con fecha, aunque aquí no estuviera, para que
+    la copia de la cuenta que aún no ha llegado no los vuelva a marcar al fusionarse. */
+export function resetLessons(doc, ids, now = new Date()) {
+  for (const id of ids) if (LESSON_ID.test(id)) doc.lessons[id] = { done: false, at: stamp(doc, id, now) };
 }

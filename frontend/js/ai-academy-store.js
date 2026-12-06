@@ -24,8 +24,12 @@ function load() {
     const legacy = localStorage.getItem(LEGACY_KEY);
     if (legacy === null) return cleanAIAcademy(null);
     const doc = fromLegacy(JSON.parse(legacy));
-    localStorage.setItem(KEY, JSON.stringify(doc));
-    localStorage.removeItem(LEGACY_KEY);
+    try {
+      localStorage.setItem(KEY, JSON.stringify(doc));
+      localStorage.removeItem(LEGACY_KEY); // solo cuando la copia nueva ya está guardada
+    } catch {
+      // sin espacio: el progreso migrado sigue en memoria y se volverá a migrar al recargar
+    }
     return doc;
   } catch {
     return cleanAIAcademy(null);

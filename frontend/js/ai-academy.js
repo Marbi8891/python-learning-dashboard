@@ -8,7 +8,7 @@ import { AI_ACADEMY_TRACKS, AI_ACADEMY_COURSES, aiCourseById, aiCourseLessons } 
 import { AI_LESSONS } from "./ai-academy-lessons.js";
 import { escapeHtml } from "./markdown.js";
 import { focusSelector, keepForms } from "./form-keep.js";
-import { isLessonDone, setLesson } from "./ai-academy-progress.js";
+import { isLessonDone, resetLessons, setLesson } from "./ai-academy-progress.js";
 import { aiAcademy, onAIAcademyMerged, saveAIAcademy } from "./ai-academy-store.js";
 
 const ROOT="#/ai-academy";
@@ -42,10 +42,10 @@ function trackCard(track){
 function renderCatalog(){
  const done=AI_ACADEMY_COURSES.reduce((n,c)=>n+progressFor(c.id).length,0), total=AI_ACADEMY_COURSES.reduce((n,c)=>n+totalLessons(c),0);
  return `<div class="page ai-academy" id="ai-academy-page">
- <header class="ai-academy-hero"><div class="ai-academy-hero__copy"><p class="eyebrow">Python Learning Dashboard · Academy</p><h1 id="ai-academy-title" tabindex="-1">AI Academy</h1><p>Aprende a utilizar la IA, desarrollar aplicaciones y desplegar sistemas inteligentes. Sigue una ruta completa o estudia cursos por separado.</p><div class="ai-academy-hero__actions"><a class="btn btn--primary" href="#ai-academy-tracks">Explorar itinerarios</a><a class="btn btn--ghost" href="#ai-academy-courses">Ver cursos</a></div></div><div class="ai-academy-hero__stats"><div><strong>20</strong><span>cursos</span></div><div><strong>314 h</strong><span>ruta mínima</span></div><div><strong>${total?Math.round(done/total*100):0}%</strong><span>progreso personal</span></div></div></header>
+ <header class="ai-academy-hero"><div class="ai-academy-hero__copy"><p class="eyebrow">Python Learning Dashboard · Academy</p><h1 id="ai-academy-title" tabindex="-1">AI Academy</h1><p>Aprende a utilizar la IA, desarrollar aplicaciones y desplegar sistemas inteligentes. Sigue una ruta completa o estudia cursos por separado.</p><div class="ai-academy-hero__actions"><a class="btn btn--primary" href="${ROOT}" data-ai-section="ai-academy-tracks-title">Explorar itinerarios</a><a class="btn btn--ghost" href="${ROOT}" data-ai-section="ai-academy-courses-title">Ver cursos</a></div></div><div class="ai-academy-hero__stats"><div><strong>20</strong><span>cursos</span></div><div><strong>314 h</strong><span>ruta mínima</span></div><div><strong>${total?Math.round(done/total*100):0}%</strong><span>progreso personal</span></div></div></header>
  <div class="ai-academy-note" role="status"><strong>Currículo inicial.</strong> Los temarios están publicados; las lecciones, laboratorios y evaluaciones se irán desarrollando y habilitando por etapas. El progreso se guarda en este navegador y, si inicias sesión, también en tu cuenta.</div>
- <section id="ai-academy-tracks" class="ai-academy-section"><div class="ai-section-heading"><div><p class="eyebrow">Rutas formativas</p><h2>Elige tu itinerario</h2></div><p>Los cursos pueden compartirse entre rutas.</p></div><div class="ai-track-grid">${AI_ACADEMY_TRACKS.map(trackCard).join("")}</div></section>
- <section id="ai-academy-courses" class="ai-academy-section"><div class="ai-section-heading"><div><p class="eyebrow">Catálogo</p><h2>Todos los cursos</h2></div><label class="ai-search-label">Buscar curso<input id="ai-academy-search" type="search" placeholder="Ej. agentes, Python, RAG…" autocomplete="off" value="${escapeHtml(query)}"></label></div><div class="ai-course-grid" id="ai-course-grid">${AI_ACADEMY_COURSES.map(courseCard).join("")}</div><p class="ai-empty" id="ai-course-empty" role="status"${AI_ACADEMY_COURSES.some(matches)?" hidden":""}>No hay cursos que coincidan con la búsqueda.</p></section>
+ <section id="ai-academy-tracks" class="ai-academy-section"><div class="ai-section-heading"><div><p class="eyebrow">Rutas formativas</p><h2 id="ai-academy-tracks-title" tabindex="-1">Elige tu itinerario</h2></div><p>Los cursos pueden compartirse entre rutas.</p></div><div class="ai-track-grid">${AI_ACADEMY_TRACKS.map(trackCard).join("")}</div></section>
+ <section id="ai-academy-courses" class="ai-academy-section"><div class="ai-section-heading"><div><p class="eyebrow">Catálogo</p><h2 id="ai-academy-courses-title" tabindex="-1">Todos los cursos</h2></div><label class="ai-search-label">Buscar curso<input id="ai-academy-search" type="search" placeholder="Ej. agentes, Python, RAG…" autocomplete="off" value="${escapeHtml(query)}"></label></div><div class="ai-course-grid" id="ai-course-grid">${AI_ACADEMY_COURSES.map(courseCard).join("")}</div><p class="ai-empty" id="ai-course-empty" role="status"${AI_ACADEMY_COURSES.some(matches)?" hidden":""}>No hay cursos que coincidan con la búsqueda.</p></section>
  <section class="ai-academy-section ai-academy-final"><p class="eyebrow">Aprendizaje basado en proyectos</p><h2>Termina construyendo una solución</h2><p>El itinerario culmina en un proyecto con código, arquitectura, pruebas, evaluación de calidad, controles de seguridad, documentación y una demo.</p><a class="btn btn--primary" href="${courseHref("ai-20")}">Ver proyecto Capstone</a></section></div>`;
 }
 function renderCourse(course){
@@ -62,14 +62,17 @@ function renderLesson(lessonId){
  const done=isLessonDone(aiAcademy,lessonId), feedback=feedbackOf.get(lessonId);
  const sections=lesson.sections.map(section=>`<section class="ai-reading-section"><h2>${escapeHtml(section.heading)}</h2>${(section.paragraphs||[]).map(p=>`<p>${escapeHtml(p)}</p>`).join("")}${section.bullets?`<ul>${section.bullets.map(x=>`<li>${escapeHtml(x)}</li>`).join("")}</ul>`:""}</section>`).join("");
  const example=lesson.example?`<section class="ai-example"><h2>${escapeHtml(lesson.example.label)}</h2><pre><code>${escapeHtml(lesson.example.input)}</code></pre><p>${escapeHtml(lesson.example.explanation)}</p></section>`:"";
- const quiz=lesson.quiz?`<section class="ai-quiz" aria-labelledby="ai-quiz-title"><h2 id="ai-quiz-title">Comprueba lo aprendido</h2><p id="ai-quiz-question">${escapeHtml(lesson.quiz.question)}</p><form id="ai-lesson-quiz" data-lesson="${lessonId}" aria-labelledby="ai-quiz-question">${lesson.quiz.options.map((option,index)=>`<label class="ai-quiz-option"><input type="radio" id="ai-answer-${index}" name="answer" value="${index}" required><span>${escapeHtml(option)}</span></label>`).join("")}<button class="btn btn--primary" type="submit">Comprobar respuesta</button></form><p id="ai-quiz-feedback" role="status" aria-live="polite"${feedback?` data-state="${feedback.state}"`:""}>${feedback?escapeHtml(feedback.text):""}</p><button class="btn btn--primary" id="ai-lesson-complete" type="button" data-lesson="${lessonId}" ${done?"hidden":""} ${passedQuiz.has(lessonId)?"":"disabled"}>Marcar lección como completada</button><p id="ai-lesson-done" tabindex="-1" ${done?"":"hidden"}>Lección completada. El progreso se guarda en este navegador y, si inicias sesión, también en tu cuenta.</p></section>`:"";
+ const quiz=lesson.quiz?`<section class="ai-quiz" aria-labelledby="ai-quiz-title"><h2 id="ai-quiz-title">Comprueba lo aprendido</h2><p id="ai-quiz-question">${escapeHtml(lesson.quiz.question)}</p><form id="ai-lesson-quiz" data-lesson="${lessonId}" aria-labelledby="ai-quiz-question">${lesson.quiz.options.map((option,index)=>`<label class="ai-quiz-option"><input type="radio" id="ai-answer-${index}" name="answer" value="${index}" required><span>${escapeHtml(option)}</span></label>`).join("")}<button class="btn btn--primary" id="ai-quiz-check" type="submit">Comprobar respuesta</button></form><p id="ai-quiz-feedback" role="status" aria-live="polite"${feedback?` data-state="${feedback.state}"`:""}>${feedback?escapeHtml(feedback.text):""}</p><button class="btn btn--primary" id="ai-lesson-complete" type="button" data-lesson="${lessonId}" ${done?"hidden":""} ${passedQuiz.has(lessonId)?"":"disabled"}>Marcar lección como completada</button><p id="ai-lesson-done" tabindex="-1" ${done?"":"hidden"}>Lección completada. El progreso se guarda en este navegador y, si inicias sesión, también en tu cuenta.</p></section>`:"";
  return `<div class="page ai-academy ai-lesson-page"><a class="ai-back" href="${courseHref(course.id)}">← Volver al curso</a><header class="ai-lesson-header"><p class="eyebrow">${escapeHtml(course.title)} · Lección ${current+1} de ${all.length}</p><h1 id="ai-academy-title" tabindex="-1">${escapeHtml(lesson.title)}</h1><p>Objetivos de aprendizaje</p><ul>${lesson.objectives.map(x=>`<li>${escapeHtml(x)}</li>`).join("")}</ul></header>${sections}${example}${quiz}<nav class="ai-lesson-nav" aria-label="Navegación de lecciones">${previous?`<a class="btn btn--ghost" href="${lessonHref(previous.id)}">← Anterior</a>`:""}${next?`<a class="btn btn--primary" href="${lessonHref(next.id)}">Siguiente →</a>`:`<a class="btn btn--primary" href="${courseHref(course.id)}">Volver al índice del curso</a>`}</nav></div>`;
 }
 
 /** Qué hay en la ruta: { kind: "catalog" | "course" | "lesson" | "missing", course?, lesson? } */
+/** decodeURIComponent que no rompe con una ruta mal escrita («%E0»…): null = no existe. */
+function decode(text){try{return decodeURIComponent(text)}catch{return null}}
+
 function routeOf(hash){
- if(hash.startsWith(ROOT+"/leccion/")){const id=decodeURIComponent(hash.slice((ROOT+"/leccion/").length));const lesson=AI_LESSONS[id];return lesson&&aiCourseById(lesson.courseId)?{kind:"lesson",id,lesson}:{kind:"missing"}}
- if(hash.startsWith(ROOT+"/curso/")){const course=aiCourseById(decodeURIComponent(hash.slice((ROOT+"/curso/").length)));return course?{kind:"course",course}:{kind:"missing"}}
+ if(hash.startsWith(ROOT+"/leccion/")){const id=decode(hash.slice((ROOT+"/leccion/").length));const lesson=id===null?null:AI_LESSONS[id];return lesson&&aiCourseById(lesson.courseId)?{kind:"lesson",id,lesson}:{kind:"missing"}}
+ if(hash.startsWith(ROOT+"/curso/")){const id=decode(hash.slice((ROOT+"/curso/").length));const course=id===null?null:aiCourseById(id);return course?{kind:"course",course}:{kind:"missing"}}
  return hash===ROOT?{kind:"catalog"}:{kind:"missing"};
 }
 
@@ -133,7 +136,10 @@ export function initAIAcademy(){
    setLesson(aiAcademy,complete.dataset.lesson,true);saveAIAcademy();repaint();$("#ai-lesson-done")?.focus();return;
   }
   const reset=event.target.closest("#ai-course-reset");
-  if(reset){const course=aiCourseById(reset.dataset.course);if(!course)return;for(const id of lessonIds(course))setLesson(aiAcademy,id,false);saveAIAcademy();repaint();$("#ai-course-reset")?.focus();}
+  if(reset){const course=aiCourseById(reset.dataset.course);if(!course)return;resetLessons(aiAcademy,lessonIds(course));saveAIAcademy();repaint();$("#ai-course-reset")?.focus();return;}
+  // Enlaces a secciones del catálogo: sin cambiar la ruta (un #ancla saldría de AI Academy)
+  const section=event.target.closest("[data-ai-section]");
+  if(section){event.preventDefault();const heading=document.getElementById(section.dataset.aiSection);heading?.scrollIntoView({block:"start"});heading?.focus({preventScroll:true});}
  });
  // La copia de la cuenta puede traer temas de otro dispositivo: se repinta sin mover el foco
  onAIAcademyMerged(()=>{if(inAcademy())repaint()});

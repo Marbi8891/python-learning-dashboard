@@ -25,3 +25,9 @@ test("the capstone is the final course and project pathway", () => {
   assert.equal(AI_ACADEMY_COURSES.at(-1).id, "ai-20");
   assert.equal(AI_ACADEMY_TRACKS.find((track) => track.id === "capstone").courseIds[0], "ai-20");
 });
+test("las horas de cada itinerario cuadran con sus cursos (AI Essentials suma 2 h de orientación)", () => {
+  for (const track of AI_ACADEMY_TRACKS) {
+    const total = track.courseIds.reduce((sum, id) => sum + aiCourseById(id).hours, 0);
+    assert.equal(track.hours, total + (track.id === "essentials" ? 2 : 0), track.id);
+  }
+});

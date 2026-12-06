@@ -111,7 +111,11 @@ test("el progreso sigue en la cuenta tras cerrar sesión, y al entrar no borra l
   // En una lección, con una respuesta elegida, entrar trae el progreso y repinta sin perder la respuesta
   await page.goto("/#/ai-academy/leccion/ai-01-l2");
   await page.locator("#ai-answer-1").check();
+  // login() termina al ver el nombre; la fusión con la cuenta (y su repintado) llega con el GET del curso
+  const merged = page.waitForResponse((r) => r.request().method() === "GET" && r.url().endsWith("/api/v1/course-state/aiacademy"));
   await login(page, email);
+  await merged;
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => setTimeout(done, 0))));
   await expect(page.locator("#ai-answer-1")).toBeChecked();
   await page.goto("/#/ai-academy/curso/ai-03");
   await expect(page.locator("[data-ai-lesson]").first()).toBeChecked();
