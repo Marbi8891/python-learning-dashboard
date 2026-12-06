@@ -15,6 +15,8 @@ Validaciones (cualquiera falla → no se genera y --check falla):
 
 Uso:  python scripts/academy/build_academy.py           (genera)
       python scripts/academy/build_academy.py --check   (CI: falla si no está al día o no es válido)
+      … --check --base-lock <archivo>   (CI: además, contra ids.lock.json de la rama base;
+                                         un archivo vacío = la rama base aún no tiene registro)
 """
 
 from __future__ import annotations
@@ -94,6 +96,10 @@ def https_url(value) -> bool:
     if not filled(value):
         return False
     parts = urlsplit(value)
+    try:
+        parts.port  # noqa: B018  (lanza ValueError si el puerto no es válido)
+    except ValueError:
+        return False
     return (
         parts.scheme == "https"
         and "." in (parts.hostname or "")
@@ -130,13 +136,16 @@ def check_question(item: dict, where: str, problems: Problems) -> None:
         problems.add(where, f"respuesta fuera de rango: {answer!r}")
 
 
-def shuffled(item: dict, key: str) -> dict:
-    """Reordena las opciones de forma estable (misma salida en cada ejecución) para que la respuesta
-    correcta no caiga casi siempre en la misma posición, como pasa al escribirlas a mano."""
+def shuffled(item: dict, key: str, n: int) -> dict:
+    """Rota las opciones de forma estable (misma salida en cada ejecución) para que la respuesta
+    correcta de la pregunta n caiga en la posición (desfase del quiz + n): así se reparte por
+    igual en cada quiz, en vez de caer casi siempre en la misma, como pasa al escribirlas a mano."""
     options = item["options"]
-    shift = int(hashlib.sha256(key.encode()).hexdigest(), 16) % len(options)
+    size = len(options)
+    target = (int(hashlib.sha256(key.encode()).hexdigest(), 16) + n) % size
+    shift = (item["answer"] - target) % size
     order = options[shift:] + options[:shift]
-    return {**item, "options": order, "answer": order.index(options[item["answer"]])}
+    return {**item, "options": order, "answer": target}
 
 
 def shuffle_quizzes(modules: list[dict]) -> list[dict]:
@@ -147,9 +156,7 @@ def shuffle_quizzes(modules: list[dict]) -> list[dict]:
             m["lessons"] = [
                 {
                     **lesson,
-                    "quiz": [
-                        shuffled(x, f"{lesson['id']}:{n}") for n, x in enumerate(lesson["quiz"])
-                    ],
+                    "quiz": [shuffled(x, lesson["id"], n) for n, x in enumerate(lesson["quiz"])],
                 }
                 for lesson in m["lessons"]
             ]
@@ -157,7 +164,7 @@ def shuffle_quizzes(modules: list[dict]) -> list[dict]:
             t = m["test"]
             m["test"] = {
                 **t,
-                "questions": [shuffled(x, f"{t['id']}:{n}") for n, x in enumerate(t["questions"])],
+                "questions": [shuffled(x, t["id"], n) for n, x in enumerate(t["questions"])],
             }
         out.append(m)
     return out
@@ -250,10 +257,12 @@ def build(source, problems: Problems) -> dict:
             if not isinstance(test.get("pass"), (int, float)) or not 0 < test["pass"] <= 1:
                 problems.add(tw, "umbral de aprobado entre 0 y 1")
             check_quiz(test.get("questions"), tw, problems)
-            for s in test.get("skills", []):
+            if not isinstance(test.get("skills"), list) or not test["skills"]:
+                problems.add(tw, "sin competencias")
+            for s in test.get("skills") or []:
                 if s not in skills:
                     problems.add(tw, f"competencia inexistente {s}")
-            evaluated.update(test.get("skills", []))
+            evaluated.update(test.get("skills") or [])
         for p in m.get("projects", []):
             if not filled(p.get("title")):
                 problems.add(f"proyecto {p['id']}", "sin título")
@@ -281,6 +290,10 @@ def build(source, problems: Problems) -> dict:
         for mid in r["modules"]:
             if mid not in modules:
                 problems.add(rw, f"módulo inexistente {mid}")
+                continue
+            for req in modules[mid]["requires"]:
+                if req not in r["modules"]:
+                    problems.add(rw, f"{mid} requiere {req}, que no está en la ruta")
         if r.get("status") == "active" and not any(
             modules.get(mid, {}).get("status") == "active" for mid in r["modules"]
         ):
@@ -342,6 +355,11 @@ def main(argv: list[str]) -> int:
     lock = json.loads(LOCK.read_text("utf-8")) if LOCK.exists() else {}
     current = ids_of(catalog)
     check_lock(current, lock, problems)
+    # En CI, también contra el registro de la rama base: un PR no puede quitar un id del registro
+    # y del catálogo a la vez (el progreso guardado de los alumnos lo sigue usando)
+    if "--base-lock" in argv:
+        text = Path(argv[argv.index("--base-lock") + 1]).read_text("utf-8").strip()
+        check_lock(current, json.loads(text) if text else {}, problems)
     if problems:
         print("Catálogo de la academia NO válido:", *problems, sep="\n- ")
         return 1

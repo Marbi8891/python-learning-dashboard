@@ -159,34 +159,34 @@
       {
        "question": "¿Qué lenguaje se encarga del comportamiento de una página (reaccionar a un clic, por ejemplo)?",
        "options": [
-        "SQL",
         "HTML",
         "CSS",
-        "JavaScript"
+        "JavaScript",
+        "SQL"
        ],
-       "answer": 3,
+       "answer": 2,
        "explanation": "HTML da la estructura, CSS el aspecto y JavaScript el comportamiento."
       },
       {
        "question": "Llevas una hora atascado con un error. ¿Qué pregunta tiene más posibilidades de recibir ayuda útil?",
        "options": [
+        "«¿Me podéis hacer el ejercicio?»",
         "Una captura de pantalla de todo el editor",
         "«No me funciona el código, ¿alguien sabe por qué?»",
-        "«Quiero X, he probado Y, sale este error; aquí está el código mínimo»",
-        "«¿Me podéis hacer el ejercicio?»"
+        "«Quiero X, he probado Y, sale este error; aquí está el código mínimo»"
        ],
-       "answer": 2,
+       "answer": 3,
        "explanation": "Contexto, intento y error concreto con un ejemplo mínimo: así quien ayuda no tiene que adivinar."
       },
       {
        "question": "¿Qué significa trabajar como desarrollador *full stack*?",
        "options": [
-        "Administrar el hardware de los servidores",
-        "Saber solo diseño gráfico",
         "Trabajar tanto en el navegador como en el servidor",
-        "Usar todos los lenguajes que existen"
+        "Usar todos los lenguajes que existen",
+        "Administrar el hardware de los servidores",
+        "Saber solo diseño gráfico"
        ],
-       "answer": 2,
+       "answer": 0,
        "explanation": "Full stack = frontend + backend de una aplicación."
       }
      ]
@@ -238,12 +238,12 @@
       {
        "question": "¿Qué hace el DNS?",
        "options": [
+        "Traduce un nombre de dominio a una dirección IP",
         "Guarda las páginas en la caché",
         "Ejecuta el JavaScript de la página",
-        "Cifra la conexión entre navegador y servidor",
-        "Traduce un nombre de dominio a una dirección IP"
+        "Cifra la conexión entre navegador y servidor"
        ],
-       "answer": 3,
+       "answer": 0,
        "explanation": "El DNS es como una agenda: nombre → dirección IP."
       },
       {
@@ -260,23 +260,23 @@
       {
        "question": "En una visita a una web, ¿quién es el cliente?",
        "options": [
-        "El router de casa",
         "El proveedor de Internet",
         "El servidor DNS",
-        "El navegador"
+        "El navegador",
+        "El router de casa"
        ],
-       "answer": 3,
+       "answer": 2,
        "explanation": "El navegador pide (cliente) y el servidor responde."
       },
       {
        "question": "¿Qué añade HTTPS respecto a HTTP?",
        "options": [
+        "Compatibilidad con imágenes",
         "Que la página funcione sin conexión",
         "Más velocidad siempre",
-        "Cifrado y comprobación de la identidad del servidor",
-        "Compatibilidad con imágenes"
+        "Cifrado y comprobación de la identidad del servidor"
        ],
-       "answer": 2,
+       "answer": 3,
        "explanation": "HTTPS es HTTP sobre TLS: la conversación va cifrada y el certificado identifica al servidor."
       }
      ]
@@ -336,45 +336,45 @@
       {
        "question": "Estás en `/home/ana/web/css`. ¿Adónde te lleva `cd ..`?",
        "options": [
+        "/home/ana/web/css/..",
         "/home/ana",
         "/home/ana/web",
-        "/",
-        "/home/ana/web/css/.."
+        "/"
        ],
-       "answer": 1,
+       "answer": 2,
        "explanation": "`..` es la carpeta padre de la actual."
       },
       {
        "question": "¿Qué orden cambia el nombre de `viejo.html` a `nuevo.html`?",
        "options": [
+        "rm viejo.html",
         "touch nuevo.html",
         "cp viejo.html nuevo.html",
-        "mv viejo.html nuevo.html",
-        "rm viejo.html"
+        "mv viejo.html nuevo.html"
        ],
-       "answer": 2,
+       "answer": 3,
        "explanation": "`mv` mueve, y mover a otro nombre en la misma carpeta es renombrar. `cp` dejaría los dos."
       },
       {
        "question": "¿Cuál de estas rutas es absoluta?",
        "options": [
-        "../index.html",
         "/var/www/index.html",
         "./script.js",
-        "img/logo.png"
+        "img/logo.png",
+        "../index.html"
        ],
-       "answer": 1,
+       "answer": 0,
        "explanation": "Las rutas absolutas empiezan en la raíz `/`."
       },
       {
        "question": "Un foro te sugiere pegar una orden larga que empieza por `sudo rm -rf`. ¿Qué haces?",
        "options": [
-        "Ejecutarla dos veces para asegurarse",
         "Pegarla: si está en un foro, será segura",
         "No ejecutarla hasta entender qué borra",
-        "Ejecutarla sin `sudo`"
+        "Ejecutarla sin `sudo`",
+        "Ejecutarla dos veces para asegurarse"
        ],
-       "answer": 2,
+       "answer": 1,
        "explanation": "`rm -rf` borra sin preguntar y sin papelera; con `sudo`, puede borrar el sistema."
       }
      ]
@@ -442,45 +442,45 @@
       {
        "question": "¿Qué hace `git add index.html`?",
        "options": [
-        "Borra el archivo del historial",
         "Sube el archivo a GitHub",
         "Prepara los cambios de ese archivo para el próximo commit",
-        "Crea un commit con el archivo"
+        "Crea un commit con el archivo",
+        "Borra el archivo del historial"
        ],
-       "answer": 2,
+       "answer": 1,
        "explanation": "`add` lleva los cambios a la staging area; `commit` los guarda; `push` los sube."
       },
       {
        "question": "¿Qué mensaje de commit es mejor?",
        "options": [
+        "arreglos",
         "asdf",
         "Corrige el enlace roto del menú a la receta",
-        "cambios del martes",
-        "arreglos"
+        "cambios del martes"
        ],
-       "answer": 1,
+       "answer": 2,
        "explanation": "Dice qué cambia de forma que se entiende sin abrir el diff."
       },
       {
        "question": "¿Qué orden te dice qué archivos han cambiado y cuáles están preparados?",
        "options": [
-        "git log",
-        "git status",
         "git push",
-        "git init"
+        "git init",
+        "git log",
+        "git status"
        ],
-       "answer": 1,
+       "answer": 3,
        "explanation": "`git status` enseña el estado de cada archivo."
       },
       {
        "question": "Has hecho commit de un archivo `.env` con una contraseña y aún no lo has subido. ¿Qué es lo más importante?",
        "options": [
+        "No subirlo: sacarlo del commit, añadirlo a .gitignore y cambiar la contraseña si ya salió",
         "Renombrar el archivo",
         "Nada, los repositorios son privados por defecto",
-        "Subirlo y borrarlo en el siguiente commit",
-        "No subirlo: sacarlo del commit, añadirlo a .gitignore y cambiar la contraseña si ya salió"
+        "Subirlo y borrarlo en el siguiente commit"
        ],
-       "answer": 3,
+       "answer": 0,
        "explanation": "Lo que llega al historial sigue en él aunque lo borres después. Si la clave se publicó, hay que cambiarla."
       }
      ]
@@ -567,12 +567,12 @@
       {
        "question": "¿Cuál es un buen `alt` para la foto de un plato en una página de recetas?",
        "options": [
-        "Sin atributo alt",
-        "alt=\"imagen\"",
         "alt=\"foto.jpg\"",
-        "alt=\"Tortilla de patatas cortada en triángulos\""
+        "alt=\"Tortilla de patatas cortada en triángulos\"",
+        "Sin atributo alt",
+        "alt=\"imagen\""
        ],
-       "answer": 3,
+       "answer": 1,
        "explanation": "Describe lo que aporta la imagen a quien no la ve."
       },
       {
@@ -613,7 +613,7 @@
      ],
      "summary": [
       "Una regla CSS tiene un **selector** y **declaraciones**: `p { color: navy; }`. Lo habitual es escribir el CSS en un archivo aparte y enlazarlo con `<link rel=\"stylesheet\" href=\"estilos.css\">`.",
-      "Cuando dos reglas chocan, decide la **cascada**: primero la especificidad (id > clase > etiqueta) y, a igualdad, gana la que va después. Las clases son la herramienta del día a día; los id, para casos únicos. Las herramientas de desarrollo te enseñan qué regla ganó.",
+      "Cuando dos reglas chocan, decide la **cascada**. Entre declaraciones normales (sin `!important`) de tu hoja de estilos, gana la más específica (id > clase > etiqueta) y, a igualdad, la que va después; `!important` y el origen de la hoja pesan antes que la especificidad, por eso conviene no abusar de `!important`. Las clases son la herramienta del día a día; los id, para casos únicos. Las herramientas de desarrollo te enseñan qué regla ganó.",
       "Cada elemento es una **caja**: contenido, `padding` (relleno), `border` y `margin` (separación). Con `box-sizing: border-box` el ancho incluye relleno y borde, que es más fácil de calcular. Los elementos de **bloque** (`<p>`, `<div>`) ocupan toda la fila; los **en línea** (`<a>`, `<span>`) solo lo que miden."
      ],
      "resources": [
@@ -670,45 +670,45 @@
       {
        "question": "Un `<p class=\"aviso\">` tiene `p { color: blue }` y `.aviso { color: red }`. ¿De qué color sale?",
        "options": [
-        "Azul",
-        "Rojo",
         "Depende del navegador",
-        "Negro"
+        "Negro",
+        "Azul",
+        "Rojo"
        ],
-       "answer": 1,
+       "answer": 3,
        "explanation": "Un selector de clase es más específico que uno de etiqueta."
       },
       {
        "question": "¿Qué propiedad separa el borde de una caja de las cajas vecinas?",
        "options": [
-        "content",
-        "padding",
         "margin",
-        "border"
+        "border",
+        "content",
+        "padding"
        ],
-       "answer": 2,
+       "answer": 0,
        "explanation": "`margin` está fuera del borde; `padding`, dentro."
       },
       {
        "question": "Con `box-sizing: border-box`, `width: 200px; padding: 20px; border: 5px` mide de ancho…",
        "options": [
-        "250px",
-        "240px",
         "210px",
-        "200px"
+        "200px",
+        "250px",
+        "240px"
        ],
-       "answer": 3,
+       "answer": 1,
        "explanation": "En border-box, `width` ya incluye el relleno y el borde."
       },
       {
        "question": "¿Cuál de estos elementos es en línea por defecto?",
        "options": [
-        "<h2>",
         "<div>",
         "<p>",
-        "<span>"
+        "<span>",
+        "<h2>"
        ],
-       "answer": 3,
+       "answer": 2,
        "explanation": "`<span>` y `<a>` son en línea; `<div>`, `<p>` y los encabezados, de bloque."
       }
      ]
@@ -787,34 +787,34 @@
       {
        "question": "Con `flex-direction: column`, ¿qué controla `justify-content`?",
        "options": [
-        "La posición vertical",
         "El tamaño de la letra",
         "Nada",
-        "La posición horizontal"
+        "La posición horizontal",
+        "La posición vertical"
        ],
-       "answer": 0,
+       "answer": 3,
        "explanation": "En columna, el eje principal pasa a ser vertical."
       },
       {
-       "question": "Tres hijos con `flex: 1` en un contenedor de 900px sin gap. ¿Cuánto mide cada uno?",
+       "question": "Tres hijos con `flex: 1`, texto corto y sin márgenes, relleno ni bordes, en un contenedor de 900px sin gap. ¿Cuánto mide cada uno?",
        "options": [
+        "300px",
         "900px",
         "Lo que mida su contenido",
-        "1px",
-        "300px"
+        "1px"
        ],
-       "answer": 3,
+       "answer": 0,
        "explanation": "flex: 1 reparte el espacio a partes iguales: 900 / 3."
       },
       {
        "question": "¿Qué propiedad deja que los elementos pasen a una nueva línea si no caben?",
        "options": [
-        "align-content: start",
         "overflow: hidden",
         "flex-wrap: wrap",
-        "flex-grow: 1"
+        "flex-grow: 1",
+        "align-content: start"
        ],
-       "answer": 2,
+       "answer": 1,
        "explanation": "Por defecto `flex-wrap` es `nowrap` y los elementos se encogen en una sola línea."
       }
      ]
@@ -920,23 +920,23 @@
       {
        "question": "`function f(n) { console.log(n * 2); }` ¿Qué vale `f(4)`?",
        "options": [
-        "\"8\"",
-        "4",
         "8",
-        "undefined"
+        "undefined",
+        "\"8\"",
+        "4"
        ],
-       "answer": 3,
+       "answer": 1,
        "explanation": "La función muestra 8 pero no tiene `return`, así que devuelve undefined."
       },
       {
        "question": "`const p = { nombre: \"Ana\", edad: 20 };` ¿Cómo lees la edad?",
        "options": [
+        "edad.p",
         "p[edad]",
         "p.edad",
-        "p->edad",
-        "edad.p"
+        "p->edad"
        ],
-       "answer": 1,
+       "answer": 2,
        "explanation": "Con punto (`p.edad`) o con corchetes y cadena (`p[\"edad\"]`)."
       }
      ]
@@ -989,34 +989,34 @@
       {
        "question": "¿Qué devuelve `document.querySelector(\".item\")` si hay cinco elementos con esa clase?",
        "options": [
-        "null",
-        "Los cinco",
         "El primero",
-        "El último"
+        "El último",
+        "null",
+        "Los cinco"
        ],
-       "answer": 2,
+       "answer": 0,
        "explanation": "querySelector devuelve el primero; querySelectorAll, todos."
       },
       {
        "question": "Quieres mostrar el nombre que ha escrito un usuario. ¿Qué es más seguro?",
        "options": [
-        "document.write(nombre)",
-        "eval(nombre)",
         "el.innerHTML = nombre",
-        "el.textContent = nombre"
+        "el.textContent = nombre",
+        "document.write(nombre)",
+        "eval(nombre)"
        ],
-       "answer": 3,
+       "answer": 1,
        "explanation": "textContent no interpreta HTML, así que no permite inyectar etiquetas ni scripts."
       },
       {
        "question": "Tu script en `<head>` sin `defer` hace `document.querySelector(\"#menu\")` y obtiene null. ¿Por qué?",
        "options": [
+        "Hay que usar getElementByName",
         "El id está mal escrito seguro",
         "El script se ejecuta antes de que exista el HTML del menú",
-        "querySelector no admite id",
-        "Hay que usar getElementByName"
+        "querySelector no admite id"
        ],
-       "answer": 1,
+       "answer": 2,
        "explanation": "Sin defer, el script corre antes de que el navegador lea el resto del documento."
       },
       {
@@ -1091,23 +1091,23 @@
       {
        "question": "¿Qué evita que un formulario recargue la página al enviarse?",
        "options": [
-        "return true",
         "form.reset()",
         "event.stopPropagation()",
-        "event.preventDefault()"
+        "event.preventDefault()",
+        "return true"
        ],
-       "answer": 3,
+       "answer": 2,
        "explanation": "preventDefault cancela la acción por defecto del navegador."
       },
       {
        "question": "Tienes una lista cuyos botones se crean y borran todo el rato. ¿Qué es más sencillo?",
        "options": [
+        "setInterval que revise los botones",
         "Un onclick en el HTML de cada uno",
         "Un escuchador en cada botón cada vez que se crea",
-        "Un escuchador en la lista y comprobar event.target",
-        "setInterval que revise los botones"
+        "Un escuchador en la lista y comprobar event.target"
        ],
-       "answer": 2,
+       "answer": 3,
        "explanation": "Con delegación, un solo escuchador sirve para los elementos presentes y futuros."
       },
       {
@@ -1186,34 +1186,34 @@
       {
        "question": "`ReferenceError: total is not defined`. ¿Qué es lo más probable?",
        "options": [
-        "Falta un punto y coma",
         "total vale 0",
         "Usas una variable que no se ha declarado (o está fuera de alcance o mal escrita)",
-        "Hay un problema de red"
+        "Hay un problema de red",
+        "Falta un punto y coma"
        ],
-       "answer": 2,
+       "answer": 1,
        "explanation": "ReferenceError = el nombre no existe donde lo usas."
       },
       {
        "question": "`TypeError: precio.toFixed is not a function`. ¿Qué indica?",
        "options": [
+        "Error de sintaxis",
         "toFixed no existe en JavaScript",
         "precio no es un número (puede ser una cadena o undefined)",
-        "Falta importar toFixed",
-        "Error de sintaxis"
+        "Falta importar toFixed"
        ],
-       "answer": 1,
+       "answer": 2,
        "explanation": "toFixed es de los números; si precio es otra cosa, no tiene ese método."
       },
       {
        "question": "¿Qué es lo primero que conviene hacer ante un enunciado nuevo?",
        "options": [
+        "Buscar la solución completa en Internet",
         "Elegir un framework",
         "Empezar a escribir código cuanto antes",
-        "Entender entradas, salidas y un ejemplo resuelto a mano",
-        "Buscar la solución completa en Internet"
+        "Entender entradas, salidas y un ejemplo resuelto a mano"
        ],
-       "answer": 2,
+       "answer": 3,
        "explanation": "Si no sabes resolverlo a mano, tampoco sabrás decírselo al ordenador."
       },
       {
@@ -1247,23 +1247,23 @@
      {
       "question": "Un usuario ve un 500 al enviar un formulario. ¿Dónde buscas primero el fallo?",
       "options": [
+       "En el alt de las imágenes",
        "En el CSS",
        "En el servidor",
-       "En el DNS",
-       "En el alt de las imágenes"
+       "En el DNS"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Los 5xx son errores del servidor."
      },
      {
       "question": "¿Qué secuencia guarda un cambio en el historial y lo publica en GitHub?",
       "options": [
+       "push, add, commit",
        "init, push",
        "commit, add, push",
-       "add, commit, push",
-       "push, add, commit"
+       "add, commit, push"
       ],
-      "answer": 2,
+      "answer": 3,
       "explanation": "Preparar, guardar y subir."
      },
      {
@@ -1280,34 +1280,34 @@
      {
       "question": "Quieres tres tarjetas en fila con el mismo ancho y 16px entre ellas. ¿Qué es más directo?",
       "options": [
+       "float: left y márgenes",
        "display: flex; gap: 16px en el contenedor y flex: 1 en las tarjetas",
        "position: absolute en cada tarjeta",
-       "Una tabla",
-       "float: left y márgenes"
+       "Una tabla"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "Flexbox reparte el espacio y gap separa sin márgenes."
      },
      {
       "question": "`let x; console.log(x);` muestra…",
       "options": [
+       "0",
        "null",
        "undefined",
-       "Un ReferenceError",
-       "0"
+       "Un ReferenceError"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Una variable declarada sin valor vale undefined."
      },
      {
       "question": "¿Qué método crea un elemento nuevo en el DOM?",
       "options": [
-       "document.createElement",
        "element.remove",
        "element.classList",
-       "document.querySelector"
+       "document.querySelector",
+       "document.createElement"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "createElement lo crea; append lo inserta."
      },
      {
@@ -1324,34 +1324,34 @@
      {
       "question": "Un comentario de un visitante se muestra con `innerHTML`. ¿Qué riesgo hay?",
       "options": [
-       "Que la página cargue más lenta",
-       "Que se pierdan las tildes",
        "Ninguno",
-       "Que inyecte HTML o scripts (XSS)"
+       "Que inyecte HTML o scripts (XSS)",
+       "Que la página cargue más lenta",
+       "Que se pierdan las tildes"
       ],
-      "answer": 3,
+      "answer": 1,
       "explanation": "Para texto de usuarios, textContent."
      },
      {
       "question": "¿Qué etiqueta es la adecuada para el título principal de la página?",
       "options": [
-       "<h1>",
-       "<header>",
        "<strong>",
-       "<title>"
+       "<title>",
+       "<h1>",
+       "<header>"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "`<title>` es el nombre de la pestaña; el título visible es `<h1>`."
      },
      {
       "question": "Al descomponer un problema, ¿cuándo pruebas el código?",
       "options": [
-       "Después de cada paso pequeño",
        "Nunca, si compila",
        "Cuando falla en producción",
-       "Solo al final"
+       "Solo al final",
+       "Después de cada paso pequeño"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "Probar a menudo hace que los errores sean pequeños y fáciles de localizar."
      }
     ]

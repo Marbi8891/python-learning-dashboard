@@ -25,6 +25,7 @@ import {
   setNote,
   setRoadmapActive,
   skillStatus,
+  trimAttempts,
 } from "../../frontend/js/academy/academy-data.js";
 
 const catalog = JSON.parse(readFileSync(new URL("../../frontend/data/academia/programming.json", import.meta.url), "utf8"));
@@ -206,4 +207,43 @@ test("una competencia no sube por abrir o marcar lecciones, solo con quizzes, y 
   finishFoundations(doc);
   for (const skill of catalog.skills) assert.equal(skillStatus(doc, index, skill.id).level, "exercises");
   assert.equal(skillStatus(doc, index, "no-existe").level, "none");
+});
+
+test("el mejor intento de un quiz sobrevive al recorte, al limpiar y al fusionar", () => {
+  const doc = emptyAcademy();
+  recordQuiz(doc, "fs1-web", 1, T1);
+  for (let i = 0; i < 15; i += 1) recordQuiz(doc, "fs1-web", 0.25, new Date(T2.getTime() + i * 1000));
+  assert.equal(doc.quizzes["fs1-web"].length, LIMITS.attempts);
+  assert.ok(quizPassed(doc, "fs1-web"));
+  assert.equal(doc.quizzes["fs1-web"].at(-1).score, 0.25, "los demás huecos son los más recientes");
+  assert.ok(quizPassed(cleanAcademy(JSON.parse(JSON.stringify(doc))), "fs1-web"));
+  const other = emptyAcademy();
+  for (let i = 0; i < 12; i += 1) recordQuiz(other, "fs1-web", 0, new Date(T2.getTime() + 60_000 + i * 1000));
+  mergeAcademy(other, doc);
+  assert.ok(quizPassed(other, "fs1-web"));
+  assert.deepEqual(trimAttempts([]), []);
+});
+
+test("un id como «constructor» no lee lo heredado de Object", () => {
+  const doc = emptyAcademy();
+  assert.equal(bestScore(doc, "constructor"), -1);
+  assert.equal(isLessonDone(doc, "constructor"), false);
+  assert.equal(noteOf(doc, "constructor"), "");
+  recordQuiz(doc, "constructor", 1, T1);
+  setLessonDone(doc, "constructor", true, T1);
+  setNote(doc, "constructor", "x", T1);
+  assert.equal(bestScore(doc, "constructor"), 1);
+  assert.equal(isLessonDone(doc, "constructor"), true);
+  assert.equal(noteOf(doc, "constructor"), "x");
+  const merged = emptyAcademy();
+  mergeAcademy(merged, doc);
+  assert.equal(bestScore(merged, "constructor"), 1);
+});
+
+test("un bloque de una versión más nueva se fusiona sin perder entradas de ninguna copia", () => {
+  const local = { ...emptyAcademy(), projects: { p1: { repo: "https://a.example" } }, log: [{ d: "2026-12-01" }] };
+  const remote = { ...emptyAcademy(), projects: { p1: { demo: "https://b.example" }, p2: { repo: "https://c.example" } }, log: [{ d: "2026-12-02" }] };
+  mergeAcademy(local, remote);
+  assert.deepEqual(local.projects, { p1: { repo: "https://a.example", demo: "https://b.example" }, p2: { repo: "https://c.example" } });
+  assert.deepEqual(local.log, [{ d: "2026-12-01" }, { d: "2026-12-02" }]);
 });

@@ -383,8 +383,10 @@ LESSONS = [
         "summary": [
             "Una regla CSS tiene un **selector** y **declaraciones**: `p { color: navy; }`. Lo habitual es "
             'escribir el CSS en un archivo aparte y enlazarlo con `<link rel="stylesheet" href="estilos.css">`.',
-            "Cuando dos reglas chocan, decide la **cascada**: primero la especificidad (id > clase > "
-            "etiqueta) y, a igualdad, gana la que va después. Las clases son la herramienta del día a "
+            "Cuando dos reglas chocan, decide la **cascada**. Entre declaraciones normales (sin "
+            "`!important`) de tu hoja de estilos, gana la más específica (id > clase > etiqueta) y, a "
+            "igualdad, la que va después; `!important` y el origen de la hoja pesan antes que la "
+            "especificidad, por eso conviene no abusar de `!important`. Las clases son la herramienta del día a "
             "día; los id, para casos únicos. Las herramientas de desarrollo te enseñan qué regla ganó.",
             "Cada elemento es una **caja**: contenido, `padding` (relleno), `border` y `margin` "
             "(separación). Con `box-sizing: border-box` el ancho incluye relleno y borde, que es más fácil "
@@ -473,7 +475,7 @@ LESSONS = [
                 "En columna, el eje principal pasa a ser vertical.",
             ),
             q(
-                "Tres hijos con `flex: 1` en un contenedor de 900px sin gap. ¿Cuánto mide cada uno?",
+                "Tres hijos con `flex: 1`, texto corto y sin márgenes, relleno ni bordes, en un contenedor de 900px sin gap. ¿Cuánto mide cada uno?",
                 ["300px", "900px", "Lo que mida su contenido", "1px"],
                 0,
                 "flex: 1 reparte el espacio a partes iguales: 900 / 3.",

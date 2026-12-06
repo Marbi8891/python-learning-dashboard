@@ -145,7 +145,7 @@ function quizHtml(id, title, questions, pass) {
   const result = graded
     ? `${graded.grade.correct} de ${graded.grade.total} aciertos (${Math.round(graded.grade.score * 100)} %). ${graded.grade.score >= pass ? "Aprobado." : `Necesitas un ${Math.round(pass * 100)} % para aprobar: repasa y vuelve a intentarlo.`}`
     : "";
-  return `<form class="pa-quiz" data-pa-quiz="${escapeHtml(id)}" aria-labelledby="pa-quiz-${escapeHtml(id)}">
+  return `<form class="pa-quiz" id="pa-form-${escapeHtml(id)}" data-pa-quiz="${escapeHtml(id)}" aria-labelledby="pa-quiz-${escapeHtml(id)}">
       <h2 class="section-title" id="pa-quiz-${escapeHtml(id)}">${escapeHtml(title)}</h2>
       <p class="pa-muted">Se aprueba con un ${Math.round(pass * 100)} % o más. ${state} Corrige cuando quieras: se guarda tu mejor nota.</p>
       ${fields}
@@ -469,9 +469,13 @@ function flushNote() {
   pendingNote = null;
   if (noteOf(academy, lesson) === text) return;
   setNote(academy, lesson, text);
-  saveAcademy();
+  const where = saveAcademy();
   const state = $("#pa-note-state");
-  if (state) state.textContent = "Nota guardada.";
+  if (state)
+    state.textContent =
+      where === "memory"
+        ? "No se ha podido guardar en este navegador (almacenamiento lleno o bloqueado). Copia la nota o inicia sesión para no perderla."
+        : "Nota guardada.";
 }
 
 function onInput(event) {

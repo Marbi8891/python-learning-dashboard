@@ -11,7 +11,7 @@
      roadmaps: { active: [idRuta…], at: ISO | null },
      lessons:  { [idLección]: { done: ISO | null, at } },        done null = se desmarcó (gana el último)
      notes:    { [idLección]: { text, at } },                     texto plano; "" = nota borrada
-     quizzes:  { [idLección | idEvaluación]: [ { score: 0-1, at } ] },   últimos LIMITS.attempts
+     quizzes:  { [idLección | idEvaluación]: [ { score: 0-1, at } ] },   últimos LIMITS.attempts + el mejor
    }
    Los campos que esta versión no conoce se conservan (DEC-007): una versión más nueva puede añadir
    proyectos o registro de horas sin que esta los borre al fusionar.
@@ -30,6 +30,32 @@ const isObject = (value) => value !== null && typeof value === "object" && !Arra
 const isIso = (value) => typeof value === "string" && ISO.test(value);
 export const isId = (value) => typeof value === "string" && ID.test(value);
 const later = (a, b) => ((a?.at ?? "") >= (b?.at ?? "") ? a : b);
+/** Entrada propia de un mapa del documento: un id como «constructor» no lee lo heredado de Object. */
+const own = (map, id) => (Object.hasOwn(map, id) ? map[id] : undefined);
+
+/** Intentos en orden de fecha, como mucho LIMITS.attempts: los más recientes y, siempre, el de mejor
+    nota (la vista dice «se guarda tu mejor nota»: diez suspensos seguidos no quitan un aprobado). */
+export function trimAttempts(list) {
+  const sorted = [...list].sort((a, b) => a.at.localeCompare(b.at));
+  if (sorted.length <= LIMITS.attempts) return sorted;
+  const best = sorted.reduce((top, a) => (a.score > top.score ? a : top), sorted[0]);
+  const recent = sorted.slice(-LIMITS.attempts);
+  return recent.includes(best) ? recent : [best, ...sorted.slice(-(LIMITS.attempts - 1))];
+}
+
+/** Fusiona un bloque que esta versión no conoce sin perder entradas de ninguna copia: en los objetos se
+    unen las claves (recursivamente) y en las listas se añaden los elementos que falten. */
+function mergeUnknown(mine, other) {
+  if (isObject(mine) && isObject(other)) {
+    for (const [key, value] of Object.entries(other)) mine[key] = Object.hasOwn(mine, key) ? mergeUnknown(mine[key], value) : value;
+    return mine;
+  }
+  if (Array.isArray(mine) && Array.isArray(other)) {
+    const seen = new Set(mine.map((item) => JSON.stringify(item)));
+    return [...mine, ...other.filter((item) => !seen.has(JSON.stringify(item)))];
+  }
+  return mine;
+}
 
 export const emptyAcademy = () => ({ v: 1, roadmaps: { active: [], at: null }, lessons: {}, notes: {}, quizzes: {} });
 const KNOWN = new Set(Object.keys(emptyAcademy()));
@@ -51,11 +77,11 @@ function cleanMap(raw, clean, max) {
 }
 
 const cleanAttempts = (list) =>
-  (Array.isArray(list) ? list : [])
-    .filter((a) => isObject(a) && typeof a.score === "number" && a.score >= 0 && a.score <= 1 && isIso(a.at))
-    .map((a) => ({ score: a.score, at: a.at }))
-    .sort((a, b) => a.at.localeCompare(b.at))
-    .slice(-LIMITS.attempts);
+  trimAttempts(
+    (Array.isArray(list) ? list : [])
+      .filter((a) => isObject(a) && typeof a.score === "number" && a.score >= 0 && a.score <= 1 && isIso(a.at))
+      .map((a) => ({ score: a.score, at: a.at })),
+  );
 
 /** Valida un documento que llega de fuera (localStorage o la cuenta). Conserva los bloques que no conoce. */
 export function cleanAcademy(value) {
@@ -83,13 +109,17 @@ export function mergeAcademy(local, remote) {
   const before = JSON.stringify(local);
   if ((other.roadmaps.at ?? "") > (local.roadmaps.at ?? "")) local.roadmaps = other.roadmaps;
   for (const field of ["lessons", "notes"]) {
-    for (const [id, item] of Object.entries(other[field])) local[field][id] = local[field][id] ? later(local[field][id], item) : item;
+    for (const [id, item] of Object.entries(other[field])) local[field][id] = own(local[field], id) ? later(local[field][id], item) : item;
   }
   for (const [id, attempts] of Object.entries(other.quizzes)) {
-    const all = new Map([...(local.quizzes[id] ?? []), ...attempts].map((a) => [a.at, a]));
-    local.quizzes[id] = [...all.values()].sort((a, b) => a.at.localeCompare(b.at)).slice(-LIMITS.attempts);
+    const all = new Map([...(own(local.quizzes, id) ?? []), ...attempts].map((a) => [a.at, a]));
+    local.quizzes[id] = trimAttempts([...all.values()]);
   }
-  for (const [key, raw] of Object.entries(other)) if (!(key in local)) local[key] = raw;
+  // Bloques de una versión más nueva (DEC-007): se conservan y se fusionan sin perder entradas (DEC-002)
+  for (const [key, raw] of Object.entries(other)) {
+    if (KNOWN.has(key)) continue;
+    local[key] = Object.hasOwn(local, key) ? mergeUnknown(local[key], raw) : raw;
+  }
   return JSON.stringify(local) !== before;
 }
 
@@ -110,27 +140,26 @@ export function setRoadmapActive(doc, roadmapId, active, now = new Date()) {
 export function setLessonDone(doc, lessonId, done, now = new Date()) {
   if (!isId(lessonId)) return;
   const at = now.toISOString();
-  doc.lessons[lessonId] = { done: done ? (doc.lessons[lessonId]?.done ?? at) : null, at };
+  doc.lessons[lessonId] = { done: done ? (own(doc.lessons, lessonId)?.done ?? at) : null, at };
 }
 
 export function setNote(doc, lessonId, text, now = new Date()) {
   if (!isId(lessonId)) return;
-  if (!doc.notes[lessonId] && Object.keys(doc.notes).length >= LIMITS.notes) return;
+  if (!own(doc.notes, lessonId) && Object.keys(doc.notes).length >= LIMITS.notes) return;
   doc.notes[lessonId] = { text: cleanNote(text), at: now.toISOString() };
 }
 
 /** Guarda un intento de quiz (score entre 0 y 1). */
 export function recordQuiz(doc, quizId, score, now = new Date()) {
   if (!isId(quizId) || typeof score !== "number" || !(score >= 0 && score <= 1)) return;
-  const list = [...(doc.quizzes[quizId] ?? []), { score, at: now.toISOString() }];
-  doc.quizzes[quizId] = list.slice(-LIMITS.attempts);
+  doc.quizzes[quizId] = trimAttempts([...(own(doc.quizzes, quizId) ?? []), { score, at: now.toISOString() }]);
 }
 
 /* ---------- Lecturas ---------- */
 
-export const isLessonDone = (doc, lessonId) => Boolean(doc.lessons[lessonId]?.done);
-export const noteOf = (doc, lessonId) => doc.notes[lessonId]?.text ?? "";
-export const bestScore = (doc, quizId) => Math.max(-1, ...(doc.quizzes[quizId] ?? []).map((a) => a.score));
+export const isLessonDone = (doc, lessonId) => Boolean(own(doc.lessons, lessonId)?.done);
+export const noteOf = (doc, lessonId) => own(doc.notes, lessonId)?.text ?? "";
+export const bestScore = (doc, quizId) => Math.max(-1, ...(own(doc.quizzes, quizId) ?? []).map((a) => a.score));
 export const quizPassed = (doc, quizId, pass = QUIZ_PASS) => bestScore(doc, quizId) >= pass;
 
 /** Corrige un quiz: `chosen` es la opción elegida en cada pregunta (null si falta). */
@@ -232,7 +261,7 @@ export function skillStatus(doc, index, skillId) {
   for (const m of index.catalog.modules) {
     if (m.status !== "active") continue;
     for (const lesson of m.lessons) if (lesson.skills.includes(skillId)) quizzes.push({ id: lesson.id, pass: QUIZ_PASS });
-    if (m.test?.skills.includes(skillId)) quizzes.push({ id: m.test.id, pass: m.test.pass });
+    if (m.test?.skills?.includes(skillId)) quizzes.push({ id: m.test.id, pass: m.test.pass });
   }
   const passed = quizzes.filter((q) => quizPassed(doc, q.id, q.pass)).length;
   const level = !quizzes.length || !passed ? "none" : passed === quizzes.length ? "exercises" : "progress";

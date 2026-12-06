@@ -57,17 +57,25 @@ const gate = createSyncGate({
 
 const uploader = createUploader({ name: COURSE, label: LABEL, gate, push: () => doc.push() });
 
+/** Guarda en el navegador. false si no se pudo (almacenamiento lleno o bloqueado). */
 function store() {
   try {
     localStorage.setItem(KEY, JSON.stringify(academy));
+    return true;
   } catch {
-    // sin almacenamiento: dura hasta recargar
+    return false; // sin almacenamiento: dura hasta recargar
   }
 }
 
+/** Guarda el cambio. Devuelve "local" (en este navegador), "account" (además se subirá a la cuenta)
+    o "memory" (no se pudo guardar en el navegador ni hay sesión: se pierde al recargar). */
 export function saveAcademy() {
-  store();
-  if (session.user) uploader.changed();
+  const saved = store();
+  if (session.user) {
+    uploader.changed();
+    return "account";
+  }
+  return saved ? "local" : "memory";
 }
 
 /** Sube ya el cambio pendiente (antes de cerrar sesión). Devuelve si la cuenta lo tiene todo. */
