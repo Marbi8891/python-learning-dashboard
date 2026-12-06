@@ -299,6 +299,15 @@ function routesHtml(index, content) {
       href: "#/academia/excel",
       action: "Ver el curso",
     },
+    {
+      title: "AI Academy",
+      level: "Academia · inteligencia artificial",
+      text: "Inteligencia artificial con Python, gratis y en tu ordenador: datos con pandas, aprendizaje automático con scikit-learn, redes neuronales y modelos de lenguaje abiertos con Ollama, sin APIs de pago.",
+      facts: ["8 unidades", "24 preguntas de repaso"],
+      progress: "",
+      href: "#/ai-academy",
+      action: "Ver el curso",
+    },
   ];
   const items = routes
     .map(
@@ -594,6 +603,11 @@ function catalogHtml(index, content) {
             <h3>Excel profesional</h3>
             <p class="lp-muted">Itinerario de la academia con ejercicios de fórmulas corregidos en el navegador. No está afiliado a Microsoft.</p>
             <ul><li><a href="#/academia/excel">Excel profesional</a> <span class="lp-muted">M01 a M05 · 15 unidades</span></li></ul>
+          </div>
+          <div>
+            <h3>AI Academy</h3>
+            <p class="lp-muted">Inteligencia artificial con Python y herramientas libres que funcionan en tu ordenador, sin APIs de pago.</p>
+            <ul><li><a href="#/ai-academy">AI Academy</a> <span class="lp-muted">8 unidades con cuestionario</span></li></ul>
           </div>
           <div>
             <h3>Certificación PCAP</h3>

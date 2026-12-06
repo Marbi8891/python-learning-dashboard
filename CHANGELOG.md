@@ -9,6 +9,12 @@ cambios se agrupan por fecha de merge, con el número de pull request entre par�
 ## [Sin publicar]
 
 ### Añadido
+- AI Academy (`#/ai-academy`, enlace en el menú «Otros cursos» y en la portada): curso de inteligencia artificial
+  con Python en 8 unidades (datos con NumPy y pandas, scikit-learn, evaluación, no supervisado, redes neuronales,
+  lenguaje natural con modelos abiertos en local mediante Ollama, IA responsable y proyecto final). Cada unidad
+  tiene contenidos, prácticas, entregables, documentación gratuita y un cuestionario de 3 preguntas: se completa con
+  2 aciertos. Sin APIs de pago ni XP. Contenido en `frontend/data/ai-academy/course.json`; progreso en el navegador
+  y, con sesión, en `/api/course-state/aiacademy` (nuevo id en `COURSES`, sin tablas ni migraciones).
 - IA con NEXARO AI, Fase 4: «Preguntar al tutor IA» en el panel del asistente de cada lección (preguntar,
   pedir pista, explicar mi error y revisar mi código), solo si el servidor ofrece la IA y con sesión iniciada. El
   código solo viaja si se marca la casilla o se pide revisarlo; respuestas con Markdown seguro y la etiqueta «IA · no

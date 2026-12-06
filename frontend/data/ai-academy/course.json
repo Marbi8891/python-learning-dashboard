@@ -1,0 +1,518 @@
+{
+  "title": "AI Academy: inteligencia artificial con Python",
+  "subtitle": "De los datos al modelo: aprendizaje automático, redes neuronales y modelos de lenguaje con herramientas libres y gratuitas que funcionan en tu ordenador, sin APIs de pago.",
+  "hoursPerUnit": 10,
+  "requirements": [
+    "Python básico: variables, condicionales, bucles, funciones y listas (rutas «Aprender» o «Curso PCAP» de esta web).",
+    "Un ordenador con Python 3.11 o posterior. Los modelos de lenguaje locales (unidad 7) necesitan unos 8 GB de RAM."
+  ],
+  "environment": [
+    "Python 3 con un entorno virtual (python -m venv .venv).",
+    "Librerías libres: numpy, pandas, matplotlib y scikit-learn (pip install numpy pandas matplotlib scikit-learn).",
+    "Jupyter Notebook o VS Code para los cuadernos de prácticas.",
+    "Ollama con un modelo abierto pequeño (por ejemplo, llama3.2 o qwen2.5) para la unidad 7: se ejecuta en local y no cuesta nada.",
+    "Conjuntos de datos abiertos incluidos en scikit-learn (iris, vinos, dígitos, diabetes) o descargados de repositorios públicos."
+  ],
+  "units": [
+    {
+      "id": "unidad-01",
+      "number": 1,
+      "title": "Qué es la inteligencia artificial",
+      "goal": "Distinguir IA, aprendizaje automático y aprendizaje profundo, y reconocer qué problemas se resuelven con datos.",
+      "topics": [
+        "Programar reglas frente a aprender de ejemplos.",
+        "IA, aprendizaje automático (machine learning) y aprendizaje profundo (deep learning).",
+        "Aprendizaje supervisado, no supervisado y por refuerzo.",
+        "Datos de entrenamiento, características (features) y etiquetas.",
+        "Ejemplos reales: filtros de spam, recomendaciones, visión artificial y asistentes de texto."
+      ],
+      "labs": [
+        "Escribe en Python un clasificador de spam con reglas (palabras prohibidas) y anota sus fallos.",
+        "Clasifica diez problemas cotidianos como supervisados, no supervisados o de refuerzo y justifícalo.",
+        "Explora el conjunto iris con sklearn.datasets.load_iris: cuántas filas, columnas y clases tiene."
+      ],
+      "deliverables": [
+        "Cuaderno con el clasificador por reglas y una lista de sus límites.",
+        "Tabla de los diez problemas con su tipo de aprendizaje."
+      ],
+      "resources": [
+        "Elements of AI (curso gratuito de la Universidad de Helsinki)",
+        "Guía de usuario de scikit-learn: introducción al aprendizaje automático"
+      ],
+      "quiz": [
+        {
+          "question": "¿Qué diferencia al aprendizaje automático de la programación tradicional con reglas?",
+          "options": [
+            "El programa aprende el patrón a partir de ejemplos",
+            "No necesita datos",
+            "Siempre acierta",
+            "Solo funciona con imágenes"
+          ],
+          "answer": 0
+        },
+        {
+          "question": "Agrupar clientes por su forma de comprar sin conocer de antemano los grupos es un problema de…",
+          "options": [
+            "Aprendizaje supervisado",
+            "Aprendizaje no supervisado",
+            "Aprendizaje por refuerzo",
+            "Programación con reglas"
+          ],
+          "answer": 1
+        },
+        {
+          "question": "En un conjunto de datos para predecir el precio de una vivienda, el precio es…",
+          "options": [
+            "Una característica",
+            "El hiperparámetro",
+            "La etiqueta (lo que se predice)",
+            "El modelo"
+          ],
+          "answer": 2
+        }
+      ]
+    },
+    {
+      "id": "unidad-02",
+      "number": 2,
+      "title": "Datos con NumPy y pandas",
+      "goal": "Cargar, limpiar y explorar un conjunto de datos tabular antes de entrenar un modelo.",
+      "topics": [
+        "Arrays de NumPy: forma (shape), operaciones vectorizadas y broadcasting.",
+        "DataFrame y Series de pandas: leer CSV, seleccionar columnas y filtrar filas.",
+        "Valores ausentes: detectarlos con isna() y decidir si eliminarlos o rellenarlos.",
+        "Estadística descriptiva: media, mediana, desviación típica y describe().",
+        "Gráficos básicos con matplotlib: histogramas y diagramas de dispersión."
+      ],
+      "labs": [
+        "Calcula con NumPy la media y la desviación típica de 1000 números aleatorios sin usar bucles.",
+        "Carga un CSV abierto con pandas, cuenta los valores ausentes por columna y rellena los numéricos con la mediana.",
+        "Dibuja el histograma de una columna y un diagrama de dispersión entre dos columnas."
+      ],
+      "deliverables": [
+        "Cuaderno de exploración (EDA) con tres conclusiones sobre los datos.",
+        "Versión limpia del CSV y explicación de cada decisión de limpieza."
+      ],
+      "resources": [
+        "Documentación oficial de NumPy: guía para principiantes",
+        "Documentación oficial de pandas: 10 minutes to pandas"
+      ],
+      "quiz": [
+        {
+          "question": "¿Qué devuelve df.isna().sum() en pandas?",
+          "options": [
+            "El número de filas",
+            "La suma de todas las columnas",
+            "Cuántos valores ausentes hay en cada columna",
+            "Las filas duplicadas"
+          ],
+          "answer": 2
+        },
+        {
+          "question": "¿Por qué se prefieren las operaciones vectorizadas de NumPy a un bucle for?",
+          "options": [
+            "Porque son más rápidas al operar con todo el array a la vez",
+            "Porque no necesitan memoria",
+            "Porque cambian el tipo de los datos",
+            "Porque solo funcionan con texto"
+          ],
+          "answer": 0
+        },
+        {
+          "question": "Si una columna tiene valores muy extremos, ¿qué medida resume mejor su valor típico?",
+          "options": [
+            "La media",
+            "La mediana",
+            "El máximo",
+            "La suma"
+          ],
+          "answer": 1
+        }
+      ]
+    },
+    {
+      "id": "unidad-03",
+      "number": 3,
+      "title": "Aprendizaje supervisado con scikit-learn",
+      "goal": "Entrenar modelos de regresión y clasificación con la interfaz fit y predict de scikit-learn.",
+      "topics": [
+        "Separar entrenamiento y prueba con train_test_split.",
+        "Regresión lineal: predecir un número.",
+        "Clasificación: k vecinos más próximos (KNN), regresión logística y árboles de decisión.",
+        "Preprocesado: escalado con StandardScaler y variables categóricas con OneHotEncoder.",
+        "Pipelines: encadenar preprocesado y modelo sin fugas de datos."
+      ],
+      "labs": [
+        "Predice la progresión de la diabetes (load_diabetes) con LinearRegression.",
+        "Clasifica las flores del conjunto iris con KNeighborsClassifier y prueba varios valores de k.",
+        "Monta un Pipeline con StandardScaler y LogisticRegression para el conjunto de vinos (load_wine)."
+      ],
+      "deliverables": [
+        "Cuaderno con los tres modelos entrenados y sus predicciones sobre el conjunto de prueba.",
+        "Breve explicación de qué modelo elegirías para cada problema y por qué."
+      ],
+      "resources": [
+        "Guía de usuario de scikit-learn: aprendizaje supervisado",
+        "Tutorial oficial de scikit-learn: Pipelines and composite estimators"
+      ],
+      "quiz": [
+        {
+          "question": "¿Para qué sirve separar los datos en entrenamiento y prueba?",
+          "options": [
+            "Para entrenar más rápido",
+            "Para medir cómo funciona el modelo con datos que no ha visto",
+            "Para eliminar valores ausentes",
+            "Para que el modelo memorice mejor"
+          ],
+          "answer": 1
+        },
+        {
+          "question": "Predecir si un correo es spam o no es un problema de…",
+          "options": [
+            "Regresión",
+            "Clustering",
+            "Clasificación",
+            "Reducción de dimensionalidad"
+          ],
+          "answer": 2
+        },
+        {
+          "question": "¿Qué método de un modelo de scikit-learn lo entrena con los datos?",
+          "options": [
+            "fit()",
+            "predict()",
+            "score()",
+            "transform()"
+          ],
+          "answer": 0
+        }
+      ]
+    },
+    {
+      "id": "unidad-04",
+      "number": 4,
+      "title": "Evaluar y mejorar modelos",
+      "goal": "Medir un modelo con las métricas adecuadas y detectar el sobreajuste.",
+      "topics": [
+        "Exactitud (accuracy), precisión, sensibilidad (recall) y F1.",
+        "Matriz de confusión y clases desequilibradas.",
+        "Error cuadrático medio (MSE) y R² en regresión.",
+        "Sobreajuste y subajuste: curvas de entrenamiento frente a validación.",
+        "Validación cruzada (cross_val_score) y búsqueda de hiperparámetros con GridSearchCV."
+      ],
+      "labs": [
+        "Calcula a mano y con sklearn.metrics la matriz de confusión de un clasificador.",
+        "Entrena árboles de decisión con profundidades de 1 a 15 y dibuja la exactitud en entrenamiento y en prueba.",
+        "Busca el mejor k de un KNN con GridSearchCV y validación cruzada de 5 particiones."
+      ],
+      "deliverables": [
+        "Informe de evaluación de un modelo con su matriz de confusión y sus métricas.",
+        "Gráfica de sobreajuste comentada."
+      ],
+      "resources": [
+        "Guía de usuario de scikit-learn: Metrics and scoring",
+        "Guía de usuario de scikit-learn: Cross-validation"
+      ],
+      "quiz": [
+        {
+          "question": "Un modelo acierta el 99 % en entrenamiento y el 60 % en prueba. ¿Qué le pasa?",
+          "options": [
+            "Subajuste",
+            "Sobreajuste",
+            "Está perfectamente ajustado",
+            "Le faltan etiquetas"
+          ],
+          "answer": 1
+        },
+        {
+          "question": "En un test médico donde no detectar a un enfermo es muy grave, ¿qué métrica conviene vigilar sobre todo?",
+          "options": [
+            "La sensibilidad (recall)",
+            "La exactitud global",
+            "El tiempo de entrenamiento",
+            "El número de columnas"
+          ],
+          "answer": 0
+        },
+        {
+          "question": "¿Qué hace la validación cruzada?",
+          "options": [
+            "Entrena con todos los datos y evalúa con los mismos",
+            "Divide los datos en varias partes y evalúa el modelo en cada una por turnos",
+            "Elimina las columnas inútiles",
+            "Cambia el algoritmo automáticamente"
+          ],
+          "answer": 1
+        }
+      ]
+    },
+    {
+      "id": "unidad-05",
+      "number": 5,
+      "title": "Aprendizaje no supervisado",
+      "goal": "Encontrar grupos y reducir dimensiones en datos sin etiquetas.",
+      "topics": [
+        "Clustering con k-means: centroides, inercia y método del codo.",
+        "Clustering por densidad con DBSCAN.",
+        "Reducción de dimensionalidad con PCA y varianza explicada.",
+        "Visualizar datos de muchas dimensiones en 2D.",
+        "Usos: segmentación de clientes y detección de anomalías."
+      ],
+      "labs": [
+        "Agrupa el conjunto iris con KMeans sin usar las etiquetas y compara los grupos con las especies reales.",
+        "Aplica el método del codo para elegir el número de grupos.",
+        "Reduce el conjunto de dígitos (load_digits) a dos componentes con PCA y dibújalo."
+      ],
+      "deliverables": [
+        "Cuaderno con la segmentación y una interpretación de cada grupo.",
+        "Gráfico de PCA comentado con el porcentaje de varianza explicada."
+      ],
+      "resources": [
+        "Guía de usuario de scikit-learn: Clustering",
+        "Guía de usuario de scikit-learn: Decomposing signals in components (PCA)"
+      ],
+      "quiz": [
+        {
+          "question": "¿Qué necesita k-means que le indiques antes de entrenar?",
+          "options": [
+            "Las etiquetas",
+            "El número de grupos k",
+            "La tasa de aprendizaje",
+            "La matriz de confusión"
+          ],
+          "answer": 1
+        },
+        {
+          "question": "¿Para qué se usa PCA?",
+          "options": [
+            "Para clasificar correos",
+            "Para reducir el número de dimensiones conservando la mayor varianza posible",
+            "Para rellenar valores ausentes",
+            "Para entrenar redes neuronales"
+          ],
+          "answer": 1
+        },
+        {
+          "question": "¿Qué ventaja tiene DBSCAN frente a k-means?",
+          "options": [
+            "Encuentra grupos de forma irregular y marca puntos como ruido",
+            "Siempre es más rápido",
+            "Necesita etiquetas",
+            "Solo funciona en 2D"
+          ],
+          "answer": 0
+        }
+      ]
+    },
+    {
+      "id": "unidad-06",
+      "number": 6,
+      "title": "Redes neuronales",
+      "goal": "Entender cómo aprende una red neuronal y entrenar un perceptrón multicapa.",
+      "topics": [
+        "La neurona artificial: pesos, sesgo y función de activación.",
+        "Funciones de activación: sigmoide, ReLU y softmax.",
+        "Función de pérdida y descenso del gradiente.",
+        "Retropropagación (backpropagation) explicada paso a paso.",
+        "Perceptrón multicapa con MLPClassifier; cuándo pasar a PyTorch o Keras."
+      ],
+      "labs": [
+        "Programa con NumPy una neurona que aprenda la función lógica AND con descenso del gradiente.",
+        "Comprueba que una sola neurona no puede aprender XOR y que una red con una capa oculta sí.",
+        "Clasifica el conjunto de dígitos con MLPClassifier y compara su exactitud con la de un KNN."
+      ],
+      "deliverables": [
+        "Neurona programada desde cero con la gráfica de la pérdida por época.",
+        "Comparativa razonada entre el perceptrón multicapa y los modelos de la unidad 3."
+      ],
+      "resources": [
+        "Guía de usuario de scikit-learn: Neural network models (supervised)",
+        "Tutoriales oficiales de PyTorch: Learn the Basics"
+      ],
+      "quiz": [
+        {
+          "question": "¿Qué ajusta el descenso del gradiente durante el entrenamiento?",
+          "options": [
+            "Los datos de entrada",
+            "Los pesos y sesgos para reducir la pérdida",
+            "El número de capas",
+            "Las etiquetas"
+          ],
+          "answer": 1
+        },
+        {
+          "question": "¿Por qué una sola neurona lineal no puede aprender XOR?",
+          "options": [
+            "Porque XOR no es linealmente separable",
+            "Porque XOR tiene demasiados datos",
+            "Porque le falta memoria",
+            "Porque XOR solo tiene una salida"
+          ],
+          "answer": 0
+        },
+        {
+          "question": "¿Qué función de activación devuelve max(0, x)?",
+          "options": [
+            "Sigmoide",
+            "Softmax",
+            "ReLU",
+            "Tangente hiperbólica"
+          ],
+          "answer": 2
+        }
+      ]
+    },
+    {
+      "id": "unidad-07",
+      "number": 7,
+      "title": "Lenguaje natural y modelos de lenguaje",
+      "goal": "Procesar texto con Python y usar un modelo de lenguaje abierto en local, sin servicios de pago.",
+      "topics": [
+        "Texto como datos: tokenización, bolsa de palabras y TF-IDF.",
+        "Clasificación de textos con TfidfVectorizer y un modelo lineal.",
+        "Embeddings: representar el significado como vectores y medir similitud.",
+        "Modelos de lenguaje grandes (LLM): tokens, contexto, temperatura y alucinaciones.",
+        "Prompting y llamadas a un modelo local con Ollama desde Python (API HTTP en localhost)."
+      ],
+      "labs": [
+        "Clasifica reseñas positivas y negativas con TF-IDF y regresión logística.",
+        "Instala Ollama, descarga un modelo abierto pequeño y pídele desde Python que resuma un texto.",
+        "Compara las respuestas del modelo con temperatura 0 y 1 y anota cuándo se inventa datos."
+      ],
+      "deliverables": [
+        "Clasificador de reseñas con su informe de métricas.",
+        "Script en Python que llama al modelo local y registro de pruebas con sus alucinaciones detectadas."
+      ],
+      "resources": [
+        "Guía de usuario de scikit-learn: Working with text data",
+        "Documentación de Ollama (API REST local)",
+        "Curso gratuito de NLP de Hugging Face"
+      ],
+      "quiz": [
+        {
+          "question": "¿Qué mide TF-IDF?",
+          "options": [
+            "La longitud de un texto",
+            "Lo importante que es una palabra en un documento respecto al conjunto",
+            "El idioma del texto",
+            "El número de frases"
+          ],
+          "answer": 1
+        },
+        {
+          "question": "¿Qué es una alucinación de un modelo de lenguaje?",
+          "options": [
+            "Un error de conexión",
+            "Una respuesta segura pero inventada o falsa",
+            "Un texto demasiado largo",
+            "Un fallo de memoria del ordenador"
+          ],
+          "answer": 1
+        },
+        {
+          "question": "¿Qué ventaja tiene ejecutar un modelo abierto con Ollama en tu ordenador?",
+          "options": [
+            "Los datos no salen de tu equipo y no hay coste por uso",
+            "Siempre es más preciso que cualquier modelo comercial",
+            "No necesita memoria RAM",
+            "No necesita descargar el modelo"
+          ],
+          "answer": 0
+        }
+      ]
+    },
+    {
+      "id": "unidad-08",
+      "number": 8,
+      "title": "IA responsable y proyecto final",
+      "goal": "Construir y publicar un proyecto de IA de principio a fin, evaluando sus riesgos.",
+      "topics": [
+        "Sesgos en los datos y en los modelos: cómo detectarlos y reducirlos.",
+        "Privacidad: datos personales, RGPD y minimización de datos.",
+        "Reglamento europeo de IA: niveles de riesgo y obligaciones de transparencia.",
+        "Guardar y cargar modelos con joblib.",
+        "Servir un modelo con una API de FastAPI y documentar su ficha de modelo (model card)."
+      ],
+      "labs": [
+        "Compara las métricas de un modelo por subgrupos para buscar diferencias injustas.",
+        "Guarda el mejor modelo de la unidad 4 con joblib y crea un endpoint /predict con FastAPI.",
+        "Redacta la ficha del modelo: datos, uso previsto, métricas, limitaciones y riesgos."
+      ],
+      "deliverables": [
+        "Proyecto final: repositorio con el cuaderno, el modelo guardado, la API y su README.",
+        "Ficha del modelo y análisis de riesgos del proyecto."
+      ],
+      "resources": [
+        "Documentación de FastAPI: First Steps",
+        "Reglamento (UE) 2024/1689 de Inteligencia Artificial (texto oficial en EUR-Lex)",
+        "Agencia Española de Protección de Datos: guías sobre IA y protección de datos"
+      ],
+      "quiz": [
+        {
+          "question": "Un modelo de selección de personal funciona mucho peor con un grupo de candidatos. ¿Qué problema es?",
+          "options": [
+            "Un sesgo que hay que analizar y corregir",
+            "Un problema de rendimiento del servidor",
+            "Un error de sintaxis",
+            "Algo normal que no requiere acción"
+          ],
+          "answer": 0
+        },
+        {
+          "question": "¿Qué debe incluir una ficha de modelo (model card)?",
+          "options": [
+            "Solo la exactitud",
+            "El uso previsto, los datos, las métricas, las limitaciones y los riesgos",
+            "La contraseña de la base de datos",
+            "El código fuente completo"
+          ],
+          "answer": 1
+        },
+        {
+          "question": "¿Para qué sirve joblib en un proyecto de scikit-learn?",
+          "options": [
+            "Para dibujar gráficos",
+            "Para guardar un modelo entrenado y cargarlo después sin reentrenar",
+            "Para crear la API",
+            "Para limpiar los datos"
+          ],
+          "answer": 1
+        }
+      ]
+    }
+  ],
+  "bibliography": [
+    {
+      "title": "Elements of AI (curso gratuito)",
+      "url": "https://www.elementsofai.com/"
+    },
+    {
+      "title": "Guía de usuario de scikit-learn",
+      "url": "https://scikit-learn.org/stable/user_guide.html"
+    },
+    {
+      "title": "NumPy: guía para principiantes",
+      "url": "https://numpy.org/doc/stable/user/absolute_beginners.html"
+    },
+    {
+      "title": "pandas: 10 minutes to pandas",
+      "url": "https://pandas.pydata.org/docs/user_guide/10min.html"
+    },
+    {
+      "title": "Tutoriales de PyTorch",
+      "url": "https://pytorch.org/tutorials/"
+    },
+    {
+      "title": "Cursos gratuitos de Hugging Face",
+      "url": "https://huggingface.co/learn"
+    },
+    {
+      "title": "Ollama (modelos abiertos en local)",
+      "url": "https://ollama.com/"
+    },
+    {
+      "title": "Documentación de FastAPI",
+      "url": "https://fastapi.tiangolo.com/"
+    }
+  ]
+}

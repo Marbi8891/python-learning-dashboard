@@ -225,9 +225,23 @@ test("la confirmación de terminar el simulacro devuelve el foco y se cierra con
   await expect(opener).toBeFocused();
 });
 
+for (const colorScheme of ["light", "dark"]) {
+  test(`AI Academy (curso y unidad con el cuestionario corregido) sin infracciones en modo ${colorScheme}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme });
+    await page.goto("/#/ai-academy");
+    await expect(page.locator(".aia-unit").first()).toBeVisible();
+    await audit(page);
+    await page.locator(".aia-unit").first().click();
+    for (let i = 0; i < 3; i += 1) await page.locator(`input[name="aia-q-${i}"]`).first().check();
+    await page.getByRole("button", { name: "Corregir cuestionario" }).click();
+    await expect(page.locator(".aia-quiz-result")).toContainText("Resultado");
+    await audit(page);
+  });
+}
+
 test.describe("letra al 200 % (WCAG 1.4.4)", () => {
   test.use({ viewport: { width: 768, height: 900 } });
-  for (const route of ["portada", "aprender", "pcap", "daw", "leccion/funciones"]) {
+  for (const route of ["portada", "aprender", "pcap", "daw", "ai-academy", "leccion/funciones"]) {
     test(`#/${route} no se sale por la derecha`, async ({ page }) => {
       await page.goto(`/#/${route}`);
       await page.waitForLoadState("networkidle");

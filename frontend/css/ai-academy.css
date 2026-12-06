@@ -1,0 +1,28 @@
+/* AI Academy (#/ai-academy): mismas piezas que el curso de ciberseguridad, con prefijo aia- */
+.aia-hero,.aia-section,.aia-detail,.aia-breadcrumb{max-width:980px;margin:0 auto 28px}
+.aia-hero{padding:clamp(22px,4vw,42px);border:1px solid var(--color-border);border-radius:var(--radius-lg);background:var(--color-surface-2)}
+.aia-hero h1,.aia-detail h1{max-width:800px;margin:8px 0 12px;font-size:clamp(28px,4vw,42px);line-height:1.12}
+.aia-lead{max-width:760px;color:var(--color-text-muted);line-height:1.65}
+.aia-stats{display:flex;flex-wrap:wrap;gap:18px;margin:22px 0 14px;padding:0;list-style:none;color:var(--color-text-muted);font-size:13px}
+.aia-stats strong{display:block;color:var(--color-text);font-size:22px}
+.aia-progress{height:9px;overflow:hidden;border-radius:99px;background:var(--color-border)}
+.aia-progress span{display:block;width:var(--value,0%);height:100%;border-radius:inherit;background:var(--color-accent);transition:width .2s ease}
+.aia-progress-label,.aia-note{font-size:13px;color:var(--color-text-muted);line-height:1.55}
+.aia-section{padding:0 2px}.aia-section li{margin:6px 0;line-height:1.55}
+.aia-section h2,.aia-detail section h2{font-size:20px;margin:0 0 12px}
+.aia-section a{overflow-wrap:anywhere}
+.aia-units{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.aia-unit{display:flex;align-items:center;gap:14px;padding:14px;border:1px solid var(--color-border);border-radius:var(--radius-md);color:var(--color-text);text-decoration:none;background:var(--color-surface)}
+.aia-unit:hover{border-color:var(--color-primary)}.aia-unit.is-done{border-color:var(--color-success)}
+.aia-unit__n{display:grid;place-items:center;flex:0 0 42px;height:42px;border-radius:10px;background:var(--color-surface-2);font-weight:700}
+.aia-unit__main{display:grid;gap:4px;min-width:0;flex:1}.aia-unit__main small{color:var(--color-text-muted);line-height:1.4}
+.aia-unit__state{font-size:12px;color:var(--color-text-muted);white-space:nowrap}
+.aia-breadcrumb{display:flex;justify-content:space-between;gap:12px;margin-bottom:18px;font-size:13px;color:var(--color-text-muted)}
+.aia-detail{padding:24px;border:1px solid var(--color-border);border-radius:var(--radius-lg);background:var(--color-surface)}
+.aia-detail section{margin-top:28px}.aia-detail li{margin:8px 0;line-height:1.55}
+.aia-quiz fieldset{margin:16px 0;padding:14px;border:1px solid var(--color-border);border-radius:var(--radius-md)}
+.aia-quiz legend{font-weight:650;padding:0 5px}.aia-quiz label{display:block;margin:10px 0;line-height:1.5;cursor:pointer}
+.aia-quiz input{margin-right:8px}.aia-quiz-result{min-height:24px;color:var(--color-text-muted)}
+.aia-complete{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:26px;padding-top:18px;border-top:1px solid var(--color-border)}
+.aia-pager{display:flex;justify-content:space-between;gap:12px;margin-top:22px;padding-top:16px;border-top:1px solid var(--color-border);font-size:14px}
+@media(max-width:700px){.aia-unit{align-items:flex-start}.aia-unit__state{display:none}.aia-complete{align-items:flex-start;flex-direction:column}.aia-detail{padding:18px}.aia-breadcrumb{flex-wrap:wrap}}
