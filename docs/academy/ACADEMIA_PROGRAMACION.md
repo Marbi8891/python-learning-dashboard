@@ -24,10 +24,23 @@ Engineer, AI Engineer y Cybersecurity Developer existen como «en preparación»
 ### Reglas de evaluación
 - Completar una lección cuenta para el avance, no para las competencias.
 - Quiz de lección aprobado con un 70 %; cada módulo tiene su evaluación con su umbral.
-- Un módulo se supera con todas sus lecciones hechas, sus quizzes y su evaluación aprobados (los proyectos se
-  añadirán a la regla cuando tengan espacio de entrega).
-- Niveles de competencia: «Sin empezar», «En progreso» y «Demostrada en ejercicios». No hay «dominada»: eso
-  requiere proyectos revisados por una persona.
+- Un módulo se supera con todas sus lecciones hechas, sus quizzes y su evaluación aprobados y sus proyectos
+  entregados. En el avance, cada lección pesa 2 (hecha + quiz), cada proyecto 3 y la evaluación 1.
+- La siguiente actividad pone el proyecto justo después de la lección que lo habilita (`after`): se aprende
+  haciendo, como en la metodología de referencia.
+- Niveles de competencia: «Sin empezar», «En progreso», «Demostrada en ejercicios» y «Aplicada en proyectos
+  (autoevaluada)». No hay «dominada»: eso requiere que una persona revise los proyectos.
+- Sin XP, niveles ni logros (decisión del autor del 06/12/2026, igual que POO y Excel profesional).
+
+### Espacio de proyecto (`#/academia/<ruta>/<módulo>/<proyecto>`)
+- Enunciado, requisitos y rúbrica propios de PLD; el proyecto equivalente de TOP solo se enlaza como referencia.
+- Lista de comprobación de requisitos y autoevaluación por criterio (Aún no / En parte / Conseguido): se
+  guardan al marcarlas.
+- Enlace al repositorio (solo `https://github.com/usuario/repositorio`) y a la demo publicada (cualquier https),
+  validados en el cliente al guardar y otra vez al limpiar el documento; un enlace rechazado no se guarda.
+- «Marcar como entregado» solo funciona con todo completo y dice lo que falta. Si el catálogo añade un requisito
+  después, la entrega vuelve a quedar pendiente. Se puede reabrir.
+- Bloque `projects` del documento: `{ [id]: { checks, repo, demo, rubric, delivered, at } }`, gana el más reciente.
 - Un módulo cuyos prerrequisitos no están superados se marca «Bloqueado», pero se puede leer.
 
 ## 2. Licencias y relación con The Odin Project
@@ -64,7 +77,13 @@ Por eso, y porque PLD tiene planes de pago:
 - Enlaces externos con `rel="noopener noreferrer"`; solo URL https sin credenciales (validador).
 - Documento limitado en cliente (notas de 2000 caracteres, 300 notas, 10 intentos por quiz) y en el servidor
   (200 KB, versión con 409, límite de escrituras). CSRF: cookie + cabecera `X-PLD-Session`.
-- Ningún código de alumno se ejecuta en el servidor. Sin subida de archivos.
+- Ningún código de alumno se ejecuta en el servidor. Sin subida de archivos. De los proyectos solo se guardan
+  dos URL https validadas (nunca `javascript:` ni con credenciales); PLD no las visita ni descarga nada.
+
+### Deuda conocida
+- Cerrar sesión con otra pestaña abierta: esa pestaña conserva el documento en memoria y, si el alumno sigue
+  usándola, vuelve a escribir `pld:academy` en este navegador (no en la cuenta). Pasa igual con el resto de
+  cursos; se resolvería para todos a la vez escuchando el evento `storage` de la limpieza.
 
 ## 5. Ampliar la ruta
 

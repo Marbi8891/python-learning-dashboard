@@ -1,5 +1,6 @@
 // Academia de programación (#/academia, DEC-022): ruta full stack, módulo, lección con notas y quiz,
-// progreso guardado en la cuenta, competencias que solo suben con quizzes, móvil y WCAG.
+// espacio de entrega de proyectos, progreso guardado en la cuenta, competencias que solo suben con
+// quizzes y proyectos, móvil y WCAG.
 const fs = require("node:fs");
 const path = require("node:path");
 const AxeBuilder = require("@axe-core/playwright").default;
@@ -11,6 +12,8 @@ const catalog = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "frontend"
 const foundations = catalog.modules.find((m) => m.id === "fs-fundamentos");
 const first = foundations.lessons[0];
 const LESSON = `/#/academia/full-stack/fs-fundamentos/${first.id}`;
+const recetas = foundations.projects.find((p) => p.id === "fs1-p-recetas");
+const PROJECT = `/#/academia/full-stack/fs-fundamentos/${recetas.id}`;
 
 async function account(request) {
   const email = uniqueEmail();
@@ -128,18 +131,27 @@ test("el progreso, las notas y los quizzes se guardan en la cuenta y vuelven tra
   await expect(page.locator("#pa-note")).toHaveValue("nota en la cuenta");
 });
 
-test("módulo: superado solo con lecciones, quizzes y evaluación; ruta inexistente da 404", async ({ page }) => {
+test("módulo: superado solo con lecciones, quizzes, proyectos y evaluación; ruta inexistente da 404", async ({ page }) => {
   // Todo hecho salvo la evaluación del módulo
-  await page.addInitScript((ids) => {
+  await page.addInitScript(({ ids, projects }) => {
     if (localStorage.getItem("pld:academy")) return;
     const at = "2026-12-06T10:00:00.000Z";
-    const doc = { v: 1, roadmaps: { active: ["full-stack"], at }, lessons: {}, notes: {}, quizzes: {} };
+    const doc = { v: 1, roadmaps: { active: ["full-stack"], at }, lessons: {}, notes: {}, quizzes: {}, projects: {} };
     for (const id of ids) {
       doc.lessons[id] = { done: at, at };
       doc.quizzes[id] = [{ score: 1, at }];
     }
+    for (const p of projects)
+      doc.projects[p.id] = {
+        checks: p.requirements.map((r) => r.id),
+        repo: `https://github.com/ana/${p.id}`,
+        demo: p.demo ? `https://ana.github.io/${p.id}/` : "",
+        rubric: Object.fromEntries(p.rubric.map((c) => [c.id, 2])),
+        delivered: at,
+        at,
+      };
     localStorage.setItem("pld:academy", JSON.stringify(doc));
-  }, foundations.lessons.map((l) => l.id));
+  }, { ids: foundations.lessons.map((l) => l.id), projects: foundations.projects });
   await page.goto("/#/academia/full-stack/fs-fundamentos");
   await expect(page.locator(".pa-hero .pa-badge")).toHaveText("En curso");
   await answerQuiz(page, foundations.test.questions, { wrong: 4 });
@@ -155,11 +167,61 @@ test("módulo: superado solo con lecciones, quizzes y evaluación; ruta inexiste
   await expect(page.locator("#pa-title")).toHaveText("No encontramos esta página de la academia");
 });
 
+test("proyecto: requisitos, enlaces validados, rúbrica y entrega que cuenta para el módulo", async ({ page }) => {
+  await page.goto("/#/academia/full-stack/fs-fundamentos");
+  await page.locator("#academy-view").getByRole("link", { name: recetas.title }).click();
+  await expect(page).toHaveURL(new RegExp(`${recetas.id}$`));
+  await expect(page.locator("#pa-title")).toHaveText(recetas.title);
+  await expect(page.locator(".pa-notice").first()).toContainText("no descarga, ejecuta ni corrige tu código");
+  await expect(page.locator("#academy-view").getByRole("link", { name: /Project: Recipes/ })).toHaveAttribute("href", "https://www.theodinproject.com/lessons/foundations-recipes");
+
+  // Entregar sin nada: dice lo que falta y no entrega
+  await page.getByRole("button", { name: "Marcar como entregado" }).click();
+  await expect(page.locator("#pa-project-state")).toContainText("Aún no se puede entregar");
+  await expect(page.locator("#pa-project-state")).toBeFocused();
+
+  // Requisitos: se guardan al momento
+  for (const r of recetas.requirements) await page.locator(`[data-pa-check="${r.id}"]`).check();
+  // Enlaces: un javascript: y un repositorio que no es de GitHub se rechazan y no se guardan
+  await page.getByLabel("Demo publicada").fill("javascript:alert(1)");
+  await page.getByLabel("Repositorio en GitHub").focus();
+  await expect(page.locator("#pa-demo-error")).toContainText("No se ha guardado");
+  await expect(page.getByLabel("Demo publicada")).toHaveAttribute("aria-invalid", "true");
+  await page.getByLabel("Repositorio en GitHub").click();
+  await page.getByLabel("Repositorio en GitHub").fill("https://gitlab.com/ana/recetas");
+  await page.getByLabel("Demo publicada").focus();
+  await expect(page.locator("#pa-repo-error")).toContainText("repositorio de GitHub");
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("pld:academy")).projects["fs1-p-recetas"].repo)).toBe("");
+
+  // Como una persona: pulsa en el campo (al salir del otro se guarda y la vista se repinta) y escribe
+  await page.getByLabel("Demo publicada").fill("https://ana.github.io/recetas/");
+  await page.getByLabel("Repositorio en GitHub").click();
+  await page.getByLabel("Repositorio en GitHub").fill("https://github.com/ana/recetas");
+  await page.getByLabel("Demo publicada").focus();
+  await expect(page.locator("#pa-repo-error")).toBeEmpty();
+  await expect(page.locator("#pa-demo-error")).toBeEmpty();
+  for (const c of recetas.rubric) await page.locator(`[data-pa-rubric="${c.id}"][value="3"]`).check();
+  await page.getByRole("button", { name: "Marcar como entregado" }).click();
+  await expect(page.locator("#pa-project-state")).toContainText("Entregado el");
+  await expect(page.locator(".pa-hero .pa-badge")).toHaveText("Entregado");
+
+  // Tras recargar sigue igual, y el módulo lo cuenta
+  await page.reload();
+  await expect(page.getByLabel("Repositorio en GitHub")).toHaveValue("https://github.com/ana/recetas");
+  await expect(page.locator(`[data-pa-rubric="${recetas.rubric[0].id}"][value="3"]`)).toBeChecked();
+  await page.goto("/#/academia/full-stack/fs-fundamentos");
+  await expect(page.locator(".pa-facts")).toContainText("1 de 5");
+  // Reabrir la entrega
+  await page.goto(PROJECT);
+  await page.getByRole("button", { name: "Volver a abrir la entrega" }).click();
+  await expect(page.locator(".pa-hero .pa-badge")).toHaveText("En curso");
+});
+
 for (const colorScheme of ["light", "dark"]) {
   test(`academia sin infracciones WCAG y sin desbordar en móvil (${colorScheme})`, async ({ page }) => {
     await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
     await page.setViewportSize({ width: 360, height: 780 });
-    for (const route of ["/#/academia", "/#/academia/rutas", "/#/academia/full-stack", "/#/academia/full-stack/fs-fundamentos", LESSON]) {
+    for (const route of ["/#/academia", "/#/academia/rutas", "/#/academia/full-stack", "/#/academia/full-stack/fs-fundamentos", LESSON, PROJECT]) {
       await page.goto(route);
       await expect(page.locator("#pa-title")).toBeVisible();
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

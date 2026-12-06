@@ -7,10 +7,13 @@
      #/academia/<ruta>                          ruta: módulos con estado y siguiente actividad
      #/academia/<ruta>/<módulo>                 módulo: objetivos, lecciones, evaluación y proyectos
      #/academia/<ruta>/<módulo>/<lección>       lección: objetivos, resumen, recursos, notas y quiz
+     #/academia/<ruta>/<módulo>/<proyecto>      espacio del proyecto: requisitos, enlaces, rúbrica y entrega
 
    #/academia/excel es Excel profesional y lo atiende su propia zona (app.js lo comprueba antes).
    No calcula nada aquí: todo sale de academy-data.js. Todo texto del catálogo y del alumno se escapa;
-   las notas se escriben en un <textarea> y nunca se pintan como HTML. */
+   las notas se escriben en un <textarea> y nunca se pintan como HTML. Los enlaces de los proyectos solo se
+   guardan si son https (academy-data.js los valida) y se pintan escapados: un javascript: no llega al href.
+   PLD no abre, ejecuta ni revisa el código del alumno: la entrega es una autoevaluación. */
 
 import { escapeHtml, renderInline } from "../markdown.js";
 import { notFoundHtml } from "../not-found.js";
@@ -18,6 +21,7 @@ import { ACADEMY_COURSES } from "../catalog.js";
 import { focusSelector, keepForms } from "../form-keep.js";
 import {
   bestScore,
+  deliverProject,
   gradeQuiz,
   indexCatalog,
   isLessonDone,
@@ -27,12 +31,19 @@ import {
   moduleStatus,
   nextActivity,
   noteOf,
+  projectMissing,
+  projectOf,
+  projectStatus,
   QUIZ_PASS,
   quizPassed,
   recordQuiz,
   roadmapProgress,
+  RUBRIC_LEVELS,
   setLessonDone,
   setNote,
+  setProjectCheck,
+  setProjectRubric,
+  setProjectUrl,
   setRoadmapActive,
   SKILL_LEVELS,
   skillStatus,
@@ -54,6 +65,7 @@ const STATUS_TEXT = Object.freeze({
   started: "En curso",
   done: "Superado",
 });
+const PROJECT_TEXT = Object.freeze({ pending: "Sin empezar", started: "En curso", delivered: "Entregado" });
 const NOTE_DELAY_MS = 600;
 
 const $ = (selector) => document.querySelector(selector);
@@ -63,6 +75,8 @@ let index;
 /** Último quiz corregido en esta vista: { id, chosen, grade }, para repintarlo con sus respuestas. */
 let lastGrade = null;
 let noteTimer = null;
+/** Enlace de proyecto rechazado: { project, kind, value, problem }. Se pinta con la vista (no se pierde al repintar). */
+let urlErrors = [];
 
 function loadCatalog() {
   loading ??= fetch(CATALOG_URL).then((response) => {
@@ -95,6 +109,8 @@ function meter(value, label) {
 const badge = (status) => `<span class="pa-badge" data-status="${escapeHtml(status)}">${escapeHtml(STATUS_TEXT[status] ?? status)}</span>`;
 const lessonHref = (roadmap, module, lesson) => `${BASE}/${roadmap.id}/${module.id}/${lesson.id}`;
 const moduleHref = (roadmap, module) => `${BASE}/${roadmap.id}/${module.id}`;
+const projectHref = (roadmap, module, project) => `${BASE}/${roadmap.id}/${module.id}/${project.id}`;
+const projectBadge = (status) => `<span class="pa-badge" data-status="${status === "delivered" ? "done" : status === "started" ? "started" : "planned"}">${PROJECT_TEXT[status]}</span>`;
 const minutes = (total) => (total >= 60 ? `${Math.floor(total / 60)} h ${total % 60 ? `${total % 60} min` : ""}`.trim() : `${total} min`);
 const external = (url, text) =>
   `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(text)}<span class="visually-hidden"> (se abre en otra pestaña)</span></a>`;
@@ -121,6 +137,7 @@ function nextHtml(roadmap) {
     const planned = roadmapProgress(academy, index, roadmap).planned;
     return `<p class="pa-next">Has terminado todo lo publicado de esta ruta.${planned ? ` Quedan ${planned} módulos en preparación.` : ""}</p>`;
   }
+  if (next.kind === "project") return `<p class="pa-next"><span>Siguiente:</span> <a class="btn btn--primary" href="${projectHref(roadmap, next.module, next.project)}">Proyecto «${escapeHtml(next.project.title)}»</a></p>`;
   if (next.kind === "test") return `<p class="pa-next"><span>Siguiente:</span> <a class="btn btn--primary" href="${moduleHref(roadmap, next.module)}#pa-test">${escapeHtml(next.module.test.title)}</a></p>`;
   const what = next.kind === "lesson" ? "Estudiar" : "Aprobar el quiz de";
   return `<p class="pa-next"><span>Siguiente:</span> <a class="btn btn--primary" href="${lessonHref(roadmap, next.module, next.lesson)}">${what} «${escapeHtml(next.lesson.title)}»</a></p>`;
@@ -258,19 +275,20 @@ function moduleView(roadmap, module) {
     })
     .join("");
   const projects = module.projects
-    .map((project) => `<li>${escapeHtml(project.title)} <span class="pa-muted">· después de «${escapeHtml(index.lessons.get(project.after).title)}»</span></li>`)
+    .map((project) => `<li class="pa-project-item"><a href="${projectHref(roadmap, module, project)}">${escapeHtml(project.title)}</a> ${projectBadge(projectStatus(academy, project))} <span class="pa-muted">· después de «${escapeHtml(index.lessons.get(project.after).title)}»</span></li>`)
     .join("");
   return `${head}${locked}
     <dl class="pa-facts">
       <div><dt>Lecciones hechas</dt><dd>${p.done} de ${p.lessons}</dd></div>
       <div><dt>Quizzes aprobados</dt><dd>${p.quizzes} de ${p.lessons}</dd></div>
+      <div><dt>Proyectos entregados</dt><dd>${p.delivered} de ${p.projects}</dd></div>
       <div><dt>Evaluación del módulo</dt><dd>${p.test ? "Aprobada" : "Pendiente"}</dd></div>
     </dl>${meter(p.percent, `Progreso de ${module.title}`)}
     <section class="course-section" aria-labelledby="pa-goals"><h2 class="section-title" id="pa-goals">Al terminar este módulo podrás…</h2><ul>${module.objectives.map((o) => `<li>${escapeHtml(o)}</li>`).join("")}</ul>
-      <p class="pa-muted">Para superarlo: todas las lecciones hechas, sus quizzes aprobados y la evaluación del módulo con un ${Math.round(module.test.pass * 100)} % o más.</p></section>
+      <p class="pa-muted">Para superarlo: todas las lecciones hechas, sus quizzes aprobados, sus proyectos entregados y la evaluación del módulo con un ${Math.round(module.test.pass * 100)} % o más.</p></section>
     <section class="course-section" aria-labelledby="pa-lessons"><h2 class="section-title" id="pa-lessons">Lecciones</h2><ol class="pa-lessons">${lessons}</ol></section>
     <section class="course-section" aria-labelledby="pa-projects"><h2 class="section-title" id="pa-projects">Proyectos</h2>
-      <p class="pa-muted">Cada proyecto tendrá su espacio de entrega con requisitos, lista de comprobación, enlaces a GitHub y a la demo, autoevaluación y rúbrica. Mientras tanto, puedes empezarlos en tu equipo.</p><ul>${projects}</ul></section>
+      <p class="pa-muted">Cada proyecto se hace en tu equipo y se entrega aquí: requisitos comprobados, enlace al repositorio de GitHub, demo publicada y autoevaluación con su rúbrica.</p><ol class="pa-lessons">${projects}</ol></section>
     <section class="course-section" id="pa-test">${quizHtml(module.test.id, module.test.title, module.test.questions, module.test.pass)}</section>${notice()}`;
 }
 
@@ -295,7 +313,7 @@ function lessonView(roadmap, module, lesson) {
       <section class="course-section pa-summary" aria-labelledby="pa-sum"><h2 class="section-title" id="pa-sum">Lo esencial</h2>${lesson.summary.map((p) => `<p>${renderInline(p)}</p>`).join("")}</section>
       <section class="course-section" aria-labelledby="pa-res"><h2 class="section-title" id="pa-res">Para estudiar a fondo</h2>
         <p class="pa-muted">Recursos externos, con su autor y su licencia. Los textos de arriba son un resumen propio de PLD.</p><ul class="pa-resources">${resources}</ul></section>
-      ${projects.length ? `<section class="course-section" aria-labelledby="pa-proj"><h2 class="section-title" id="pa-proj">Proyecto relacionado</h2><ul>${projects.map((p) => `<li>${escapeHtml(p.title)}</li>`).join("")}</ul><p class="pa-muted">Ya sabes lo suficiente para empezarlo. Su espacio de entrega llegará en la próxima versión.</p></section>` : ""}
+      ${projects.length ? `<section class="course-section" aria-labelledby="pa-proj"><h2 class="section-title" id="pa-proj">Proyecto relacionado</h2><ul>${projects.map((p) => `<li><a href="${projectHref(roadmap, module, p)}">${escapeHtml(p.title)}</a> ${projectBadge(projectStatus(academy, p))}</li>`).join("")}</ul><p class="pa-muted">Ya sabes lo suficiente para empezarlo: hazlo antes de seguir con la siguiente lección.</p></section>` : ""}
       <section class="course-section" aria-labelledby="pa-notes-title"><h2 class="section-title" id="pa-notes-title">Mis notas</h2>
         <label class="pa-muted" for="pa-note">Solo para ti. Se guardan solas mientras escribes (máximo ${LIMITS.note} caracteres).</label>
         <textarea class="pa-note" id="pa-note" data-lesson="${escapeHtml(lesson.id)}" maxlength="${LIMITS.note}" rows="5">${escapeHtml(noteOf(academy, lesson.id))}</textarea>
@@ -303,7 +321,7 @@ function lessonView(roadmap, module, lesson) {
       <section class="course-section">${quizHtml(lesson.id, "Comprueba lo que has aprendido", lesson.quiz, QUIZ_PASS)}</section>
       <div class="pa-complete">
         <button class="btn ${done ? "btn--ghost" : "btn--success"}" type="button" data-pa-action="${done ? "undone" : "done"}" data-lesson="${escapeHtml(lesson.id)}">${done ? "Marcar como pendiente" : "Marcar como completada"}</button>
-        <p class="pa-muted">Completar la lección cuenta para tu avance. Tus competencias solo suben con los quizzes y, más adelante, con proyectos.</p>
+        <p class="pa-muted">Completar la lección cuenta para tu avance. Tus competencias solo suben con los quizzes y los proyectos entregados.</p>
       </div>
       <nav class="pa-pager" aria-label="Otras lecciones del módulo">
         ${prev ? `<a href="${lessonHref(roadmap, module, prev)}">← ${escapeHtml(prev.title)}</a>` : `<a href="${moduleHref(roadmap, module)}">← Volver al módulo</a>`}
@@ -312,12 +330,71 @@ function lessonView(roadmap, module, lesson) {
     </article>`;
 }
 
+function projectView(roadmap, module, project) {
+  const saved = projectOf(academy, project.id);
+  const status = projectStatus(academy, project);
+  const missing = projectMissing(academy, project);
+  const delivered = status === "delivered";
+  const field = (kind, label, hint) => {
+    const value = saved[kind];
+    const error = urlErrors.find((e) => e.project === project.id && e.kind === kind);
+    return `<div class="pa-field"><label for="pa-${kind}">${label}</label>
+        <input type="url" id="pa-${kind}" name="${kind}" inputmode="url" autocomplete="url" maxlength="${LIMITS.url}" placeholder="https://" value="${escapeHtml(error ? error.value : value)}" data-pa-url="${kind}" aria-describedby="pa-${kind}-hint pa-${kind}-error"${error ? ' aria-invalid="true"' : ""}>
+        <p class="pa-muted" id="pa-${kind}-hint">${hint}${value ? ` Guardado: ${external(value, "abrir")}.` : ""}</p>
+        <p class="pa-error" id="pa-${kind}-error" role="alert">${error ? `${escapeHtml(error.problem)} No se ha guardado.` : ""}</p></div>`;
+  };
+  const checks = project.requirements
+    .map((r) => `<li><label class="pa-option"><input type="checkbox" name="req-${escapeHtml(r.id)}" data-pa-check="${escapeHtml(r.id)}"${saved.checks.includes(r.id) ? " checked" : ""}> <span>${renderInline(r.text)}</span></label></li>`)
+    .join("");
+  const rubric = project.rubric
+    .map(
+      (c) => `<fieldset class="pa-question"><legend>${escapeHtml(c.title)}</legend><p class="pa-muted">Conseguido: ${renderInline(c.good)}</p>
+        <div class="pa-levels">${Object.entries(RUBRIC_LEVELS)
+          .map(([level, text]) => `<label class="pa-option"><input type="radio" name="rub-${escapeHtml(c.id)}" value="${level}" data-pa-rubric="${escapeHtml(c.id)}"${saved.rubric[c.id] === Number(level) ? " checked" : ""}> <span>${text}</span></label>`)
+          .join("")}</div></fieldset>`,
+    )
+    .join("");
+  const resources = (project.resources ?? [])
+    .map((r) => `<li>${external(r.url, r.title)} <span class="pa-muted">· ${escapeHtml(r.provider)} · licencia: ${escapeHtml(r.license)}</span></li>`)
+    .join("");
+  const skills = project.skills.map((id) => escapeHtml(index.skills.get(id)?.title ?? id)).join(", ");
+  const after = index.lessons.get(project.after);
+  const state = delivered
+    ? `Entregado el ${escapeHtml(new Date(saved.delivered).toLocaleDateString("es-ES"))}.`
+    : missing.length
+      ? `Para entregarlo: ${missing.map(escapeHtml).join(" ")}`
+      : "Todo listo para entregar.";
+  return `${crumbs([{ href: BASE, label: "Academia" }, { href: `${BASE}/${roadmap.id}`, label: roadmap.title }, { href: moduleHref(roadmap, module), label: module.title }, { label: project.title }])}
+    <article class="pa-project" lang="es">
+      <header class="course-hero pa-hero"><p class="eyebrow">Proyecto · ${projectBadge(status)}</p>
+        <h1 class="course-hero__title" id="pa-title" tabindex="-1">${escapeHtml(project.title)}</h1>
+        <p class="course-hero__lead">${renderInline(project.summary)}</p>
+        <p class="pa-muted">Competencias: ${skills}. Lo tienes todo desde «<a href="${lessonHref(roadmap, module, after)}">${escapeHtml(after.title)}</a>».</p>
+      </header>
+      <p class="pa-notice">Tú haces el proyecto en tu equipo y PLD solo guarda tu lista de comprobación, tus enlaces y tu autoevaluación: no descarga, ejecuta ni corrige tu código. Una competencia solo se considera dominada cuando una persona (docente, mentor o compañero) revisa el proyecto contigo.</p>
+      <form class="pa-quiz" id="pa-project-form" data-pa-project="${escapeHtml(project.id)}" aria-labelledby="pa-title" novalidate>
+        <section class="course-section" aria-labelledby="pa-req"><h2 class="section-title" id="pa-req">Requisitos</h2>
+          <p class="pa-muted">Marca cada uno cuando lo hayas comprobado en tu proyecto. Se guarda al momento.</p><ul class="pa-checklist">${checks}</ul></section>
+        <section class="course-section" aria-labelledby="pa-links"><h2 class="section-title" id="pa-links">Enlaces</h2>
+          ${field("repo", "Repositorio en GitHub", "Por ejemplo https://github.com/tu-usuario/recetas. Se guarda al salir del campo.")}
+          ${field("demo", project.demo ? "Demo publicada" : "Demo publicada (opcional)", "La dirección donde se ve funcionando, por ejemplo con GitHub Pages.")}</section>
+        <section class="course-section" aria-labelledby="pa-rubric"><h2 class="section-title" id="pa-rubric">Autoevaluación con la rúbrica</h2>
+          <p class="pa-muted">Sé sincero: sirve para que veas qué repasar, no da puntos.</p>${rubric}</section>
+        <section class="course-section pa-complete" aria-labelledby="pa-deliver"><h2 class="section-title" id="pa-deliver">Entrega</h2>
+          <p class="pa-project-state" id="pa-project-state" role="status" tabindex="-1">${state}</p>
+          <button class="btn ${delivered ? "btn--ghost" : "btn--success"}" type="submit" data-deliver="${delivered ? "reopen" : "deliver"}">${delivered ? "Volver a abrir la entrega" : "Marcar como entregado"}</button></section>
+      </form>
+      ${resources ? `<section class="course-section" aria-labelledby="pa-ref"><h2 class="section-title" id="pa-ref">Referencia</h2><p class="pa-muted">El enunciado de arriba es de PLD. Si quieres comparar, este es un proyecto parecido de otra plataforma.</p><ul class="pa-resources">${resources}</ul></section>` : ""}
+      <nav class="pa-pager" aria-label="Volver"><a href="${moduleHref(roadmap, module)}#pa-projects">← Proyectos del módulo</a></nav>
+    </article>`;
+}
+
 function progressView() {
   const mine = activeRoadmaps();
   const rows = mine
     .map((r) => {
       const p = roadmapProgress(academy, index, r);
-      return `<tr><th scope="row"><a href="${BASE}/${escapeHtml(r.id)}">${escapeHtml(r.title)}</a></th><td>${p.percent} %</td><td>${p.completed} de ${p.modules}</td><td>${p.lessonsDone} de ${p.lessons}</td><td>${minutes(p.minutes)}</td></tr>`;
+      return `<tr><th scope="row"><a href="${BASE}/${escapeHtml(r.id)}">${escapeHtml(r.title)}</a></th><td>${p.percent} %</td><td>${p.completed} de ${p.modules}</td><td>${p.lessonsDone} de ${p.lessons}</td><td>${p.projectsDelivered} de ${p.projects}</td><td>${minutes(p.minutes)}</td></tr>`;
     })
     .join("");
   const events = [];
@@ -326,6 +403,7 @@ function progressView() {
     const title = index.lessons.get(id)?.title ?? index.catalog.modules.find((m) => m.test?.id === id)?.test.title;
     if (title) for (const a of attempts) events.push({ at: a.at, text: `Quiz de «${title}»: ${Math.round(a.score * 100)} %` });
   }
+  for (const [id, p] of Object.entries(academy.projects)) if (p.delivered && index.projects.has(id)) events.push({ at: p.delivered, text: `Entregaste el proyecto «${index.projects.get(id).title}»` });
   events.sort((a, b) => b.at.localeCompare(a.at));
   const history = events.length
     ? `<ol class="pa-history">${events
@@ -336,7 +414,7 @@ function progressView() {
   return `<header class="course-hero pa-hero"><p class="eyebrow">Academia de programación</p><h1 class="course-hero__title" id="pa-title" tabindex="-1">Mi progreso</h1>
       <p class="course-hero__lead">El tiempo es el estimado de las lecciones que has completado, no un cronómetro.</p></header>${nav("progreso")}
     <section class="course-section" aria-labelledby="pa-routes"><h2 class="section-title" id="pa-routes">Por ruta</h2>
-      ${mine.length ? `<div class="table-wrap" tabindex="0"><table class="md-table"><thead><tr><th scope="col">Ruta</th><th scope="col">Avance</th><th scope="col">Módulos superados</th><th scope="col">Lecciones</th><th scope="col">Tiempo estimado</th></tr></thead><tbody>${rows}</tbody></table></div>` : `<p class="pa-muted">No tienes rutas activas. <a href="${BASE}/rutas">Elige una</a>.</p>`}</section>
+      ${mine.length ? `<div class="table-wrap" tabindex="0"><table class="md-table"><thead><tr><th scope="col">Ruta</th><th scope="col">Avance</th><th scope="col">Módulos superados</th><th scope="col">Lecciones</th><th scope="col">Proyectos</th><th scope="col">Tiempo estimado</th></tr></thead><tbody>${rows}</tbody></table></div>` : `<p class="pa-muted">No tienes rutas activas. <a href="${BASE}/rutas">Elige una</a>.</p>`}</section>
     <section class="course-section" aria-labelledby="pa-history-title"><h2 class="section-title" id="pa-history-title">Actividad reciente</h2>${history}</section>`;
 }
 
@@ -346,11 +424,11 @@ function skillsView() {
       const st = skillStatus(academy, index, s.id);
       const requires = st.requires.length ? `<p class="pa-muted">Se apoya en: ${st.requires.map((id) => escapeHtml(index.skills.get(id)?.title ?? id)).join(", ")}.</p>` : "";
       return `<li class="pa-card"><h3>${escapeHtml(st.title)} <span class="pa-badge" data-status="${st.level}">${SKILL_LEVELS[st.level]}</span></h3>
-          <p class="pa-muted">${st.passed} de ${st.total} quizzes que la evalúan, aprobados.</p>${requires}</li>`;
+          <p class="pa-muted">${st.passed} de ${st.total} quizzes que la evalúan, aprobados${st.projects ? ` · ${st.delivered} de ${st.projects} proyectos entregados` : ""}.</p>${requires}</li>`;
     })
     .join("");
   return `<header class="course-hero pa-hero"><p class="eyebrow">Academia de programación</p><h1 class="course-hero__title" id="pa-title" tabindex="-1">Mis competencias</h1>
-      <p class="course-hero__lead">Una competencia solo sube con quizzes aprobados, nunca por abrir o marcar una lección. «Demostrada en ejercicios» no significa dominio: eso necesita proyectos revisados por una persona.</p></header>${nav("competencias")}
+      <p class="course-hero__lead">Una competencia solo sube con quizzes aprobados y proyectos entregados, nunca por abrir o marcar una lección. Ningún nivel significa dominio: eso necesita que una persona revise tus proyectos.</p></header>${nav("competencias")}
     <section class="course-section"><ul class="pa-grid">${items}</ul></section>`;
 }
 
@@ -369,13 +447,15 @@ function html(hash) {
   const module = index.modules.get(route.module);
   if (!route.lesson) return moduleView(roadmap, module);
   const lesson = (module.lessons ?? []).find((l) => l.id === route.lesson);
-  return lesson ? lessonView(roadmap, module, lesson) : null;
+  if (lesson) return lessonView(roadmap, module, lesson);
+  const project = (module.projects ?? []).find((p) => p.id === route.lesson);
+  return project ? projectView(roadmap, module, project) : null;
 }
 
 function titleOf(hash) {
   const route = parseRoute(hash);
   const label = SECTIONS.find((s) => s.id === route.section)?.label;
-  const parts = [route.lesson && index.lessons.get(route.lesson)?.title, route.module && index.modules.get(route.module)?.title, route.roadmap && index.roadmaps.get(route.roadmap)?.title];
+  const parts = [route.lesson && (index.lessons.get(route.lesson) ?? index.projects.get(route.lesson))?.title, route.module && index.modules.get(route.module)?.title, route.roadmap && index.roadmaps.get(route.roadmap)?.title];
   const first = route.section !== undefined ? (route.section ? label : "") : parts.find(Boolean);
   return `${first ? `${first} · ` : ""}Academia de programación · Python Learning Dashboard`;
 }
@@ -438,7 +518,48 @@ function onClick(event) {
   }
 }
 
+/** Requisitos y rúbrica: se guardan al momento. Enlaces: al salir del campo, si son válidos. */
+function onChange(event) {
+  const form = event.target.closest("[data-pa-project]");
+  if (!form) return;
+  const id = form.dataset.paProject;
+  const el = event.target;
+  if (el.dataset.paCheck) setProjectCheck(academy, id, el.dataset.paCheck, el.checked);
+  else if (el.dataset.paRubric) setProjectRubric(academy, id, el.dataset.paRubric, Number(el.value));
+  else if (el.dataset.paUrl) {
+    if (!saveUrl(id, el)) return repaint();
+  } else return;
+  saveAcademy();
+  repaint();
+}
+
+/** Guarda un enlace si ha cambiado. false si no es válido (el error queda en urlErrors y se pinta). */
+function saveUrl(projectId, input) {
+  const kind = input.dataset.paUrl;
+  urlErrors = urlErrors.filter((e) => !(e.project === projectId && e.kind === kind));
+  if (input.value.trim() === projectOf(academy, projectId)[kind]) return true;
+  const problem = setProjectUrl(academy, projectId, kind, input.value);
+  if (problem) urlErrors.push({ project: projectId, kind, value: input.value, problem });
+  return !problem;
+}
+
 function onSubmit(event) {
+  const project = event.target.closest("[data-pa-project]");
+  if (project) {
+    event.preventDefault();
+    const item = index.projects.get(project.dataset.paProject);
+    if (!item) return;
+    const reopen = project.querySelector("[data-deliver]")?.dataset.deliver === "reopen";
+    // Un enlace escrito y sin salir del campo (Intro) también cuenta
+    const urlsOk = [...project.querySelectorAll("[data-pa-url]")].map((input) => saveUrl(item.id, input)).every(Boolean);
+    const missing = urlsOk ? deliverProject(academy, item, !reopen) : ["Corrige los enlaces marcados."];
+    saveAcademy();
+    repaint();
+    const state = $("#pa-project-state");
+    if (state && missing.length) state.textContent = `Aún no se puede entregar. ${missing.join(" ")}`;
+    state?.focus();
+    return;
+  }
   const form = event.target.closest("[data-pa-quiz]");
   if (!form) return;
   event.preventDefault();
@@ -497,6 +618,7 @@ export function openAcademy(hash, { moveFocus = true } = {}) {
     view.addEventListener("click", onClick);
     view.addEventListener("submit", onSubmit);
     view.addEventListener("input", onInput);
+    view.addEventListener("change", onChange);
     window.addEventListener("pagehide", flushNote);
     view.addEventListener("focusout", (event) => {
       if (event.target.id === "pa-note") flushNote();
@@ -505,6 +627,7 @@ export function openAcademy(hash, { moveFocus = true } = {}) {
     listening = true;
   }
   flushNote(); // la nota de la lección anterior no se pierde al cambiar de página
+  urlErrors = [];
   return render(hash, { focus: moveFocus });
 }
 

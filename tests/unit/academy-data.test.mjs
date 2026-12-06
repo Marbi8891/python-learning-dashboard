@@ -5,6 +5,7 @@ import { test } from "node:test";
 import {
   bestScore,
   cleanAcademy,
+  deliverProject,
   emptyAcademy,
   gradeQuiz,
   indexCatalog,
@@ -17,12 +18,20 @@ import {
   moduleStatus,
   nextActivity,
   noteOf,
+  projectDelivered,
+  projectMissing,
+  projectOf,
+  projectStatus,
+  projectUrlProblem,
   QUIZ_PASS,
   quizPassed,
   recordQuiz,
   roadmapProgress,
   setLessonDone,
   setNote,
+  setProjectCheck,
+  setProjectRubric,
+  setProjectUrl,
   setRoadmapActive,
   skillStatus,
   trimAttempts,
@@ -35,12 +44,22 @@ const fullStack = index.roadmaps.get("full-stack");
 const T1 = new Date("2026-12-06T10:00:00.000Z");
 const T2 = new Date("2026-12-06T11:00:00.000Z");
 
-/** Completa y aprueba todo el módulo de fundamentos. */
+/** Rellena y entrega un proyecto. */
+function deliver(doc, project, now = T1) {
+  for (const r of project.requirements) setProjectCheck(doc, project.id, r.id, true, now);
+  setProjectUrl(doc, project.id, "repo", `https://github.com/alumna/${project.id}`, now);
+  if (project.demo) setProjectUrl(doc, project.id, "demo", `https://alumna.github.io/${project.id}/`, now);
+  for (const c of project.rubric) setProjectRubric(doc, project.id, c.id, 3, now);
+  assert.deepEqual(deliverProject(doc, project, true, now), []);
+}
+
+/** Completa y aprueba todo el módulo de fundamentos y entrega sus proyectos. */
 function finishFoundations(doc) {
   for (const lesson of fundamentos.lessons) {
     setLessonDone(doc, lesson.id, true, T1);
     recordQuiz(doc, lesson.id, 1, T1);
   }
+  for (const project of fundamentos.projects) deliver(doc, project);
   recordQuiz(doc, fundamentos.test.id, 0.8, T1);
 }
 
@@ -160,12 +179,12 @@ test("marcar lecciones sin aprobar quizzes no supera el módulo", () => {
   for (const lesson of fundamentos.lessons) setLessonDone(doc, lesson.id, true, T1);
   const p = moduleProgress(doc, fundamentos);
   assert.equal(p.done, 11);
-  assert.equal(p.percent, 48); // 11 de 23 pasos
+  assert.equal(p.percent, 29); // 11 de 38 pasos (11 lecciones × 2 + 5 proyectos × 3 + evaluación)
   assert.equal(moduleComplete(doc, fundamentos), false);
   assert.equal(p.minutes, fundamentos.lessons.reduce((s, l) => s + l.minutes, 0));
 });
 
-test("siguiente actividad: lección, después su quiz y al final la evaluación del módulo", () => {
+test("siguiente actividad: lección, su quiz, el proyecto que toca y al final la evaluación del módulo", () => {
   const doc = emptyAcademy();
   const first = fundamentos.lessons[0];
   assert.deepEqual(nextActivity(doc, index, fullStack).lesson.id, first.id);
@@ -173,10 +192,20 @@ test("siguiente actividad: lección, después su quiz y al final la evaluación 
   const quiz = nextActivity(doc, index, fullStack);
   assert.equal(quiz.kind, "quiz");
   assert.equal(quiz.lesson.id, first.id);
+  recordQuiz(doc, first.id, 1, T1);
+  // Las lecciones hasta la del primer proyecto (fs1-html), y entonces toca el proyecto antes de seguir
+  for (const lesson of fundamentos.lessons.slice(0, fundamentos.lessons.findIndex((l) => l.id === "fs1-html") + 1)) {
+    setLessonDone(doc, lesson.id, true, T1);
+    recordQuiz(doc, lesson.id, 1, T1);
+  }
+  const project = nextActivity(doc, index, fullStack);
+  assert.equal(project.kind, "project");
+  assert.equal(project.project.id, "fs1-p-recetas");
   for (const lesson of fundamentos.lessons) {
     setLessonDone(doc, lesson.id, true, T1);
     recordQuiz(doc, lesson.id, 1, T1);
   }
+  for (const p of fundamentos.projects) deliver(doc, p);
   assert.equal(nextActivity(doc, index, fullStack).kind, "test");
   recordQuiz(doc, fundamentos.test.id, 0.8, T1);
   // Lo demás está en preparación: no queda nada publicado
@@ -205,7 +234,10 @@ test("una competencia no sube por abrir o marcar lecciones, solo con quizzes, y 
   assert.equal(html.level, "progress");
   assert.deepEqual(html.requires, ["web-basics"]);
   finishFoundations(doc);
-  for (const skill of catalog.skills) assert.equal(skillStatus(doc, index, skill.id).level, "exercises");
+  // Con proyectos entregados sube a «aplicada en proyectos»; la que no tiene proyectos se queda en ejercicios
+  assert.equal(skillStatus(doc, index, "web-basics").level, "exercises");
+  for (const skill of catalog.skills.filter((s) => s.id !== "web-basics")) assert.equal(skillStatus(doc, index, skill.id).level, "projects", skill.id);
+  for (const skill of catalog.skills) assert.notEqual(skillStatus(doc, index, skill.id).level, "dominada");
   assert.equal(skillStatus(doc, index, "no-existe").level, "none");
 });
 
@@ -241,9 +273,76 @@ test("un id como «constructor» no lee lo heredado de Object", () => {
 });
 
 test("un bloque de una versión más nueva se fusiona sin perder entradas de ninguna copia", () => {
-  const local = { ...emptyAcademy(), projects: { p1: { repo: "https://a.example" } }, log: [{ d: "2026-12-01" }] };
-  const remote = { ...emptyAcademy(), projects: { p1: { demo: "https://b.example" }, p2: { repo: "https://c.example" } }, log: [{ d: "2026-12-02" }] };
+  const local = { ...emptyAcademy(), hours: { p1: { repo: "https://a.example" } }, log: [{ d: "2026-12-01" }] };
+  const remote = { ...emptyAcademy(), hours: { p1: { demo: "https://b.example" }, p2: { repo: "https://c.example" } }, log: [{ d: "2026-12-02" }] };
   mergeAcademy(local, remote);
-  assert.deepEqual(local.projects, { p1: { repo: "https://a.example", demo: "https://b.example" }, p2: { repo: "https://c.example" } });
+  assert.deepEqual(local.hours, { p1: { repo: "https://a.example", demo: "https://b.example" }, p2: { repo: "https://c.example" } });
   assert.deepEqual(local.log, [{ d: "2026-12-01" }, { d: "2026-12-02" }]);
+});
+
+test("proyectos: los enlaces solo se aceptan https, el repositorio en github.com y sin credenciales", () => {
+  assert.equal(projectUrlProblem("repo", "https://github.com/alumna/recetas"), "");
+  assert.equal(projectUrlProblem("repo", ""), "");
+  assert.match(projectUrlProblem("repo", "https://gitlab.com/alumna/recetas"), /GitHub/);
+  assert.match(projectUrlProblem("repo", "https://github.com/alumna"), /GitHub/);
+  assert.match(projectUrlProblem("demo", "javascript:alert(1)"), /https/);
+  assert.match(projectUrlProblem("demo", "http://alumna.github.io"), /https/);
+  assert.match(projectUrlProblem("demo", "https://yo:clave@alumna.github.io"), /usuario/);
+  assert.match(projectUrlProblem("demo", "recetas"), /completa/);
+  assert.match(projectUrlProblem("demo", `https://a.example/${"x".repeat(400)}`), /caracteres/);
+  const doc = emptyAcademy();
+  assert.match(setProjectUrl(doc, "fs1-p-recetas", "demo", "javascript:alert(1)", T1), /https/);
+  assert.equal(projectOf(doc, "fs1-p-recetas").demo, "", "lo rechazado no se guarda");
+  // Un documento manipulado tampoco cuela un enlace peligroso ni un nivel de rúbrica inventado
+  const clean = cleanAcademy({ projects: { "fs1-p-recetas": { checks: ["repo", "repo", "Malo!"], repo: "javascript:alert(1)", demo: "https://alumna.github.io/r/", rubric: { git: 3, codigo: 9, "x y": 1 }, delivered: "ayer", at: T1.toISOString() } } });
+  assert.equal(clean.projects["fs1-p-recetas"], undefined, "fecha de entrega no válida: se descarta");
+  const ok = cleanAcademy({ projects: { "fs1-p-recetas": { checks: ["repo", "repo", "Malo!"], repo: "javascript:alert(1)", demo: "https://alumna.github.io/r/", rubric: { git: 3, codigo: 9, "x y": 1 }, delivered: null, at: T1.toISOString() } } });
+  assert.deepEqual(ok.projects["fs1-p-recetas"], { checks: ["repo"], repo: "", demo: "https://alumna.github.io/r/", rubric: { git: 3 }, delivered: null, at: T1.toISOString() });
+});
+
+test("proyectos: no se entrega sin requisitos, repositorio, demo y rúbrica; entregar cuenta para el módulo", () => {
+  const doc = emptyAcademy();
+  const recetas = index.projects.get("fs1-p-recetas");
+  assert.equal(projectStatus(doc, recetas), "pending");
+  const missing = deliverProject(doc, recetas, true, T1);
+  assert.equal(missing.length, 4);
+  assert.equal(projectDelivered(doc, recetas), false);
+  setProjectCheck(doc, recetas.id, recetas.requirements[0].id, true, T1);
+  assert.equal(projectStatus(doc, recetas), "started");
+  setProjectCheck(doc, recetas.id, recetas.requirements[0].id, false, T2);
+  assert.deepEqual(projectOf(doc, recetas.id).checks, []);
+  deliver(doc, recetas, T2);
+  assert.equal(projectStatus(doc, recetas), "delivered");
+  assert.equal(moduleProgress(doc, fundamentos).delivered, 1);
+  // Si el catálogo añade un requisito, la entrega vuelve a quedar pendiente
+  const more = { ...recetas, requirements: [...recetas.requirements, { id: "nuevo", text: "Nuevo" }] };
+  assert.equal(projectDelivered(doc, more), false);
+  assert.match(projectMissing(doc, more)[0], /1 requisito/);
+  // Reabrir la entrega
+  assert.deepEqual(deliverProject(doc, recetas, false, T2), []);
+  assert.equal(projectDelivered(doc, recetas), false);
+  // Sin proyectos entregados el módulo no se supera aunque todo lo demás esté hecho
+  const other = emptyAcademy();
+  for (const lesson of fundamentos.lessons) {
+    setLessonDone(other, lesson.id, true, T1);
+    recordQuiz(other, lesson.id, 1, T1);
+  }
+  recordQuiz(other, fundamentos.test.id, 1, T1);
+  assert.equal(moduleComplete(other, fundamentos), false);
+  for (const p of fundamentos.projects) deliver(other, p);
+  assert.equal(moduleComplete(other, fundamentos), true);
+});
+
+test("proyectos: la fusión se queda con la versión más reciente de cada entrega", () => {
+  const a = emptyAcademy();
+  const b = emptyAcademy();
+  const recetas = index.projects.get("fs1-p-recetas");
+  setProjectUrl(a, recetas.id, "repo", "https://github.com/alumna/viejo", T1);
+  deliver(b, recetas, T2);
+  setProjectUrl(a, "fs1-p-ppt", "repo", "https://github.com/alumna/ppt", T1);
+  assert.equal(mergeAcademy(a, b), true);
+  assert.equal(projectDelivered(a, recetas), true);
+  assert.equal(projectOf(a, recetas.id).repo, "https://github.com/alumna/fs1-p-recetas");
+  assert.equal(projectOf(a, "fs1-p-ppt").repo, "https://github.com/alumna/ppt");
+  assert.equal(mergeAcademy(a, JSON.parse(JSON.stringify(a))), false);
 });

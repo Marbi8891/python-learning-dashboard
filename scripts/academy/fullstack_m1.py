@@ -872,10 +872,248 @@ TEST = {
     ],
 }
 
+
+def req(rid: str, text: str) -> dict:
+    return {"id": rid, "text": text}
+
+
+def crit(cid: str, title: str, good: str) -> dict:
+    """Criterio de la rúbrica: `good` describe el nivel «Conseguido»."""
+    return {"id": cid, "title": title, "good": good}
+
+
+GIT = crit(
+    "git",
+    "Historial de Git",
+    "Varios commits pequeños con mensajes que dicen qué cambia, no un único commit al final.",
+)
+CODE = crit(
+    "codigo",
+    "Código legible",
+    "Nombres claros, sangría coherente y nada de código comentado o sin usar.",
+)
+
+# Proyectos: enunciado, requisitos y rúbrica propios de PLD. Se enlaza el proyecto equivalente de
+# The Odin Project como referencia (CC BY-NC-SA 4.0), sin copiar su enunciado.
 PROJECTS = [
-    {"id": "fs1-p-recetas", "title": "Página de recetas", "after": "fs1-html"},
-    {"id": "fs1-p-landing", "title": "Landing page", "after": "fs1-flexbox"},
-    {"id": "fs1-p-ppt", "title": "Piedra, papel o tijera", "after": "fs1-js-basics"},
-    {"id": "fs1-p-pizarra", "title": "Pizarra de dibujo en cuadrícula", "after": "fs1-events"},
-    {"id": "fs1-p-calculadora", "title": "Calculadora", "after": "fs1-problemas"},
+    {
+        "id": "fs1-p-recetas",
+        "title": "Página de recetas",
+        "after": "fs1-html",
+        "skills": ["html", "cli-git"],
+        "demo": True,
+        "summary": "Una web pequeña de recetas hecha solo con HTML: una página principal con la lista de recetas y una página por receta, enlazadas entre sí. Sin CSS todavía: el objetivo es la estructura.",
+        "requirements": [
+            req(
+                "repo",
+                "El proyecto está en un repositorio de GitHub creado por ti, con un README que explica qué es.",
+            ),
+            req(
+                "index",
+                "Hay un `index.html` con un título y una lista de enlaces a al menos tres recetas.",
+            ),
+            req(
+                "pages",
+                "Cada receta tiene su propia página en una carpeta `recetas/`, con un enlace para volver al inicio.",
+            ),
+            req(
+                "content",
+                "Cada receta tiene una imagen con texto alternativo, una descripción, una lista desordenada de ingredientes y una lista ordenada de pasos.",
+            ),
+            req("valid", "El HTML pasa el validador de W3C sin errores."),
+            req(
+                "pages-live",
+                "La web está publicada (por ejemplo con GitHub Pages) y los enlaces funcionan allí.",
+            ),
+        ],
+        "rubric": [
+            crit(
+                "semantica",
+                "HTML semántico",
+                "Usa títulos en orden (h1, h2…), listas y párrafos según lo que es cada contenido, no por cómo se ve.",
+            ),
+            crit(
+                "enlaces",
+                "Navegación",
+                "Todos los enlaces son relativos y funcionan tanto en local como publicados.",
+            ),
+            crit(
+                "a11y",
+                "Accesibilidad básica",
+                "Cada imagen tiene un texto alternativo que describe la foto; el idioma de la página está declarado.",
+            ),
+            GIT,
+        ],
+        "resources": [odin("foundations-recipes", "Project: Recipes (referencia en inglés)")],
+    },
+    {
+        "id": "fs1-p-landing",
+        "title": "Landing page",
+        "after": "fs1-flexbox",
+        "skills": ["css-layout", "html"],
+        "demo": True,
+        "summary": "Una página de presentación de un producto o servicio inventado, maquetada con Flexbox: cabecera, sección principal con llamada a la acción, una fila de tarjetas, una cita y un pie.",
+        "requirements": [
+            req(
+                "sections",
+                "Tiene cabecera con logo y menú, sección principal, fila de al menos cuatro tarjetas, una cita destacada, una llamada a la acción y pie.",
+            ),
+            req(
+                "flex",
+                "Todo el reparto en filas y columnas está hecho con Flexbox, sin `float` ni posiciones absolutas para maquetar.",
+            ),
+            req("css-file", "Los estilos están en un archivo CSS aparte, no en atributos `style`."),
+            req("width", "El contenido no se sale de la pantalla en un ancho de 360 px."),
+            req("pages-live", "La página está publicada y el enlace a la demo funciona."),
+        ],
+        "rubric": [
+            crit(
+                "layout",
+                "Maquetación con Flexbox",
+                "Usa `justify-content`, `align-items` y `gap` con intención; no hay márgenes mágicos para cuadrar cosas.",
+            ),
+            crit(
+                "cascada",
+                "CSS ordenado",
+                "Selectores de clase sencillos, sin `!important` y sin repetir las mismas reglas en varios sitios.",
+            ),
+            crit(
+                "contraste",
+                "Legibilidad",
+                "El texto se lee bien sobre su fondo y los tamaños de letra siguen una jerarquía clara.",
+            ),
+            GIT,
+        ],
+        "resources": [
+            odin("foundations-landing-page", "Project: Landing Page (referencia en inglés)")
+        ],
+    },
+    {
+        "id": "fs1-p-ppt",
+        "title": "Piedra, papel o tijera",
+        "after": "fs1-js-basics",
+        "skills": ["js-basics", "problem-solving"],
+        "demo": False,
+        "summary": "El juego de piedra, papel o tijera contra el ordenador, primero en la consola del navegador. Te obliga a partir un problema en funciones pequeñas antes de pensar en la interfaz.",
+        "requirements": [
+            req("computer", "Una función devuelve al azar la jugada del ordenador."),
+            req(
+                "human", "Una función pide la jugada a la persona y acepta mayúsculas o minúsculas."
+            ),
+            req(
+                "round",
+                "Una función juega una ronda y devuelve quién gana, también en caso de empate.",
+            ),
+            req(
+                "game",
+                "Una partida son cinco rondas, lleva el marcador y anuncia el ganador al final.",
+            ),
+            req(
+                "plan",
+                "Antes de programar escribiste el plan en pseudocódigo (en el README o en comentarios).",
+            ),
+        ],
+        "rubric": [
+            crit(
+                "funciones",
+                "Funciones con una sola tarea",
+                "Cada función hace una cosa, recibe lo que necesita por parámetros y devuelve un resultado.",
+            ),
+            crit(
+                "casos",
+                "Casos límite",
+                "Contempla el empate y una entrada que no es piedra, papel ni tijera.",
+            ),
+            CODE,
+            GIT,
+        ],
+        "resources": [
+            odin(
+                "foundations-rock-paper-scissors",
+                "Project: Rock Paper Scissors (referencia en inglés)",
+            )
+        ],
+    },
+    {
+        "id": "fs1-p-pizarra",
+        "title": "Pizarra de dibujo en cuadrícula",
+        "after": "fs1-events",
+        "skills": ["dom-events", "css-layout"],
+        "demo": True,
+        "summary": "Una cuadrícula de casillas creada con JavaScript que se colorea al pasar el ratón por encima, con un botón para elegir el tamaño y empezar de nuevo.",
+        "requirements": [
+            req(
+                "grid",
+                "La cuadrícula de 16 × 16 casillas se crea con JavaScript, no está escrita a mano en el HTML.",
+            ),
+            req("hover", "Al pasar el puntero por una casilla, cambia de color."),
+            req(
+                "size",
+                "Un botón pide un tamaño nuevo (como mucho 100 por lado) y rehace la cuadrícula ocupando el mismo espacio.",
+            ),
+            req("reset", "Se puede borrar el dibujo sin recargar la página."),
+            req("pages-live", "La pizarra está publicada y el enlace a la demo funciona."),
+        ],
+        "rubric": [
+            crit(
+                "dom",
+                "Uso del DOM",
+                "Crea los elementos con `createElement` y los añade de una vez; al cambiar de tamaño quita las casillas viejas.",
+            ),
+            crit(
+                "eventos",
+                "Eventos",
+                "Los escuchadores están en el sitio adecuado (o se usa delegación) y no se duplican al rehacer la cuadrícula.",
+            ),
+            crit(
+                "entrada",
+                "Validación de la entrada",
+                "Un tamaño vacío, no numérico o mayor que 100 no rompe la página.",
+            ),
+            GIT,
+        ],
+        "resources": [
+            odin("foundations-etch-a-sketch", "Project: Etch-a-Sketch (referencia en inglés)")
+        ],
+    },
+    {
+        "id": "fs1-p-calculadora",
+        "title": "Calculadora",
+        "after": "fs1-problemas",
+        "skills": ["problem-solving", "dom-events", "js-basics"],
+        "demo": True,
+        "summary": "Una calculadora con botones en pantalla que hace sumas, restas, multiplicaciones y divisiones encadenadas. Es el proyecto final del módulo: junta HTML, CSS, JavaScript y resolución de problemas.",
+        "requirements": [
+            req(
+                "ops",
+                "Funciones separadas para sumar, restar, multiplicar y dividir, y una función `operar` que elige la correcta.",
+            ),
+            req(
+                "display",
+                "Los botones de dígitos, operaciones, `=` y borrar actualizan una pantalla.",
+            ),
+            req(
+                "chain",
+                "Las operaciones se encadenan: `12 + 7 - 1 =` da 18, evaluando un par de números cada vez.",
+            ),
+            req("zero", "Dividir entre cero muestra un mensaje en lugar de romper la calculadora."),
+            req("round", "Los resultados largos se redondean para que quepan en la pantalla."),
+            req("pages-live", "La calculadora está publicada y el enlace a la demo funciona."),
+        ],
+        "rubric": [
+            crit(
+                "estado",
+                "Estado de la calculadora",
+                "Guarda primer número, operador y segundo número de forma clara y lo limpia al borrar.",
+            ),
+            crit(
+                "errores",
+                "Casos raros",
+                "Pulsar `=` sin operación, dos operadores seguidos o un decimal repetido no producen resultados absurdos.",
+            ),
+            CODE,
+            GIT,
+        ],
+        "resources": [odin("foundations-calculator", "Project: Calculator (referencia en inglés)")],
+    },
 ]

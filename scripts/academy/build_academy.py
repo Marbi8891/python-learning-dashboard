@@ -11,6 +11,8 @@ Validaciones (cualquiera falla → no se genera y --check falla):
 - cada lección tiene título, minutos, objetivos, resumen, recursos, competencias y un quiz;
 - cada recurso tiene título, proveedor, tipo, idioma, licencia y URL https sin credenciales;
 - cada pregunta tiene enunciado, de 2 a 6 opciones distintas, respuesta válida y explicación;
+- cada proyecto tiene enunciado, competencias, de 3 a 30 requisitos y criterios de rúbrica con
+  id único, si pide demo publicada y una lección previa del módulo;
 - cada competencia usada existe y se evalúa en algún quiz (abrir una lección no puede subirla).
 
 Uso:  python scripts/academy/build_academy.py           (genera)
@@ -178,6 +180,36 @@ def check_quiz(questions, where: str, problems: Problems) -> None:
         check_question(item, f"{where} pregunta {n}", problems)
 
 
+def check_items(items, where: str, what: str, keys: tuple[str, ...], problems: Problems) -> None:
+    """Lista de requisitos o criterios: al menos 3, como mucho 30, ids únicos y textos llenos."""
+    if not isinstance(items, list) or not 3 <= len(items) <= 30:
+        problems.add(where, f"entre 3 y 30 {what}")
+        return
+    unique([i.get("id") for i in items], f"{where} {what}", problems)
+    for i in items:
+        if not all(filled(i.get(k)) for k in keys):
+            problems.add(where, f"{what}: {i.get('id')!r} sin {' o '.join(keys)}")
+
+
+def check_project(p: dict, lesson_ids: set[str], skills: dict, problems: Problems) -> None:
+    pw = f"proyecto {p['id']}"
+    if not filled(p.get("title")) or not filled(p.get("summary")):
+        problems.add(pw, "sin título o sin enunciado")
+    if p.get("after") not in lesson_ids:
+        problems.add(pw, f"lección previa inexistente {p.get('after')!r}")
+    if not isinstance(p.get("demo"), bool):
+        problems.add(pw, "demo debe ser true o false (si se pide enlace a una demo publicada)")
+    if not isinstance(p.get("skills"), list) or not p["skills"]:
+        problems.add(pw, "sin competencias")
+    for s in p.get("skills") or []:
+        if s not in skills:
+            problems.add(pw, f"competencia inexistente {s}")
+    check_items(p.get("requirements"), pw, "requisitos", ("text",), problems)
+    check_items(p.get("rubric"), pw, "criterios", ("title", "good"), problems)
+    for res in p.get("resources", []):
+        check_resource(res, pw, problems)
+
+
 def build(source, problems: Problems) -> dict:
     modules = {m["id"]: m for m in source.MODULES}
     skills = {s["id"]: s for s in source.SKILLS}
@@ -264,12 +296,7 @@ def build(source, problems: Problems) -> dict:
                     problems.add(tw, f"competencia inexistente {s}")
             evaluated.update(test.get("skills") or [])
         for p in m.get("projects", []):
-            if not filled(p.get("title")):
-                problems.add(f"proyecto {p['id']}", "sin título")
-            if p.get("after") not in lesson_ids:
-                problems.add(
-                    f"proyecto {p['id']}", f"lección previa inexistente {p.get('after')!r}"
-                )
+            check_project(p, lesson_ids, skills, problems)
 
     for s in skills:
         if s not in evaluated:

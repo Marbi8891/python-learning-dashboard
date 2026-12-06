@@ -1360,27 +1360,336 @@
     {
      "id": "fs1-p-recetas",
      "title": "Página de recetas",
-     "after": "fs1-html"
+     "after": "fs1-html",
+     "skills": [
+      "html",
+      "cli-git"
+     ],
+     "demo": true,
+     "summary": "Una web pequeña de recetas hecha solo con HTML: una página principal con la lista de recetas y una página por receta, enlazadas entre sí. Sin CSS todavía: el objetivo es la estructura.",
+     "requirements": [
+      {
+       "id": "repo",
+       "text": "El proyecto está en un repositorio de GitHub creado por ti, con un README que explica qué es."
+      },
+      {
+       "id": "index",
+       "text": "Hay un `index.html` con un título y una lista de enlaces a al menos tres recetas."
+      },
+      {
+       "id": "pages",
+       "text": "Cada receta tiene su propia página en una carpeta `recetas/`, con un enlace para volver al inicio."
+      },
+      {
+       "id": "content",
+       "text": "Cada receta tiene una imagen con texto alternativo, una descripción, una lista desordenada de ingredientes y una lista ordenada de pasos."
+      },
+      {
+       "id": "valid",
+       "text": "El HTML pasa el validador de W3C sin errores."
+      },
+      {
+       "id": "pages-live",
+       "text": "La web está publicada (por ejemplo con GitHub Pages) y los enlaces funcionan allí."
+      }
+     ],
+     "rubric": [
+      {
+       "id": "semantica",
+       "title": "HTML semántico",
+       "good": "Usa títulos en orden (h1, h2…), listas y párrafos según lo que es cada contenido, no por cómo se ve."
+      },
+      {
+       "id": "enlaces",
+       "title": "Navegación",
+       "good": "Todos los enlaces son relativos y funcionan tanto en local como publicados."
+      },
+      {
+       "id": "a11y",
+       "title": "Accesibilidad básica",
+       "good": "Cada imagen tiene un texto alternativo que describe la foto; el idioma de la página está declarado."
+      },
+      {
+       "id": "git",
+       "title": "Historial de Git",
+       "good": "Varios commits pequeños con mensajes que dicen qué cambia, no un único commit al final."
+      }
+     ],
+     "resources": [
+      {
+       "title": "Project: Recipes (referencia en inglés)",
+       "provider": "The Odin Project",
+       "url": "https://www.theodinproject.com/lessons/foundations-recipes",
+       "kind": "leccion",
+       "lang": "en",
+       "license": "CC BY-NC-SA 4.0"
+      }
+     ]
     },
     {
      "id": "fs1-p-landing",
      "title": "Landing page",
-     "after": "fs1-flexbox"
+     "after": "fs1-flexbox",
+     "skills": [
+      "css-layout",
+      "html"
+     ],
+     "demo": true,
+     "summary": "Una página de presentación de un producto o servicio inventado, maquetada con Flexbox: cabecera, sección principal con llamada a la acción, una fila de tarjetas, una cita y un pie.",
+     "requirements": [
+      {
+       "id": "sections",
+       "text": "Tiene cabecera con logo y menú, sección principal, fila de al menos cuatro tarjetas, una cita destacada, una llamada a la acción y pie."
+      },
+      {
+       "id": "flex",
+       "text": "Todo el reparto en filas y columnas está hecho con Flexbox, sin `float` ni posiciones absolutas para maquetar."
+      },
+      {
+       "id": "css-file",
+       "text": "Los estilos están en un archivo CSS aparte, no en atributos `style`."
+      },
+      {
+       "id": "width",
+       "text": "El contenido no se sale de la pantalla en un ancho de 360 px."
+      },
+      {
+       "id": "pages-live",
+       "text": "La página está publicada y el enlace a la demo funciona."
+      }
+     ],
+     "rubric": [
+      {
+       "id": "layout",
+       "title": "Maquetación con Flexbox",
+       "good": "Usa `justify-content`, `align-items` y `gap` con intención; no hay márgenes mágicos para cuadrar cosas."
+      },
+      {
+       "id": "cascada",
+       "title": "CSS ordenado",
+       "good": "Selectores de clase sencillos, sin `!important` y sin repetir las mismas reglas en varios sitios."
+      },
+      {
+       "id": "contraste",
+       "title": "Legibilidad",
+       "good": "El texto se lee bien sobre su fondo y los tamaños de letra siguen una jerarquía clara."
+      },
+      {
+       "id": "git",
+       "title": "Historial de Git",
+       "good": "Varios commits pequeños con mensajes que dicen qué cambia, no un único commit al final."
+      }
+     ],
+     "resources": [
+      {
+       "title": "Project: Landing Page (referencia en inglés)",
+       "provider": "The Odin Project",
+       "url": "https://www.theodinproject.com/lessons/foundations-landing-page",
+       "kind": "leccion",
+       "lang": "en",
+       "license": "CC BY-NC-SA 4.0"
+      }
+     ]
     },
     {
      "id": "fs1-p-ppt",
      "title": "Piedra, papel o tijera",
-     "after": "fs1-js-basics"
+     "after": "fs1-js-basics",
+     "skills": [
+      "js-basics",
+      "problem-solving"
+     ],
+     "demo": false,
+     "summary": "El juego de piedra, papel o tijera contra el ordenador, primero en la consola del navegador. Te obliga a partir un problema en funciones pequeñas antes de pensar en la interfaz.",
+     "requirements": [
+      {
+       "id": "computer",
+       "text": "Una función devuelve al azar la jugada del ordenador."
+      },
+      {
+       "id": "human",
+       "text": "Una función pide la jugada a la persona y acepta mayúsculas o minúsculas."
+      },
+      {
+       "id": "round",
+       "text": "Una función juega una ronda y devuelve quién gana, también en caso de empate."
+      },
+      {
+       "id": "game",
+       "text": "Una partida son cinco rondas, lleva el marcador y anuncia el ganador al final."
+      },
+      {
+       "id": "plan",
+       "text": "Antes de programar escribiste el plan en pseudocódigo (en el README o en comentarios)."
+      }
+     ],
+     "rubric": [
+      {
+       "id": "funciones",
+       "title": "Funciones con una sola tarea",
+       "good": "Cada función hace una cosa, recibe lo que necesita por parámetros y devuelve un resultado."
+      },
+      {
+       "id": "casos",
+       "title": "Casos límite",
+       "good": "Contempla el empate y una entrada que no es piedra, papel ni tijera."
+      },
+      {
+       "id": "codigo",
+       "title": "Código legible",
+       "good": "Nombres claros, sangría coherente y nada de código comentado o sin usar."
+      },
+      {
+       "id": "git",
+       "title": "Historial de Git",
+       "good": "Varios commits pequeños con mensajes que dicen qué cambia, no un único commit al final."
+      }
+     ],
+     "resources": [
+      {
+       "title": "Project: Rock Paper Scissors (referencia en inglés)",
+       "provider": "The Odin Project",
+       "url": "https://www.theodinproject.com/lessons/foundations-rock-paper-scissors",
+       "kind": "leccion",
+       "lang": "en",
+       "license": "CC BY-NC-SA 4.0"
+      }
+     ]
     },
     {
      "id": "fs1-p-pizarra",
      "title": "Pizarra de dibujo en cuadrícula",
-     "after": "fs1-events"
+     "after": "fs1-events",
+     "skills": [
+      "dom-events",
+      "css-layout"
+     ],
+     "demo": true,
+     "summary": "Una cuadrícula de casillas creada con JavaScript que se colorea al pasar el ratón por encima, con un botón para elegir el tamaño y empezar de nuevo.",
+     "requirements": [
+      {
+       "id": "grid",
+       "text": "La cuadrícula de 16 × 16 casillas se crea con JavaScript, no está escrita a mano en el HTML."
+      },
+      {
+       "id": "hover",
+       "text": "Al pasar el puntero por una casilla, cambia de color."
+      },
+      {
+       "id": "size",
+       "text": "Un botón pide un tamaño nuevo (como mucho 100 por lado) y rehace la cuadrícula ocupando el mismo espacio."
+      },
+      {
+       "id": "reset",
+       "text": "Se puede borrar el dibujo sin recargar la página."
+      },
+      {
+       "id": "pages-live",
+       "text": "La pizarra está publicada y el enlace a la demo funciona."
+      }
+     ],
+     "rubric": [
+      {
+       "id": "dom",
+       "title": "Uso del DOM",
+       "good": "Crea los elementos con `createElement` y los añade de una vez; al cambiar de tamaño quita las casillas viejas."
+      },
+      {
+       "id": "eventos",
+       "title": "Eventos",
+       "good": "Los escuchadores están en el sitio adecuado (o se usa delegación) y no se duplican al rehacer la cuadrícula."
+      },
+      {
+       "id": "entrada",
+       "title": "Validación de la entrada",
+       "good": "Un tamaño vacío, no numérico o mayor que 100 no rompe la página."
+      },
+      {
+       "id": "git",
+       "title": "Historial de Git",
+       "good": "Varios commits pequeños con mensajes que dicen qué cambia, no un único commit al final."
+      }
+     ],
+     "resources": [
+      {
+       "title": "Project: Etch-a-Sketch (referencia en inglés)",
+       "provider": "The Odin Project",
+       "url": "https://www.theodinproject.com/lessons/foundations-etch-a-sketch",
+       "kind": "leccion",
+       "lang": "en",
+       "license": "CC BY-NC-SA 4.0"
+      }
+     ]
     },
     {
      "id": "fs1-p-calculadora",
      "title": "Calculadora",
-     "after": "fs1-problemas"
+     "after": "fs1-problemas",
+     "skills": [
+      "problem-solving",
+      "dom-events",
+      "js-basics"
+     ],
+     "demo": true,
+     "summary": "Una calculadora con botones en pantalla que hace sumas, restas, multiplicaciones y divisiones encadenadas. Es el proyecto final del módulo: junta HTML, CSS, JavaScript y resolución de problemas.",
+     "requirements": [
+      {
+       "id": "ops",
+       "text": "Funciones separadas para sumar, restar, multiplicar y dividir, y una función `operar` que elige la correcta."
+      },
+      {
+       "id": "display",
+       "text": "Los botones de dígitos, operaciones, `=` y borrar actualizan una pantalla."
+      },
+      {
+       "id": "chain",
+       "text": "Las operaciones se encadenan: `12 + 7 - 1 =` da 18, evaluando un par de números cada vez."
+      },
+      {
+       "id": "zero",
+       "text": "Dividir entre cero muestra un mensaje en lugar de romper la calculadora."
+      },
+      {
+       "id": "round",
+       "text": "Los resultados largos se redondean para que quepan en la pantalla."
+      },
+      {
+       "id": "pages-live",
+       "text": "La calculadora está publicada y el enlace a la demo funciona."
+      }
+     ],
+     "rubric": [
+      {
+       "id": "estado",
+       "title": "Estado de la calculadora",
+       "good": "Guarda primer número, operador y segundo número de forma clara y lo limpia al borrar."
+      },
+      {
+       "id": "errores",
+       "title": "Casos raros",
+       "good": "Pulsar `=` sin operación, dos operadores seguidos o un decimal repetido no producen resultados absurdos."
+      },
+      {
+       "id": "codigo",
+       "title": "Código legible",
+       "good": "Nombres claros, sangría coherente y nada de código comentado o sin usar."
+      },
+      {
+       "id": "git",
+       "title": "Historial de Git",
+       "good": "Varios commits pequeños con mensajes que dicen qué cambia, no un único commit al final."
+      }
+     ],
+     "resources": [
+      {
+       "title": "Project: Calculator (referencia en inglés)",
+       "provider": "The Odin Project",
+       "url": "https://www.theodinproject.com/lessons/foundations-calculator",
+       "kind": "leccion",
+       "lang": "en",
+       "license": "CC BY-NC-SA 4.0"
+      }
+     ]
     }
    ]
   },

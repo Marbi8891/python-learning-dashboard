@@ -202,3 +202,36 @@ def test_lock_keeps_published_ids(tmp_path, monkeypatch):
     # Un catálogo no válido no se genera
     monkeypatch.setattr(builder.fullstack, "ROADMAPS", [])
     assert builder.main([]) == 1
+
+
+def test_projects_have_statement_requirements_rubric_and_reference():
+    for project in CATALOG["modules"][0]["projects"]:
+        assert project["summary"] and project["skills"]
+        assert 3 <= len(project["requirements"]) <= 30
+        assert 3 <= len(project["rubric"]) <= 30
+        assert all(c["good"] for c in project["rubric"])
+        # Del proyecto equivalente de The Odin Project solo hay un enlace con su licencia
+        assert [r["provider"] for r in project["resources"]] == ["The Odin Project"]
+        assert project["resources"][0]["license"] == "CC BY-NC-SA 4.0"
+
+
+def test_validator_requires_complete_projects():
+    data = source()
+    project = data.MODULES[0]["projects"][0]
+    project["summary"] = " "
+    project["demo"] = "sí"
+    project["skills"] = ["no-existe"]
+    project["requirements"] = project["requirements"][:2]
+    project["rubric"].append(dict(project["rubric"][0]))
+    project["rubric"][1] = {**project["rubric"][1], "good": ""}
+    project["resources"] = [{**project["resources"][0], "url": "http://x.example"}]
+    found = "\n".join(problems_of(data))
+    assert "sin título o sin enunciado" in found
+    assert "demo debe ser true o false" in found
+    assert "competencia inexistente no-existe" in found
+    assert "entre 3 y 30 requisitos" in found
+    assert "id repetido" in found
+    assert "sin title o good" in found
+    assert "URL no válida" in found
+    del project["skills"]
+    assert "sin competencias" in "\n".join(problems_of(data))
