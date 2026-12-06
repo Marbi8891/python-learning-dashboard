@@ -192,7 +192,8 @@ MAX_PCAP_STATE_BYTES = 200_000  # ~1000 simulacros y todas las respuestas caben 
 # DEC-012; los datos económicos no se guardan aquí: solo viven en el navegador) y "cybersecurity":
 # semanas completadas y cuestionarios del curso de ciberseguridad (antes solo en el navegador) y
 # "academy": la Academia de programación (lecciones, notas, quizzes y proyectos de sus rutas,
-# DEC-022; el progreso va por lección, así que varias rutas activas lo comparten sin duplicarlo).
+# DEC-022; el progreso va por lección, así que varias rutas activas lo comparten sin duplicarlo) y
+# "aiacademy": unidades completadas y cuestionarios de AI Academy.
 # Lista cerrada: evita que un cliente cree documentos con nombres arbitrarios.
 COURSES = (
     "sql",
@@ -208,6 +209,7 @@ COURSES = (
     "career",
     "cybersecurity",
     "academy",
+    "aiacademy",
 )
 
 

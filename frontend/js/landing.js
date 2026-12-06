@@ -299,6 +299,15 @@ function routesHtml(index, content) {
       href: "#/academia/excel",
       action: "Ver el curso",
     },
+    {
+      title: "AI Academy",
+      level: "Academia · inteligencia artificial",
+      text: "Aprende a usar la IA, crear aplicaciones con modelos y desplegar sistemas inteligentes: 5 itinerarios, del uso profesional al proyecto final. Ya están las lecciones de Fundamentos de IA; el resto de cursos tienen su temario.",
+      facts: ["20 cursos", "5 itinerarios"],
+      progress: "",
+      href: "#/ai-academy",
+      action: "Ver la academia",
+    },
   ];
   const items = routes
     .map(
@@ -594,6 +603,11 @@ function catalogHtml(index, content) {
             <h3>Excel profesional</h3>
             <p class="lp-muted">Itinerario de la academia con ejercicios de fórmulas corregidos en el navegador. No está afiliado a Microsoft.</p>
             <ul><li><a href="#/academia/excel">Excel profesional</a> <span class="lp-muted">M01 a M05 · 15 unidades</span></li></ul>
+          </div>
+          <div>
+            <h3>AI Academy</h3>
+            <p class="lp-muted">Catálogo de inteligencia artificial por itinerarios, con temarios y lecciones que se van publicando por etapas.</p>
+            <ul><li><a href="#/ai-academy">AI Academy</a> <span class="lp-muted">20 cursos · 5 itinerarios</span></li></ul>
           </div>
           <div>
             <h3>Certificación PCAP</h3>
