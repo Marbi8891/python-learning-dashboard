@@ -113,3 +113,4 @@ La skill `web-design-guidelines` no está instalada en este entorno: se aplicó 
 3. `ai-academy.css` está minificado en una línea: no se ha podido revisar a fondo; solo hereda tokens y las reglas generales.
 4. El certificado imprimible (`certificate.css`) no se ha rediseñado.
 5. Revisión manual con lector de pantalla (NVDA/VoiceOver) de la firma y de los diálogos.
+6. **Fragilidad descubierta en la Academia de programación** (no la introduce esta rama, pero esta rama la destapó): al pulsar «Volver a abrir la entrega» con un enlace inválido, el `blur` del campo pinta el error encima y el botón se desplaza mientras el ratón está pulsado. Hoy solo funciona porque `.btn:active { transform: translateY(1px) }` (redesign.css) hace que el navegador ancle el scroll. `identity.css` lo conserva a propósito. La corrección de verdad es reservar el hueco del mensaje de error o no mover el botón al validar (`programming.css` / `academy-app.js`).
