@@ -1,0 +1,1098 @@
+/* =========================================================
+   identity.css — identidad «Taller del ingeniero» (docs/DISENO.md)
+
+   Última capa de presentación: se carga después de todas las hojas y
+   solo cambia cómo se ve. No toca rutas, ids, estado, datos ni lógica.
+
+   Idea: dos materiales.
+   - El MANUAL: el contenido del curso es papel. Serif editorial para leer,
+     mucho aire, jerarquía con tipografía y filetes, no con cajas.
+   - El INSTRUMENTO: el código y la consola son siempre tinta, en los dos
+     temas, y es el único sitio con densidad de herramienta profesional.
+   Firma: el prompt de Python «>>>» marca «estás aquí» (marca, navegación,
+   paso actual de la lección, siguiente tarea y consola).
+   Latón = acción principal y foco. Verdín = progreso. Coral = error.
+   ========================================================= */
+
+/* ---------- Tokens locales del instrumento ----------
+   La consola, los bloques de código y la ventana de la portada usan siempre los
+   tokens del tema oscuro, aunque la página esté en claro. Así cada componente
+   heredado que vive dentro (botones, campos, etiquetas) se pinta bien sin reglas
+   sueltas por tema. */
+.console,
+.code-block,
+.lp-window {
+  --color-bg: #0e1a2b;
+  --color-surface: #0a1422;
+  --color-surface-2: #101e33;
+  --color-border: #22385a;
+  --color-border-control: #6f87a8;
+  --color-text: #e4e9f0;
+  --color-text-muted: #a9b7c9;
+  --color-text-faint: #a9b7c9;
+  --color-strong: #f7f4ec;
+  --color-link: #e3c57f;
+  --color-primary: #d6b25e;
+  --color-primary-soft: rgb(214 178 94 / .14);
+  --color-primary-strong: #d6b25e;
+  --color-primary-hover: #e6c77f;
+  --color-on-primary: #1a1405;
+  --color-accent: #5cc49b;
+  --color-accent-soft: rgb(92 196 155 / .12);
+  --color-danger: #f08a7e;
+  --color-code-inline: #9fd8bf;
+  --color-code-bg: #0a1422;
+  --dev-accent: #7fb0de;
+  --dev-accent-soft: rgb(127 176 222 / .12);
+  color-scheme: dark;
+}
+
+/* ---------- Lienzo ---------- */
+body {
+  background: var(--color-bg);
+  background-image: none;
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-feature-settings: "ss01", "tnum" 0;
+  text-rendering: optimizeLegibility;
+}
+.app { background: var(--color-bg); }
+
+::selection {
+  background: color-mix(in srgb, var(--color-primary) 32%, transparent);
+  color: var(--color-strong);
+}
+
+/* Foco: un único anillo de latón, separado del borde. Sin halo azul heredado. */
+:where(button, a, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+/* ---------- Tipografía ----------
+   Titulares en Newsreader (serif con tamaño óptico): es lo que da el registro de
+   «curso caro». La interfaz, en Schibsted Grotesk. Nunca mayúsculas espaciadas. */
+:where(.page, .workspace) :where(h1, h2) {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-optical-sizing: auto;
+  letter-spacing: -.012em;
+}
+:where(.page, .workspace) h1 {
+  font-size: var(--text-2xl);
+  font-size: clamp(2rem, 3.6vw, 2.875rem);
+  line-height: 1.08;
+}
+:where(.page, .workspace) h2 {
+  font-size: clamp(1.375rem, 2.2vw, 1.75rem);
+  line-height: 1.2;
+}
+:where(.page, .workspace) h3 {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: -.005em;
+}
+:where(.page, .workspace) p { line-height: var(--leading-body); }
+
+/* Las antiguas «eyebrows» (MAYÚSCULAS espaciadas encima de cada título) pasan a ser
+   una línea discreta en caja normal: siguen dando contexto sin gritar. */
+.brand__tag,
+.certificate__eyebrow,
+.check__label,
+.console__error-label,
+.course-facts dt,
+.eyebrow,
+.history thead th,
+.lesson-header__crumb,
+.lp-demo__n,
+.lp-eyebrow,
+.lp-out__label,
+.lp-route__level,
+.lx-error__list dt,
+.lx-kind,
+.lx-map__step,
+.lx-next__label,
+.lx-plan__action,
+.lx-toc__title,
+.path__title,
+.plans__eyebrow,
+.progress__label,
+.site-nav__group,
+.sources__title,
+.syllabus__eyebrow {
+  font-family: var(--font-sans);
+  text-transform: none;
+  letter-spacing: 0;
+}
+.eyebrow,
+.lp-eyebrow {
+  margin-bottom: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+.eyebrow a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Énfasis de una sola palabra en el titular: se lee en su tono, sin color de reclamo */
+.course-hero__title em,
+.lp-hero__title em {
+  color: inherit;
+  font-style: normal;
+}
+
+a { text-decoration-thickness: 1px; text-underline-offset: 3px; }
+
+/* ---------- Controles ---------- */
+.btn,
+.lp-btn {
+  min-height: 42px;
+  padding: 9px 16px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0;
+  box-shadow: none;
+  transition: background-color var(--transition), border-color var(--transition), color var(--transition);
+}
+.btn--primary,
+.lp-btn--primary {
+  border: 1px solid var(--color-primary-strong);
+  background: var(--color-primary-strong);
+  color: var(--color-on-primary);
+  box-shadow: none;
+}
+.btn--primary:hover,
+.lp-btn--primary:hover {
+  border-color: var(--color-primary-hover);
+  background: var(--color-primary-hover);
+  box-shadow: none;
+}
+.btn--ghost,
+.lp-btn--ghost {
+  border: 1px solid var(--color-border-control);
+  background: transparent;
+  color: var(--color-text);
+}
+.btn--ghost:hover,
+.lp-btn--ghost:hover {
+  border-color: var(--color-text-muted);
+  background: color-mix(in srgb, var(--color-text) 6%, transparent);
+}
+.btn--lg,
+.lp-btn--lg {
+  min-height: 48px;
+  padding: 12px 22px;
+  font-size: var(--text-md);
+}
+.btn--sm { min-height: 36px; padding: 6px 12px; font-size: 0.8125rem; }
+
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+  border-radius: var(--radius-sm);
+}
+
+/* Chips y filtros: contorno fino, sin píldora rellena */
+.chip,
+.lx-status {
+  border-radius: var(--radius-xs);
+  font-family: var(--font-sans);
+  letter-spacing: 0;
+}
+
+/* ---------- Superficies: menos cajas ----------
+   Las tarjetas quedan para lo que es de verdad un objeto (un concepto, un KPI,
+   una pregunta). Las secciones de una página se separan con un filete. */
+:where(.dash-card, .kpi, .lx-panel, .lx-concept, .course-progress, .account-card,
+  .account-form, .exam-q, .daw-card, .flashcard, .readiness, .block-row,
+  .profile-card, .stats-panel, .lx-plan, .lx-later, .syllabus, .cyber-card, .cyber-week) {
+  border-color: var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: none;
+}
+.kpi,
+.dash-card,
+.daw-card,
+.course-section { border-top-width: 1px; border-top-color: var(--color-border); }
+
+.course-section,
+.lx-section {
+  margin-top: var(--space-7);
+  padding: var(--space-6) 0 0;
+  border: 0;
+  border-top: 1px solid var(--color-border);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.section-title,
+.lx-section__title {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 500;
+  letter-spacing: -.01em;
+}
+
+/* Portadas de curso, de examen y de DAW: tipografía grande sobre el lienzo, sin caja */
+.course-hero,
+.exam-intro,
+.daw-hero,
+.cyber-hero,
+.profile-hero {
+  padding: var(--space-6) 0 var(--space-2);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.course-hero::after { display: none; }
+.course-hero__title {
+  max-width: 18ch;
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  font-weight: 450;
+  line-height: 1.02;
+  letter-spacing: -.02em;
+}
+.course-hero__lead {
+  max-width: 58ch;
+  font-size: var(--text-lg);
+  line-height: 1.6;
+}
+.course-facts {
+  margin: var(--space-6) 0 0;
+  border-top: 1px solid var(--color-border);
+}
+.course-facts div { padding: var(--space-4) var(--space-4) 0 0; }
+.course-facts dt { color: var(--color-text-muted); font-size: var(--text-xs); font-weight: 500; }
+.course-facts dd {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 500;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* Medidores: finos, rectos y verdín (el verde solo es progreso) */
+.meter {
+  height: 4px;
+  border-radius: 0;
+  background: color-mix(in srgb, var(--color-text) 10%, transparent);
+}
+.meter__fill { border-radius: 0; background: var(--color-accent); }
+.meter--gold .meter__fill { background: var(--color-primary); }
+.course-progress__value,
+.kpi dd {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: -.01em;
+}
+
+.readiness__score strong {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -.015em;
+}
+
+.empty-state {
+  border: 1px dashed var(--color-border-control);
+  border-radius: var(--radius-md);
+  background: transparent;
+}
+
+/* ---------- Barra lateral ---------- */
+.sidebar {
+  gap: var(--space-5);
+  padding: var(--space-5) var(--space-4) var(--space-4);
+  background: var(--color-surface);
+  border-right: 1px solid var(--color-border);
+  box-shadow: none;
+}
+.brand { gap: 12px; padding: 2px 6px; }
+.brand__logo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid #2a4366;
+  border-radius: var(--radius-sm);
+  background: #0e1a2b;
+  box-shadow: none;
+  color: transparent;
+  font-size: 0;
+}
+/* El isotipo es el prompt de Python, en latón sobre tinta, en los dos temas */
+.brand__logo::before {
+  content: ">>>";
+  content: ">>>" / ""; /* decorativo: fuera del nombre accesible */
+  color: #d6b25e;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -.08em;
+}
+.brand__name {
+  font-family: var(--font-display);
+  font-size: 1.1875rem;
+  font-weight: 500;
+  letter-spacing: -.01em;
+}
+.brand__tag {
+  margin-top: 0;
+  color: var(--color-text-muted);
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.site-nav { gap: 2px; }
+.site-nav a {
+  gap: 12px;
+  min-height: 46px;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+.site-nav a:hover { background: color-mix(in srgb, var(--color-text) 5%, transparent); color: var(--color-text); }
+.site-nav a > svg { flex: 0 0 18px; opacity: .8; }
+.site-nav__hint { color: var(--color-text-muted); font-size: var(--text-xs); font-weight: 400; }
+.site-nav a.site-nav__secondary { min-height: 40px; font-size: 0.8125rem; }
+
+/* Estás aquí: «>>>» en latón en lugar del icono, sin caja de color */
+.site-nav a.active,
+.site-nav a[aria-current="page"] {
+  border: 0;
+  box-shadow: none;
+  background: color-mix(in srgb, var(--color-text) 6%, transparent);
+  color: var(--color-strong);
+  font-weight: 600;
+}
+.site-nav a.active > svg,
+.site-nav a[aria-current="page"] > svg { visibility: hidden; }
+.site-nav a.active::before,
+.site-nav a[aria-current="page"]::before {
+  position: absolute;
+  top: 50%;
+  left: 10px;
+  bottom: auto;
+  width: 18px;
+  height: auto;
+  border-radius: 0;
+  background: none;
+  content: ">>>";
+  content: ">>>" / ""; /* decorativo: fuera del nombre accesible */
+  color: var(--color-primary);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: -.08em;
+  line-height: 1;
+  transform: translateY(-50%);
+}
+.site-nav__group {
+  margin: var(--space-5) 10px var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-weight: 500;
+}
+
+.account-button {
+  border-radius: var(--radius-sm);
+  border-color: var(--color-border-control);
+  background: transparent;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.path { padding: var(--space-4) 6px; }
+.path__title {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-weight: 500;
+}
+.module__summary { border-radius: var(--radius-sm); font-size: 0.8125rem; }
+.lesson { border-radius: var(--radius-sm); font-size: 0.8125rem; }
+.lesson[data-status="active"] {
+  background: color-mix(in srgb, var(--color-text) 6%, transparent);
+  color: var(--color-strong);
+}
+.lesson[data-status="active"]::before { background: var(--color-primary); }
+
+/* Progreso de la barra: sin caja, solo un filete */
+.stats-card {
+  padding: var(--space-3) 6px 0;
+  border: 0;
+  border-top: 1px solid var(--color-border);
+  border-radius: 0;
+  background: transparent;
+}
+.progress__label { color: var(--color-text-muted); font-size: var(--text-xs); }
+.progress__module { font-size: var(--text-xs); }
+.progress__bar { stroke: var(--color-accent); }
+.progress__value { font-variant-numeric: tabular-nums; }
+.xp__head strong {
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+.xp__total,
+.xp__next,
+.xp__footer { font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
+.xp__bar { height: 4px; border-radius: 0; background: color-mix(in srgb, var(--color-text) 10%, transparent); }
+.xp__bar::before { border-radius: 0; background: var(--color-accent); }
+.xp__badges { border-radius: var(--radius-xs); }
+
+.sidebar__footer { border-top-color: var(--color-border); }
+.sidebar__footer a,
+.sidebar__footer .appearance-button { font-size: var(--text-xs); }
+.sidebar__footer .appearance-button { border-radius: var(--radius-xs); }
+
+/* ---------- Barra superior (móvil) ---------- */
+.topbar {
+  background: var(--color-surface);
+  backdrop-filter: none;
+  border-bottom: 1px solid var(--color-border);
+}
+.topbar__menu {
+  border-color: var(--color-border-control);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font-size: var(--text-sm);
+}
+.topbar__brand {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 500;
+  letter-spacing: -.01em;
+}
+
+/* ---------- Panel, Aprender, Teoría, Practicar y Progreso ---------- */
+.lx-title {
+  font-family: var(--font-display);
+  font-size: clamp(2.125rem, 4.2vw, 3.25rem);
+  font-weight: 450;
+  line-height: 1.04;
+  letter-spacing: -.02em;
+}
+.lx-lead {
+  max-width: 60ch;
+  color: var(--color-text-muted);
+  font-size: 1.0625rem;
+}
+.lx-panel { padding: var(--space-5); background: var(--color-surface); }
+.lx-panel__title { font-size: var(--text-md); font-weight: 600; }
+
+/* La siguiente tarea: el único bloque con peso. Filete de latón a la izquierda en vez de
+   marco completo; la etiqueta lleva el prompt de la firma. */
+.lx-next {
+  gap: var(--space-2);
+  padding: var(--space-6) var(--space-6) var(--space-5);
+  border: 1px solid var(--color-border);
+  border-left: 3px solid var(--color-primary);
+  border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
+  background: var(--color-surface);
+}
+.lx-next__label {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+.lx-next__label::before {
+  content: ">>> ";
+  content: ">>> " / ""; /* decorativo: fuera del nombre accesible */
+  color: var(--color-primary);
+  font-family: var(--font-mono);
+  font-size: .8125rem;
+  letter-spacing: -.06em;
+}
+.lx-next__title {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 3.2vw, 2.375rem);
+  font-weight: 450;
+  line-height: 1.1;
+  letter-spacing: -.015em;
+}
+.lx-next__reason { color: var(--color-text-muted); }
+
+.lx-plan__n {
+  color: var(--color-text-muted);
+  font-family: var(--font-display);
+  font-weight: 500;
+}
+.lx-plan__title { font-size: var(--text-md); font-weight: 600; }
+
+.lx-concept { padding: var(--space-4) var(--space-5); background: var(--color-surface); }
+.lx-concept__link {
+  color: var(--color-strong);
+  font-family: var(--font-display);
+  font-size: 1.1875rem;
+  font-weight: 500;
+  letter-spacing: -.005em;
+}
+.lx-concept__link:hover { color: var(--color-link); }
+
+/* Lista de conceptos de Teoría: un índice de manual, filas con filete, no tarjetas sueltas */
+.lx-concepts { gap: 0; border: 0; border-radius: 0; background: transparent; }
+.lx-concepts > .lx-concept {
+  border-width: 0 0 1px;
+  border-radius: 0;
+  background: transparent;
+  padding-inline: 0;
+}
+.lx-concepts > .lx-concept:first-child { border-top-width: 1px; }
+
+.dash-card { padding: var(--space-5); background: var(--color-surface); }
+.dash-card--highlight { border-left: 3px solid var(--color-primary); }
+.dash-card__title { font-size: var(--text-md); font-weight: 600; }
+.kpi { padding: var(--space-4) var(--space-4) var(--space-3); background: var(--color-surface); }
+.kpi dt { font-size: var(--text-xs); font-weight: 500; }
+.kpi dd { font-size: 2rem; }
+.dash-nav a { border-radius: var(--radius-sm); font-size: var(--text-sm); font-weight: 500; }
+.dash-nav a[aria-current="page"] {
+  background: transparent;
+  box-shadow: inset 0 -2px 0 var(--color-primary);
+  color: var(--color-strong);
+  font-weight: 600;
+}
+
+/* ---------- Lección: el manual ---------- */
+.lesson-header {
+  margin-bottom: var(--space-5);
+  padding: var(--space-2) 0 var(--space-5);
+  border: 0;
+  border-bottom: 1px solid var(--color-border);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.lesson-header__crumb {
+  margin-bottom: var(--space-3);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+.lesson-header__title {
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 4.4vw, 3.5rem);
+  font-weight: 450;
+  line-height: 1.02;
+  letter-spacing: -.02em;
+}
+.lesson-header__meta {
+  gap: 4px 22px;
+  margin-top: var(--space-4);
+  color: var(--color-text-muted);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+}
+.lesson-header__meta > span {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+/* Pasos: una línea de texto con números; el actual lleva el prompt */
+.guide {
+  margin-bottom: var(--space-5);
+  padding: var(--space-3) 0;
+  border: 0;
+  border-bottom: 1px solid var(--color-border);
+  border-radius: 0;
+  background: var(--color-bg); /* es fija al hacer scroll: no puede ser transparente */
+  box-shadow: none;
+}
+.step { font-weight: 500; }
+.step__dot {
+  width: 26px;
+  height: 26px;
+  border-width: 1px;
+  font-family: var(--font-display);
+  font-size: .875rem;
+  font-weight: 500;
+}
+.step[data-state="current"] .step__dot {
+  border-color: var(--color-primary);
+  background: transparent;
+  box-shadow: none;
+  color: var(--color-primary);
+}
+.step[data-state="current"] { font-weight: 600; }
+
+/* Pestañas subrayadas, como el índice de un libro */
+.tabs {
+  gap: var(--space-5);
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--color-border);
+  border-radius: 0;
+  background: transparent;
+}
+.tabs__tab {
+  min-height: 44px;
+  padding: 10px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+.tabs__tab:hover { color: var(--color-text); background: transparent; }
+.tabs__tab[aria-selected="true"] {
+  background: transparent;
+  box-shadow: inset 0 -2px 0 var(--color-primary);
+  color: var(--color-strong);
+  font-weight: 600;
+}
+.panel {
+  padding: var(--space-6) 0 var(--space-4);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+/* El texto de estudio, en serif: se lee como un libro */
+.prose,
+.panel > p,
+.lx-explain,
+.lx-body {
+  font-family: var(--font-serif);
+  font-optical-sizing: auto;
+}
+.prose {
+  max-width: var(--measure);
+  font-size: var(--text-lg);
+  line-height: var(--leading-read);
+}
+.prose p,
+.prose li { color: var(--color-text); }
+.prose h2,
+.prose h3 {
+  margin-top: 1.8em;
+  margin-bottom: .5em;
+  color: var(--color-strong);
+}
+.prose h2 { font-family: var(--font-display); font-weight: 500; font-size: 1.625rem; letter-spacing: -.01em; }
+.prose h3 { font-family: var(--font-sans); font-weight: 600; font-size: 1.0625rem; }
+.prose strong { font-weight: 650; color: var(--color-strong); }
+.prose blockquote {
+  margin-inline: 0;
+  padding: .1em 0 .1em 1.1em;
+  border-left: 2px solid var(--color-primary);
+  color: var(--color-text-muted);
+  font-style: italic;
+}
+/* Código en línea: mono un punto menor, sin caja con borde */
+.prose :not(pre) > code,
+.hint :not(pre) > code,
+.panel :not(pre) > code,
+.lx-explain :not(pre) > code {
+  padding: .08em .32em;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: color-mix(in srgb, var(--color-text) 8%, transparent);
+  color: var(--color-code-inline);
+  font-family: var(--font-mono);
+  font-size: .82em;
+}
+
+/* ---------- El instrumento: código ---------- */
+.code-block {
+  margin-block: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-code-bg);
+  box-shadow: none;
+}
+.code-block__bar {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--color-border);
+  background: #0d192b;
+}
+.code-block__file {
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+.code-block__file::before { content: none; }
+.code-block pre { padding: var(--space-4) var(--space-5); }
+.code-block .btn { min-height: 32px; padding: 4px 10px; font-size: var(--text-xs); }
+
+/* ---------- El instrumento: consola de Python ---------- */
+.console {
+  padding-bottom: 0;
+  border: 1px solid #22385a;
+  border-radius: var(--radius-lg);
+  background: #0e1a2b;
+  box-shadow: none;
+  color: var(--color-text);
+}
+.console > :not(.console__head) { margin-inline: var(--space-4); }
+.console__head {
+  gap: 10px;
+  margin-bottom: 0;
+  padding: 0 var(--space-4);
+  min-height: 46px;
+  border-bottom: 1px solid #22385a;
+  background: #0a1422;
+}
+.console__title {
+  color: var(--color-strong);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.console__title::before {
+  content: ">>>";
+  content: ">>>" / ""; /* decorativo: fuera del nombre accesible */
+  margin-right: 10px;
+  color: var(--color-primary);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: -.06em;
+}
+/* El nombre del archivo es una pestaña de editor: la activa, con su filete de latón */
+.console__file {
+  align-self: stretch;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 12px;
+  border: 0;
+  border-inline: 1px solid #22385a;
+  border-radius: 0;
+  background: #0e1a2b;
+  box-shadow: inset 0 2px 0 var(--color-primary);
+  color: var(--color-text);
+  font-size: var(--text-xs);
+}
+.console__status {
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+}
+.console__status[data-status="ready"] { color: var(--color-accent); }
+.console__status[data-status="error"] { color: var(--color-danger); }
+
+.console__label {
+  margin: var(--space-4) 0 var(--space-2);
+  color: var(--color-text-muted);
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.console__editor-shell {
+  grid-template-columns: 46px minmax(0, 1fr);
+  border: 1px solid #22385a;
+  border-radius: var(--radius-sm);
+  background: #0a1422;
+}
+.console__editor-shell:focus-within {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-soft);
+}
+.console__line-numbers {
+  border-right: 1px solid #1a2c47;
+  background: #08111d;
+  color: #8796ad; /* 6,2:1 sobre el fondo del editor */
+  font-size: 13.5px;
+  line-height: 1.7;
+}
+.console__editor {
+  min-height: 240px;
+  padding: var(--space-3) var(--space-4);
+  caret-color: var(--color-primary);
+  font: 13.5px/1.7 var(--font-mono);
+}
+.console__editor-shell .console__editor { background: transparent; }
+.console__help { color: var(--color-text-muted); font-size: var(--text-xs); }
+.console__help kbd,
+kbd {
+  padding: 1px 5px;
+  border: 1px solid var(--color-border-control);
+  border-bottom-width: 2px;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: .85em;
+}
+.console__stdin { color: var(--color-text-muted); font-size: var(--text-xs); }
+.console__stdin textarea { border-color: #22385a; background: #0a1422; }
+.console__warning { border-radius: var(--radius-sm); }
+
+/* Acciones: Ejecutar es la única en latón; las demás, texto con contorno fino */
+.console__actions {
+  gap: 8px;
+  padding-block: var(--space-4);
+}
+.console__actions .btn { min-height: 38px; padding: 7px 12px; font-size: 0.8125rem; }
+.console__actions .btn--ghost { border-color: #3a5478; background: transparent; color: var(--color-text); }
+.console__actions .btn--ghost:hover { border-color: var(--color-text-muted); background: rgb(228 233 240 / .06); }
+.console__run { padding-inline: 16px; }
+
+/* La salida es el terminal: va pegada abajo, a sangre, como el panel de un IDE */
+.console > .console__label#console-output-label {
+  margin: 0;
+  margin-inline: 0;
+  padding: 10px var(--space-4) 6px;
+  border-top: 1px solid #22385a;
+  background: #08111d;
+  font-family: var(--font-mono);
+}
+.console > .console__output {
+  min-height: 110px;
+  margin: 0;
+  margin-inline: 0;
+  padding: 4px var(--space-4) var(--space-4);
+  border: 0;
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  background: #08111d;
+  color: #dbe3ee;
+  font: 13px/1.65 var(--font-mono);
+}
+.console__output[data-state="error"] { box-shadow: inset 3px 0 0 var(--color-danger); }
+.console__error {
+  border-left-color: var(--color-danger);
+  border-radius: 0;
+  background: rgb(240 138 126 / .08);
+  color: #f6b3aa; /* 9,6:1 sobre el terminal */
+}
+.console__error-label { color: #f9cfc9; font-weight: 600; }
+/* Fuera del terminal (en la corrección del ejercicio) el error sigue el tema: en claro, coral oscuro */
+.check .console__error {
+  border-left-color: var(--color-danger);
+  background: color-mix(in srgb, var(--color-danger) 6%, var(--color-surface));
+  color: var(--color-danger);
+}
+.check .console__error-label { color: var(--color-danger); }
+.console__muted { color: #9aa9be; }
+
+/* Resultado de comprobar un ejercicio: filete de color + texto; sin fondo chillón */
+.check {
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--color-border);
+  border-left-width: 3px;
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  background: var(--color-surface);
+}
+.check[data-passed="true"] { border-left-color: var(--color-accent); background: var(--color-accent-soft); }
+.check[data-passed="false"] { border-left-color: var(--color-danger); background: color-mix(in srgb, var(--color-danger) 7%, var(--color-surface)); }
+.check__title { font-family: var(--font-display); font-size: 1.1875rem; font-weight: 500; }
+.check__label { color: var(--color-text-muted); font-size: var(--text-xs); font-weight: 600; }
+
+/* Error explicado (dentro de la salida y de la corrección): nota al margen en latón */
+.error-help {
+  border-left: 2px solid var(--color-primary);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: color-mix(in srgb, var(--color-primary) 9%, var(--color-surface));
+  color: var(--color-text);
+}
+.error-help strong { color: var(--color-strong); font-weight: 600; }
+.error-help code { color: var(--color-link); }
+.error-help__line {
+  border-color: var(--color-primary);
+  border-radius: var(--radius-xs);
+  color: var(--color-link);
+}
+
+/* ---------- Ejercicios, quiz y examen ---------- */
+.quiz,
+.exam-q { border-radius: var(--radius-md); }
+.exam-q legend,
+.quiz legend { font-family: var(--font-sans); font-weight: 600; }
+.exam-choose label,
+.exam-q label,
+.quiz label { border-radius: var(--radius-sm); }
+.exam-bar {
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  backdrop-filter: none;
+  box-shadow: var(--shadow-2);
+}
+.syllabus__module > summary .section-title,
+.syllabus__module > summary h3 { font-family: var(--font-display); font-weight: 500; }
+
+/* ---------- Tutor (asistente y NEXARO AI) ----------
+   Un cuaderno al margen: cabecera de tinta con la firma, mensajes como notas. */
+.assistant__toggle {
+  border: 1px solid #2a4366;
+  border-radius: var(--radius-lg);
+  background: #0e1a2b;
+  color: #e4e9f0;
+  box-shadow: var(--shadow-2);
+}
+.assistant__toggle .fill-primary-strong { fill: #d6b25e; }
+.assistant__toggle:hover { transform: none; border-color: #d6b25e; }
+.assistant__panel {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-2);
+}
+.assistant__head {
+  padding: 12px var(--space-4);
+  border-bottom: 1px solid #22385a;
+  background: #0e1a2b;
+  color: #f7f4ec;
+}
+.assistant__head h2 {
+  font-family: var(--font-display);
+  font-size: 1.1875rem;
+  font-weight: 500;
+}
+.assistant__head h2::before {
+  content: ">>> ";
+  content: ">>> " / ""; /* decorativo: fuera del nombre accesible */
+  color: #d6b25e;
+  font-family: var(--font-mono);
+  font-size: .75rem;
+  letter-spacing: -.06em;
+  vertical-align: .12em;
+}
+.assistant__head .icon-button { color: #e4e9f0; }
+.assistant__msg { border-radius: var(--radius-md); font-size: var(--text-sm); }
+.assistant__msg--bot {
+  border-left: 2px solid var(--color-python);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  background: var(--color-surface-2);
+}
+.assistant__msg--user {
+  background: color-mix(in srgb, var(--color-primary) 14%, var(--color-surface));
+  color: var(--color-text);
+}
+.assistant__suggestions .btn,
+.assistant__suggestions button { border-radius: var(--radius-xs); }
+.assistant__ai > summary {
+  font-weight: 600;
+}
+.assistant__note { color: var(--color-text-muted); font-size: var(--text-xs); }
+
+/* ---------- Diálogos, avisos y banner de idioma ---------- */
+dialog.account {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-2);
+}
+.account__head h2 {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 500;
+  letter-spacing: -.01em;
+}
+.choice legend { font-weight: 600; }
+.toast {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-2);
+}
+.lang-banner { box-shadow: var(--shadow-2); }
+.boot-splash { font-family: var(--font-display); }
+
+/* ---------- Portada pública ---------- */
+.lp-header { background: var(--color-bg); backdrop-filter: none; }
+.lp-brand__name {
+  font-family: var(--font-display);
+  font-size: 1.1875rem;
+  font-weight: 500;
+  letter-spacing: -.01em;
+}
+.lp-brand__name span {
+  color: var(--color-text-muted);
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  font-style: normal;
+  font-weight: 500;
+}
+.lp-hero__title {
+  max-width: 13ch;
+  font-family: var(--font-display);
+  font-size: clamp(2.75rem, 6.6vw, 5.5rem);
+  font-weight: 400;
+  line-height: .98;
+  letter-spacing: -.025em;
+}
+.lp-hero__lead { max-width: 54ch; font-size: var(--text-lg); line-height: 1.6; }
+.lp-section__title {
+  font-family: var(--font-display);
+  font-weight: 450;
+  letter-spacing: -.015em;
+}
+.lp-window {
+  border: 1px solid #22385a;
+  border-radius: var(--radius-lg);
+  background: #0e1a2b;
+  box-shadow: 0 40px 80px -48px var(--shadow);
+  color: var(--color-text);
+}
+.lp-window__bar {
+  border-bottom: 1px solid #22385a;
+  background: #0a1422;
+}
+/* Sin semáforo de macOS: la firma ocupa su sitio */
+.lp-window__bar span { display: none; }
+.lp-window__bar p { color: var(--color-text-muted); font-family: var(--font-mono); font-size: var(--text-xs); }
+.lp-window__bar p::before {
+  content: ">>>";
+  content: ">>>" / ""; /* decorativo: fuera del nombre accesible */
+  margin-right: 10px;
+  color: var(--color-primary);
+  letter-spacing: -.06em;
+}
+.lp-window__caption { color: var(--color-text-muted); }
+.lp-code { border-radius: var(--radius-sm); }
+.lp-window__note { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+.lp-chip { border-radius: var(--radius-xs); }
+
+/* ---------- Revisión con Web Interface Guidelines (docs/REDISENO-FRONTEND.md) ---------- */
+/* Titulares sin viudas; párrafos de lectura sin huérfanas */
+:where(h1, h2, h3, .lx-next__title, .course-hero__title, .lp-hero__title) { text-wrap: balance; }
+.prose p, .lx-lead, .course-hero__lead, .lp-hero__lead { text-wrap: pretty; }
+/* Cifras en columnas y contadores, alineadas */
+.history td, .kpi dd, .module__count, .xp__total, .progress__value, .course-facts dd { font-variant-numeric: tabular-nums; }
+/* La guía de pasos es fija: lo que recibe el foco o un ancla no queda debajo de ella */
+.workspace__lesson :is(a, button, input, select, textarea, summary, [tabindex]) { scroll-margin-top: 96px; }
+:where(.page, .workspace) :is(h2, h3)[id] { scroll-margin-top: 24px; }
+/* Desplegables nativos con colores del tema (Windows los pinta en blanco si no) */
+select { background-color: var(--color-input-bg); color: var(--color-text); }
+/* Toque: sin el retraso del doble toque y con un resalte propio en vez del gris del sistema */
+:where(button, a, summary, label, select) {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: color-mix(in srgb, var(--color-primary) 18%, transparent);
+}
+/* Cajón lateral y diálogos: el scroll no se escapa a la página de detrás */
+dialog, .sidebar, .assistant__messages { overscroll-behavior: contain; }
+
+/* ---------- Composición ---------- */
+@media (min-width: 1200px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr) minmax(360px, .78fr);
+    gap: clamp(28px, 3vw, 48px);
+  }
+}
+@media (max-width: 900px) {
+  .sidebar { box-shadow: var(--shadow-2); }
+  .lesson-header { padding-top: 0; }
+  .lx-next { padding: var(--space-5); }
+}
+@media (max-width: 620px) {
+  .tabs { gap: var(--space-4); }
+  .tabs__tab { flex: 0 0 auto; }
+  .prose { font-size: 1.0625rem; }
+  .course-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .console { border-radius: var(--radius-md); }
+  .console > .console__output { border-radius: 0 0 var(--radius-md) var(--radius-md); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn, .lp-btn, .site-nav a { transition: none; }
+}

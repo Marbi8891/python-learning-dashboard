@@ -2,72 +2,75 @@
    tokens.css — sistema visual de toda la web (docs/DISENO.md)
    Un único sitio para colores, tipografía, tamaños, espaciado,
    radios y sombras. Se carga antes que cualquier otra hoja.
-   Identidad (rediseño 11/2026): grafito como base y ámbar
-   Python como único acento de acción. El verde queda solo para
-   acierto y progreso, y el rojo para errores. El tema claro es
-   un papel cálido con un ámbar oscuro para el texto, no una
-   inversión del oscuro. Contrastes medidos en docs/DISENO.md.
+   Identidad «Taller del ingeniero» (12/2026): los dos colores de
+   Python llevados a un registro de curso caro. El azul se oscurece
+   hasta tinta de medianoche (fondo y código) y el amarillo se
+   refina a latón (acción principal y foco, nada más). Verdín para
+   el acierto y coral apagado para el error. El tema claro es una
+   porcelana fría con tinta azul; el código sigue en tinta en los
+   dos temas. Contrastes medidos en docs/DISENO.md.
    ========================================================= */
 
-/* ---------- Tema oscuro (por defecto) ---------- */
+/* ---------- Tema oscuro: tinta (por defecto) ---------- */
 :root {
-  /* Superficies */
-  --color-bg: #101318;        /* grafito */
-  --color-surface: #171c23;
-  --color-surface-2: #1d242d;
-  --color-code-bg: #0e1013;
-  --color-border: #2b3440;    /* separadores (decorativo) */
-  --color-border-control: #697586; /* borde de campos y botones: 3:1 o más sobre fondo y superficies (WCAG 1.4.11) */
-  --color-input-bg: #0e1013;
+  /* Superficies: tinta de medianoche, tres planos */
+  --color-bg: #0e1a2b;
+  --color-surface: #132238;
+  --color-surface-2: #182a43;
+  --color-code-bg: #0a1422;   /* el banco del instrumento: más hondo que el fondo */
+  --color-border: #243a57;    /* separadores (decorativo) */
+  --color-border-control: #6f87a8; /* borde de campos y botones: 3:1 o más sobre fondo y superficies (WCAG 1.4.11) */
+  --color-input-bg: #0a1422;
 
-  /* Texto */
-  --color-text: #e8edf4;      /* blanco suave, un punto cálido */
-  --color-text-muted: #a8b2c0; /* 6,8:1 sobre --color-surface-2 */
-  --color-text-faint: #a8b2c0; /* 5,6:1 sobre --color-surface-2 (WCAG AA) */
-  --color-strong: #f7f9fc;
-  --color-link: #f4c46d;
-  --color-code-inline: #9fd6b0;
-  --color-code-text: #e8e6e1;
+  /* Texto: hueso frío */
+  --color-text: #e4e9f0;
+  --color-text-muted: #a9b7c9;
+  --color-text-faint: #a9b7c9;
+  --color-strong: #f7f4ec;
+  --color-link: #e3c57f;
+  --color-code-inline: #9fd8bf;
+  --color-code-text: #e4e9f0;
 
-  /* Acción principal (ámbar Python): botones, enlaces destacados y foco.
-     El texto sobre el ámbar es oscuro (9,9:1). */
-  --color-primary: #f2b443;
-  --color-primary-soft: rgb(242 180 67 / .12);
-  --color-primary-strong: #f2b443;
-  --color-primary-hover: #ffd078;
-  --color-on-primary: #1b1405;
+  /* Acción principal (latón): botones, enlaces destacados y foco. Texto oscuro encima. */
+  --color-primary: #d6b25e;
+  --color-primary-soft: rgb(214 178 94 / .12);
+  --color-primary-strong: #d6b25e;
+  --color-primary-hover: #e6c77f;
+  --color-on-primary: #1a1405;
 
-  /* Progreso y acierto (verde) */
-  --color-accent: #3ccb72;
-  --color-accent-soft: rgb(60 203 114 / .12);
-  --color-accent-hover: #34d399;
-  --color-on-accent: #06130b;
+  /* Progreso y acierto (verdín) */
+  --color-accent: #5cc49b;
+  --color-accent-soft: rgb(92 196 155 / .12);
+  --color-accent-hover: #74d2ad;
+  --color-on-accent: #06150f;
 
   /* Estados y detalles */
-  --color-danger: #f87171;
-  --color-danger-strong: #dc2626;
-  --color-gold: #fbbf24;
-  --color-streak: #f4a66a;
-  --color-hint: #f1d98f;
-  --shadow: rgb(0 0 0 / .28);
-  --hairline: linear-gradient(90deg, transparent, rgb(212 175 106 / 0.45), transparent);
+  --color-danger: #f08a7e;
+  --color-danger-strong: #c8463a;
+  --color-gold: #d6b25e;
+  --color-streak: #eaa56e;
+  --color-hint: #ead59d;
+  --color-python: #7fb0de;    /* azul Python: información y detalles técnicos */
+  --shadow: rgb(2 8 18 / .45);
+  --hairline: linear-gradient(90deg, var(--color-border), var(--color-border));
 
-  /* Tipografía */
-  --font-sans: "Inter", "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Fraunces", "Fraunces Fallback", Georgia, "Times New Roman", serif;
+  /* Tipografía: grotesca para la interfaz, serif editorial para leer, mono para el código */
+  --font-sans: "Schibsted Grotesk", "Schibsted Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Newsreader", "Newsreader Fallback", Georgia, "Times New Roman", serif;
+  --font-serif: var(--font-display);
   --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
 
-  /* Escala de tamaños de letra (rem: respeta el tamaño que elige el navegador).
-     Las hojas antiguas aún usan px sueltos; se pasan a esta escala al rediseñar cada zona. */
-  --text-xs: 0.75rem;   /* 12px: etiquetas y contadores */
-  --text-sm: 0.875rem;  /* 14px: texto secundario, menús */
-  --text-md: 1rem;      /* 16px: texto de estudio */
-  --text-lg: 1.125rem;  /* 18px: entradillas */
-  --text-xl: 1.375rem;  /* 22px: títulos de sección */
-  --text-2xl: 1.75rem;  /* 28px: títulos de página */
-  --text-3xl: clamp(1.875rem, 4vw, 2.625rem); /* 30-42px: portada */
-  --leading-tight: 1.2;
+  /* Escala modular 1,2 (tercera menor) sobre 16 px, en rem: respeta el tamaño que elige el navegador */
+  --text-xs: 0.75rem;   /* 12px: contadores y notas al margen */
+  --text-sm: 0.875rem;  /* 14px: interfaz secundaria, menús */
+  --text-md: 1rem;      /* 16px: interfaz */
+  --text-lg: 1.1875rem; /* 19px: texto de lectura de las lecciones (serif) */
+  --text-xl: 1.4375rem; /* 23px: títulos de sección */
+  --text-2xl: 2.0625rem; /* 33px: títulos de página */
+  --text-3xl: clamp(2.5rem, 5.4vw, 4.25rem); /* 40-68px: portada y portadas de curso */
+  --leading-tight: 1.12;
   --leading-body: 1.6;
+  --leading-read: 1.7; /* la serif de lectura respira un poco más */
 
   /* Tamaño de letra del área de estudio (preferencia del alumno) */
   --ui-zoom: 1;
@@ -80,14 +83,17 @@
   --space-5: 24px;
   --space-6: 32px;
   --space-7: 48px;
+  --space-8: 72px;
 
-  /* Bordes y sombras moderadas */
-  --radius-sm: 10px;
-  --radius-md: 14px;
-  --radius-lg: 20px;
+  /* Radios por jerarquía: cuanto más grande el bloque, más radio; nunca el mismo en todo */
+  --radius-xs: 3px;   /* chips de código, teclas */
+  --radius-sm: 5px;   /* controles */
+  --radius-md: 8px;   /* paneles */
+  --radius-lg: 12px;  /* bloques destacados e instrumento */
   --radius-pill: 999px;
-  --shadow-1: 0 1px 2px rgb(20 24 30 / .06);
-  --shadow-2: 0 12px 34px -22px rgb(20 24 30 / .24);
+  --shadow-1: none;   /* el relieve lo dan el plano y el borde, no la sombra */
+  --shadow-2: 0 18px 48px -24px var(--shadow); /* solo lo que flota: diálogos, menús, avisos */
+  --shadow-3: var(--shadow-2);
   --border-width: 1px;
   --focus-ring: 0 0 0 3px var(--color-primary-soft);
   --focus-outline: 2px solid var(--color-primary);
@@ -97,11 +103,11 @@
   --state-disabled-opacity: .55;
 
   /* Anchos y alturas */
-  --measure: 70ch;            /* línea de lectura cómoda */
+  --measure: 68ch;            /* línea de lectura cómoda (serif) */
   --content-max: 1180px;      /* ancho máximo del contenido de la app */
   --page-max: 1240px;         /* ancho máximo de la portada */
   --nav-height: 64px;         /* cabecera de la portada y barra superior móvil */
-  --sidebar-width: 260px;
+  --sidebar-width: 264px;
   --tap-target: 44px; /* tamaño mínimo de los objetivos táctiles */
 
   /* Movimiento: breve y solo para dar respuesta (se anula con prefers-reduced-motion) */
@@ -114,47 +120,47 @@
   color-scheme: dark;
 }
 
-/* ---------- Tema claro ---------- */
+/* ---------- Tema claro: porcelana ---------- */
 :root[data-theme="light"] {
   /* Superficies */
-  --color-bg: #f4f5f7;        /* papel cálido */
+  --color-bg: #edf0f4;        /* porcelana fría */
   --color-surface: #ffffff;
-  --color-surface-2: #f7f8fa;
-  --color-code-bg: #16181c;   /* el código sigue en oscuro: se lee igual en los dos temas */
-  --color-border: #e5e8ed;
-  --color-border-control: #aeb6c2; /* 3:1 o más sobre fondo y superficies */
+  --color-surface-2: #f5f7fa;
+  --color-code-bg: #0e1a2b;   /* el instrumento sigue en tinta: se lee igual en los dos temas */
+  --color-border: #d8dee7;
+  --color-border-control: #7d8a9c; /* 3:1 o más sobre fondo y superficies */
   --color-input-bg: #ffffff;
 
-  /* Texto */
-  --color-text: #202631;
-  --color-text-muted: #626d7b; /* 5,6:1 sobre --color-surface-2 */
-  --color-text-faint: #626d7b;
-  --color-strong: #141a23;
-  --color-link: #8c5708;      /* ámbar oscuro: 5,3:1 sobre --color-surface-2 */
-  --color-code-inline: #1b6e3e;
+  /* Texto: tinta azul */
+  --color-text: #17243a;
+  --color-text-muted: #526077;
+  --color-text-faint: #526077;
+  --color-strong: #0e1a2b;
+  --color-link: #7a5810;      /* latón oscuro */
+  --color-code-inline: #19694b;
 
-  /* Acción principal: el ámbar claro va de fondo de los botones (texto oscuro, 8,5:1)
-     y el ámbar oscuro en textos, bordes y marcas. */
-  --color-primary: #8f5600;
-  --color-primary-soft: rgb(199 128 20 / .11);
-  --color-primary-strong: #f3b84e;
-  --color-primary-hover: #f8c66c;
-  --color-on-primary: #1b1405;
+  /* Acción principal: en claro el botón es de tinta con texto hueso (el latón oscuro
+     queda para marcas, enlaces y foco) */
+  --color-primary: #7a5810;
+  --color-primary-soft: rgb(122 88 16 / .10);
+  --color-primary-strong: #0e1a2b;
+  --color-primary-hover: #213759;
+  --color-on-primary: #f7f4ec;
 
-  /* Progreso y acierto (verde) */
-  --color-accent: #166534; /* 5,6:1 sobre --color-accent-soft (WCAG AA) */
-  --color-accent-soft: rgb(21 128 61 / .10);
-  --color-accent-hover: #14532d;
+  /* Progreso y acierto (verdín) */
+  --color-accent: #17694a;
+  --color-accent-soft: rgb(23 105 74 / .10);
+  --color-accent-hover: #0f5139;
   --color-on-accent: #ffffff;
 
   /* Estados y detalles */
-  --color-danger: #b91c1c;
-  --color-danger-strong: #b91c1c;
-  --color-gold: #854d0e; /* 6,1:1 sobre --color-surface-2 */
-  --color-streak: #b4410c;
-  --color-hint: #7c4a03;
-  --shadow: rgb(28 37 50 / .10);
-  --hairline: linear-gradient(90deg, transparent, rgb(122 90 16 / 0.35), transparent);
+  --color-danger: #b0372c;
+  --color-danger-strong: #b0372c;
+  --color-gold: #7a5810;
+  --color-streak: #a6460f;
+  --color-hint: #6e4f0c;
+  --color-python: #2b5f94;
+  --shadow: rgb(14 26 43 / .16);
 
   color-scheme: light;
 }
@@ -185,16 +191,17 @@
   }
 }
 
-/* Acentos auxiliares de la interfaz developer (el tema cambia su contraste). */
+/* Acentos auxiliares heredados de la dirección «developer» (redesign.css): ahora son el azul Python,
+   reservado al cromo técnico del código. identity.css decide dónde se ven. */
 :root {
-  --dev-accent: #55c7e8;
-  --dev-accent-soft: rgb(85 199 232 / .12);
-  --dev-grid: rgb(128 151 177 / .055);
-  --dev-code-border: #344454;
+  --dev-accent: #7fb0de;
+  --dev-accent-soft: rgb(127 176 222 / .12);
+  --dev-grid: transparent;
+  --dev-code-border: #243a57;
 }
 :root[data-theme="light"] {
-  --dev-accent: #087eaa;
-  --dev-accent-soft: rgb(8 126 170 / .09);
-  --dev-grid: rgb(48 74 102 / .045);
-  --dev-code-border: #46566a;
+  --dev-accent: #2b5f94;
+  --dev-accent-soft: rgb(43 95 148 / .09);
+  --dev-grid: transparent;
+  --dev-code-border: #1f3350;
 }

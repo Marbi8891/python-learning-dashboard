@@ -45,7 +45,7 @@ def test_javascript_and_assets_have_correct_mime_types(monkeypatch):
         "/js/app.js": "text/javascript",
         "/css/base.css": "text/css",
         "/data/lessons.json": "application/json",
-        "/fonts/inter-latin-400-normal.woff2": "font/woff2",
+        "/fonts/schibsted-grotesk-latin-400-normal.woff2": "font/woff2",
         "/favicon.svg": "image/svg+xml",
     }
     for path, mime in checks.items():

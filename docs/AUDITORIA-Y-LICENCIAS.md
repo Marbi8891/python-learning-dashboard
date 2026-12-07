@@ -73,7 +73,7 @@ Límites conocidos del Web Worker: es aislamiento de hilo, no una barrera de seg
 | email-validator | Unlicense | Compatible |
 | Pyodide | MPL-2.0 | Se carga de jsDelivr, no se distribuye en el repositorio |
 | highlight.js (`frontend/vendor/highlight/`) | BSD-3-Clause | Licencia incluida en la carpeta |
-| Fuentes Inter, JetBrains Mono y Fraunces | SIL OFL 1.1 | Licencias incluidas en `frontend/fonts/` |
+| Fuentes Schibsted Grotesk, Newsreader y JetBrains Mono | SIL OFL 1.1 | Licencias incluidas en `frontend/fonts/` |
 | Playwright, axe-core (solo pruebas) | Apache-2.0 y MPL-2.0 | No se distribuyen con la web |
 
 ## 6. Fuentes de contenido revisadas

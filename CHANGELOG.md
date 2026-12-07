@@ -129,6 +129,8 @@ cambios se agrupan por fecha de merge, con el número de pull request entre par�
   (`docs/DEPLOY.md` §5).
 
 ### Corregido
+- Tema claro: el traceback de «Todavía no» al comprobar un ejercicio usaba colores fijos del terminal oscuro y apenas
+  se leía.
 - Curso de ciberseguridad: el progreso (semanas completadas y cuestionarios) solo vivía en el navegador y
   «Cerrar sesión» lo borraba sin copia en la cuenta, aunque el aviso decía que se subiría. Ahora es el
   documento `cybersecurity` de `/api/v1/course-state` (versión, 409, fusión al entrar, subida antes de
@@ -141,6 +143,11 @@ cambios se agrupan por fecha de merge, con el número de pull request entre par�
 - Excel profesional: contraste insuficiente del texto de los módulos «Próximamente» en tema claro.
 
 ### Cambiado
+- Identidad visual «Taller del ingeniero» (`css/identity.css`, `docs/DISENO.md`): paleta tinta y latón sacada de
+  los colores de Python (tema claro en porcelana), Schibsted Grotesk para la interfaz y Newsreader para titulares y
+  texto de las lecciones, secciones separadas por filetes en lugar de tarjetas, radios por jerarquía y el prompt `>>>`
+  como marca de «estás aquí». La consola y el código son un instrumento de tinta en los dos temas. Sin cambios de
+  JavaScript, rutas, datos ni API. Se quitan las fuentes Inter y Fraunces.
 - Seguridad (RT-004): la web ya no usa estilos en línea propios. Las barras de progreso pintan
   `data-meter="NN"` y `frontend/js/meters.js` lo pasa a `--value` con el CSSOM; los pocos `style="…"`
   fijos de `index.html` pasan a clases. La CSP publicada mantiene `'unsafe-inline'` en `style-src`
