@@ -52,6 +52,22 @@ jobs:
         run: python ../scripts/curriculum/build_curriculum.py --check
       - name: Catálogo de itinerarios profesionales al día y válido
         run: python ../scripts/career/build_career.py --check
+      - name: Catálogo de la Academia de programación al día, válido y sin ids publicados perdidos
+        env:
+          BASE_REF: ${{ github.base_ref || 'main' }}
+        run: |
+          # El registro de ids de la rama base: un PR no puede quitar un id del registro y del catálogo a la vez.
+          # Si la rama base aún no tiene registro (primera publicación), se compara con uno vacío.
+          git fetch --no-tags --depth=1 origin "$BASE_REF"
+          # Solo un registro que no existe en la base cuenta como vacío. ls-tree lista la ruta si existe y falla
+          # (y con él el paso, bash -e) si no puede leer el árbol; git show también falla si no lee el objeto.
+          listed=$(git ls-tree --name-only FETCH_HEAD scripts/academy/ids.lock.json)
+          if [ -n "$listed" ]; then
+            git show "FETCH_HEAD:scripts/academy/ids.lock.json" > "$RUNNER_TEMP/base-lock.json"
+          else
+            : > "$RUNNER_TEMP/base-lock.json"
+          fi
+          python ../scripts/academy/build_academy.py --check --base-lock "$RUNNER_TEMP/base-lock.json"
       - name: Migraciones en PostgreSQL (vacía y con datos existentes)
         env:
           MIGRATION_TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/pld
