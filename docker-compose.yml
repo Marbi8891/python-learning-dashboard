@@ -27,13 +27,14 @@ services:
       FRONTEND_URL: http://localhost:5500
       TRUSTED_PROXY_HOPS: "0"  # en local no hay proxy delante
       ENABLE_DOCS: "true"
-      # IA opcional con NEXARO AI (docs/architecture/NEXARO_INTEGRATION_CONTRACT.md). Desactivada por
-      # defecto. Hoy NEXARO v3 solo acepta peticiones de este mismo equipo: desde este contenedor no
-      # se llega hasta que NEXARO tenga token de servicio (NX-REQ-01/02). No unas la api a la red de Ollama.
+      # Milo, tutor con NEXARO AI (docs/architecture/NEXARO_INTEGRATION_CONTRACT.md, v2). Desactivado
+      # por defecto. NEXARO_SERVICE_TOKEN: clave de NEXARO solo con chat:write. Desde este contenedor,
+      # NEXARO se alcanza por una red Docker compartida (nombre nexaro-ai) o por host.docker.internal
+      # añadido a NEXARO_ALLOWED_HOSTS. No unas la api a la red de Ollama.
       NEXARO_ENABLED: ${NEXARO_ENABLED:-false}
       NEXARO_BASE_URL: ${NEXARO_BASE_URL:-}
-      NEXARO_MODEL: ${NEXARO_MODEL:-}
       NEXARO_SERVICE_TOKEN: ${NEXARO_SERVICE_TOKEN:-}
+      NEXARO_MODEL: ${NEXARO_MODEL:-router}
     ports:
       - "8000:8000"
     depends_on:

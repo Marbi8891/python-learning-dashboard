@@ -70,16 +70,20 @@ class Settings(BaseSettings):
     nexaro_base_url: str | None = None
     # Hosts a los que puede apuntar NEXARO_BASE_URL (anti-SSRF por configuración)
     nexaro_allowed_hosts: list[str] = ["127.0.0.1", "localhost", "nexaro-ai"]
-    # Obligatorio si NEXARO no está en este equipo (NEXARO v3 aún no lo comprueba: NX-REQ-01)
+    # Clave de API de NEXARO con el scope chat:write (y ninguno más). Obligatoria: /api/v1/chat
+    # la exige también en local. Se crea en NEXARO > Developer y se rota creando otra y revocando
+    # la anterior (NEXARO admite varias activas a la vez)
     nexaro_service_token: SecretStr | None = None
-    nexaro_model: str | None = None
+    # «router»: NEXARO Router elige el modelo por tipo de consulta y usa los respaldos (ADR-0049
+    # de NEXARO). Un nombre de modelo instalado lo fija. PLD no reimplementa el router
+    nexaro_model: str = "router"
     # Un modelo local en CPU tarda: es el tiempo máximo sin recibir datos de NEXARO
     nexaro_timeout_seconds: float = Field(default=120.0, gt=0, le=300)
     nexaro_max_response_bytes: int = Field(default=262_144, ge=1024, le=4_194_304)
-    # Agente de NEXARO con las reglas del tutor (su prompt de sistema vive en NEXARO, no aquí)
-    nexaro_agent_tutor: str = Field(default="tutor-programacion", pattern=r"^[a-zA-Z0-9_-]{1,64}$")
-    # Agente para revisar código (hasta que NEXARO tenga agentes PLD de solo lectura, NX-REQ-04)
-    nexaro_agent_review: str = Field(default="programador", pattern=r"^[a-zA-Z0-9_-]{1,64}$")
+    # Agente de NEXARO para el tutor: Milo (sus reglas viven en NEXARO, ADR-0054, no aquí)
+    nexaro_agent_tutor: str = Field(default="milo", pattern=r"^[a-z0-9-]{1,64}$")
+    # Agente para revisar código: el desarrollador de NEXARO, sin herramientas que escriban
+    nexaro_agent_review: str = Field(default="developer", pattern=r"^[a-z0-9-]{1,64}$")
     # Preguntas a la IA por alumno y minuto: cada una ocupa la CPU del modelo durante segundos
     ai_rate_limit_per_minute: int = 10
     # Respuestas que PLD pide a la vez a NEXARO (NEXARO admite 2): la siguiente recibe 429 ya

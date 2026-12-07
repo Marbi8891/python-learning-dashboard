@@ -1,5 +1,7 @@
 # Plan por fases y pruebas: integración NEXARO AI en PLD
 
+> **Histórico (2026-12-08).** Este documento describe la versión 1 de la integración, contra "NEXARO v3". La integración vigente es la del [contrato v2](NEXARO_INTEGRATION_CONTRACT.md) (NEXARO ADR-0054).
+
 Estado: **propuesta de la Fase 0**. Cada fase empieza solo cuando el autor la aprueba. Contrato en
 [`NEXARO_INTEGRATION_CONTRACT.md`](NEXARO_INTEGRATION_CONTRACT.md) y riesgos y decisiones en
 [`NEXARO_INTEGRATION_AUDIT.md`](NEXARO_INTEGRATION_AUDIT.md) (§9 y §11).
