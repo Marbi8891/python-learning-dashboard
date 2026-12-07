@@ -11,6 +11,7 @@ import { flushLearnSync } from "./learn/learn-store.js";
 import { flushPlannerSync } from "./learn/planner-store.js";
 import { flushCareerSync } from "./career/career-store.js";
 import { flushCyberSync } from "./cybersecurity-store.js";
+import { flushAcademySync } from "./academy/academy-store.js";
 import { flushAIAcademySync } from "./ai-academy-store.js";
 import { clearFinance, hasFinance } from "./career/finance-store.js";
 import { clearLocalData, endSession, flushLessonsSync, startSession, state, subscribe } from "./store.js";
@@ -261,6 +262,7 @@ async function flushAll() {
     flushPlannerSync(),
     flushCareerSync(),
     flushCyberSync(),
+    flushAcademySync(),
     flushAIAcademySync(),
     flushGameSync(),
   ]);
