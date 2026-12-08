@@ -1,0 +1,24 @@
+# Milo con NEXARO en Docker (docs/architecture/NEXARO_LOCAL_SETUP.md, topología T3).
+# Úsalo junto al compose principal:
+#   docker compose -f docker-compose.yml -f docker-compose.nexaro.yml up -d
+# La api se une a la red dedicada «nexaro-pld», donde NEXARO aparece como «nexaro-ai»
+# (con compose.pld.yaml del repositorio de NEXARO). Es una red solo para estos dos servicios:
+# la api nunca se une a la red de Ollama, así que no puede hablar con el modelo directamente.
+# Antes, una sola vez: docker network create nexaro-pld
+services:
+  api:
+    environment:
+      NEXARO_ENABLED: "true"
+      # Nombre de servicio sin puntos dentro de la red Docker: vale http (check_config)
+      NEXARO_BASE_URL: ${NEXARO_BASE_URL:-http://nexaro-ai:8000}
+      # Clave de NEXARO › Developer: «Solo chat» y «Uso: Python Learning Dashboard (Milo)».
+      # Va en el .env de la raíz (no en este archivo ni en el repositorio)
+      NEXARO_SERVICE_TOKEN: ${NEXARO_SERVICE_TOKEN:?Falta NEXARO_SERVICE_TOKEN en .env}
+    networks:
+      - default
+      - nexaro-pld
+
+networks:
+  nexaro-pld:
+    external: true
+    name: nexaro-pld

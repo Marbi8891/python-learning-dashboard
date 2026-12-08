@@ -9,6 +9,14 @@ cambios se agrupan por fecha de merge, con el número de pull request entre par�
 ## [Sin publicar]
 
 ### Añadido
+- **Milo en local con NEXARO** (`docs/architecture/NEXARO_LOCAL_SETUP.md`):
+  - Guía con dos topologías: T1, PLD nativo, y T3, todo en Docker con la red dedicada
+    `nexaro-pld`.
+  - Override `docker-compose.nexaro.yml`.
+  - `python -m app.nexaro_check`, una comprobación de extremo a extremo: configuración, NEXARO y
+    una pregunta real a Milo.
+  - Lista de comprobación de la primera prueba con Ollama real.
+  - Variables `NEXARO_*` en `backend/.env.example`.
 - **Milo en el panel del asistente.**
   - Tiene identidad propia en el panel de cada lección.
   - Las pistas son progresivas y se ven: el botón indica cuál toca («Pedir pista (2 de 3)») y la
