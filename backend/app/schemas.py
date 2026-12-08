@@ -3,6 +3,7 @@
 import json
 from datetime import date, datetime
 from typing import Annotated, Literal
+from uuid import UUID
 
 from pydantic import (
     AfterValidator,
@@ -489,3 +490,19 @@ class AiAnswer(BaseModel):
     ai_generated: Literal[True] = True
     official_evaluation: Literal[False] = False
     request_id: str
+    # Firma para valorar esta respuesta (POST /ai/feedback): solo vale para este alumno
+    feedback_token: str
+
+
+AiMode = Literal["chat", "hint", "explain-error", "review-code"]
+
+
+class AiFeedbackRequest(BaseModel):
+    """«¿Te ha ayudado?» sobre una respuesta de Milo. No se guarda quién valora."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    request_id: UUID
+    mode: AiMode
+    helpful: bool
+    token: str = Field(min_length=64, max_length=64, pattern=r"^[0-9a-f]{64}$")

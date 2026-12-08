@@ -5,6 +5,7 @@ from datetime import datetime
 from sqlalchemy import (
     JSON,
     BigInteger,
+    Boolean,
     DateTime,
     ForeignKey,
     Index,
@@ -232,3 +233,19 @@ class VerifiedExam(Base):
     score: Mapped[int | None] = mapped_column(Integer)
     started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class AiFeedback(Base):
+    """Valoración «¿Te ha ayudado?» de una respuesta de Milo (fase 6 del contrato con NEXARO).
+
+    Sin user_id a propósito: sirve para medir la calidad del tutor, no para seguir al alumno. Que
+    solo valore quien recibió la respuesta, y una vez, lo garantizan el token firmado y el
+    `request_id` único."""
+
+    __tablename__ = "ai_feedback"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    request_id: Mapped[str] = mapped_column(String(36), unique=True)
+    mode: Mapped[str] = mapped_column(String(20))
+    helpful: Mapped[bool] = mapped_column(Boolean)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

@@ -73,11 +73,35 @@ Respuesta `200` (`AiAnswer`):
   "mode": "hint",
   "ai_generated": true,
   "official_evaluation": false,
-  "request_id": "uuid4"
+  "request_id": "uuid4",
+  "feedback_token": "HMAC-SHA256 en hexadecimal (64)"
 }
 ```
 
 Sin `model`, sin system prompt, sin razonamiento interno (si un modelo devuelve `thinking`, se descarta). `request_id` es un UUID aleatorio que PLD solo registra en sus logs de seguridad.
+
+### 2.3.1 `POST /api/v1/ai/feedback` (fase 6)
+
+«¿Te ha ayudado?» sobre una respuesta de Milo. Cuerpo (`extra="forbid"`):
+- `request_id` (UUID);
+- `mode`;
+- `helpful` (bool);
+- `token`, que es el `feedback_token` de la respuesta.
+
+Respuestas:
+- `204` si se guarda.
+- `400` si el token no corresponde a ese alumno, a ese `request_id` y a ese modo. Así nadie
+  valora respuestas ajenas ni inventadas.
+- `409` si esa respuesta ya se valoró.
+- `404` si la IA está desactivada.
+
+Se guarda en `ai_feedback` (`request_id` único, `mode`, `helpful`, `created_at`) **sin
+`user_id`**: mide la calidad del tutor, no sigue al alumno. Para consultar los agregados:
+
+```sql
+SELECT mode, COUNT(*) AS total, SUM(CASE WHEN helpful THEN 1 ELSE 0 END) AS ayudaron
+FROM ai_feedback GROUP BY mode;
+```
 
 ### 2.4 Errores (mensajes en español, sin detalles internos)
 

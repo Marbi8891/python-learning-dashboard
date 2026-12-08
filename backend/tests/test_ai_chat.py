@@ -64,7 +64,14 @@ def test_chat_answers_with_ai_labels(client, auth_headers, fake_nexaro):
     assert body["ai_generated"] is True
     assert body["official_evaluation"] is False
     uuid.UUID(body["request_id"])
-    assert set(body) == {"answer", "mode", "ai_generated", "official_evaluation", "request_id"}
+    assert set(body) == {
+        "answer",
+        "mode",
+        "ai_generated",
+        "official_evaluation",
+        "request_id",
+        "feedback_token",
+    }
     assert TOKEN not in response.text
     assert response.headers["Cache-Control"] == "no-store"
 

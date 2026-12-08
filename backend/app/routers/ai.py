@@ -7,12 +7,15 @@
 - Si NEXARO falla, el alumno ve un mensaje genérico; el detalle de NEXARO no llega al navegador.
 """
 
+import hashlib
+import hmac
 import logging
 from collections.abc import Callable
 from uuid import uuid4
 
-from fastapi import APIRouter, HTTPException, Request, status
+from fastapi import APIRouter, HTTPException, Request, Response, status
 from pydantic import BaseModel
+from sqlalchemy.exc import IntegrityError
 from starlette.concurrency import run_in_threadpool
 
 from app.ai_context import (
@@ -24,17 +27,19 @@ from app.ai_context import (
 )
 from app.config import get_settings
 from app.deps import CurrentUser, DbSession, get_lesson_or_404
-from app.models import User
+from app.models import AiFeedback, User
 from app.nexaro_client import NexaroBusy, NexaroClient, NexaroRejected, NexaroUnavailable
 from app.rate_limit import ai_limiter
 from app.schemas import (
     AiAnswer,
     AiChatRequest,
     AiErrorRequest,
+    AiFeedbackRequest,
     AiHintRequest,
     AiLessonRequest,
     AiReviewRequest,
 )
+from app.security import get_jwt_secret
 from app.security_events import Event, record
 
 logger = logging.getLogger("pld.ai")
@@ -45,6 +50,17 @@ UNAVAILABLE = "La IA no está disponible"
 NOT_RESPONDING = "El tutor no responde ahora mismo. Vuelve a probar en un momento."
 BUSY = "El tutor está ocupado. Espera un poco y vuelve a preguntar."
 REJECTED = "Milo no puede responder a ese mensaje. Reformula tu pregunta sobre la lección."
+
+
+FEEDBACK_INVALID = "No se ha podido guardar la valoración."
+FEEDBACK_REPEATED = "Ya has valorado esta respuesta."
+
+
+def feedback_token(user_id: int, request_id: str, mode: str) -> str:
+    """Firma que liga una respuesta a quien la recibió: así nadie valora respuestas ajenas ni
+    inventadas, y PLD no tiene que guardar las respuestas ni quién preguntó."""
+    message = f"ai-feedback:{user_id}:{request_id}:{mode}".encode()
+    return hmac.new(get_jwt_secret().encode(), message, hashlib.sha256).hexdigest()
 
 
 class AiStatus(BaseModel):
@@ -101,7 +117,12 @@ async def _answer(
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, detail=NOT_RESPONDING) from None
     # Solo metadatos: ni la pregunta, ni el código, ni la respuesta
     logger.info("ai %s request_id=%s: respondida", mode, request_id)
-    return AiAnswer(answer=clip_answer(reply.answer), mode=mode, request_id=request_id)
+    return AiAnswer(
+        answer=clip_answer(reply.answer),
+        mode=mode,
+        request_id=request_id,
+        feedback_token=feedback_token(user.id, request_id, mode),
+    )
 
 
 @router.post("/chat", response_model=AiAnswer)
@@ -139,3 +160,24 @@ async def ai_review_code(
     Ni aprueba el ejercicio ni cambia XP, progreso o resultados oficiales."""
     agent = get_settings().nexaro_agent_review
     return await _answer("review-code", data, review_message, agent, user, db, request)
+
+
+@router.post("/feedback", status_code=status.HTTP_204_NO_CONTENT, response_class=Response)
+def ai_feedback(
+    data: AiFeedbackRequest, user: CurrentUser, db: DbSession, request: Request
+) -> None:
+    """«¿Te ha ayudado?» de una respuesta de Milo. Una vez por respuesta y solo quien la recibió.
+    Se guarda sin el alumno (modelo AiFeedback): es una medida de calidad del tutor."""
+    if nexaro_client(request) is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=UNAVAILABLE)
+    request_id = str(data.request_id)
+    expected = feedback_token(user.id, request_id, data.mode)
+    if not hmac.compare_digest(expected, data.token):
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=FEEDBACK_INVALID)
+    db.add(AiFeedback(request_id=request_id, mode=data.mode, helpful=data.helpful))
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(status.HTTP_409_CONFLICT, detail=FEEDBACK_REPEATED) from None
+    logger.info("ai feedback request_id=%s mode=%s helpful=%s", request_id, data.mode, data.helpful)

@@ -75,18 +75,18 @@ apartado 7.G de la auditoría.
 | Destinatarios | GitHub Pages, Render, jsDelivr (al descargar Pyodide) |
 | Conservación | La de cada proveedor `[[TITULAR: anotar la retención de cada uno]]` |
 
-### RAT-6. Tutor con IA (NEXARO AI)
+### RAT-6. Tutor con IA: Milo (NEXARO AI)
 
 | Campo | Contenido |
 |---|---|
-| Finalidad | Responder dudas y dar pistas sobre la lección que estudia el alumno |
+| Finalidad | Responder dudas y dar pistas sobre la lección que estudia el alumno, y medir si las respuestas ayudan («¿Te ha ayudado?») |
 | Base jurídica | Ejecución del servicio (art. 6.1.b), a petición del alumno en cada pregunta |
 | Interesados | Usuarios con cuenta que preguntan a la IA |
-| Datos | Pregunta, código del ejercicio solo si el alumno lo envía y los últimos turnos de la conversación de esa pestaña. No se envía id, email ni nombre |
+| Datos | Pregunta, código del ejercicio solo si el alumno lo envía y los últimos turnos de la conversación de esa pestaña. No se envía id, email ni nombre. Valoración: identificador aleatorio de la respuesta, modo y sí/no, **sin vínculo con el alumno** (tabla `ai_feedback` sin `user_id`) |
 | Destinatarios | NEXARO AI y Ollama en el equipo del titular (sin terceros). Desactivado por defecto y no disponible en el despliegue público |
 | Transferencias | Ninguna |
-| Conservación | PLD no guarda las preguntas ni las respuestas. NEXARO v3 no guarda conversaciones; su log solo tiene método, ruta y estado |
-| Código | `backend/app/routers/ai.py`, `ai_context.py`, `nexaro_client.py`; ver `docs/architecture/NEXARO_INTEGRATION_AUDIT.md` §8 |
+| Conservación | PLD no guarda las preguntas ni las respuestas. PLD pide a NEXARO `store=false` (ADR-0054 de NEXARO): NEXARO borra la conversación al responder; su log tiene método, ruta, estado, agente, modelo y `request_id`, sin texto. Las valoraciones se conservan sin datos personales `[[TITULAR: plazo, si se decide]]` |
+| Código | `backend/app/routers/ai.py`, `ai_context.py`, `nexaro_client.py`, `models.py` (`AiFeedback`); ver `docs/architecture/NEXARO_INTEGRATION_CONTRACT.md` (v2) |
 
 `[[TITULAR: antes de activarlo fuera del equipo del titular, actualizar privacidad.html y revisar dónde corre el modelo]]`
 

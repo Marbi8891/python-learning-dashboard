@@ -8,6 +8,14 @@ cambios se agrupan por fecha de merge, con el número de pull request entre par�
 
 ## [Sin publicar]
 
+### Añadido
+- **Milo en el panel del asistente.**
+  - Tiene identidad propia en el panel de cada lección.
+  - Las pistas son progresivas y se ven: el botón indica cuál toca («Pedir pista (2 de 3)») y la
+    respuesta, qué nivel es.
+  - Cada respuesta se puede valorar con «¿Te ha ayudado?», una sola vez y solo quien la recibió
+    (token HMAC). Se guarda en `ai_feedback` sin datos del alumno (migración `b3c7e9a1d2f4`).
+
 ### Cambiado
 - Tutor IA: **Milo** sobre el NEXARO actual (contrato v2, `docs/architecture/NEXARO_INTEGRATION_CONTRACT.md`).
   El adaptador anterior apuntaba a una API de NEXARO que ya no existe y no podía funcionar.

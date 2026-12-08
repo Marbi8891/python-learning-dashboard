@@ -94,6 +94,9 @@
 
 .assistant__messages {
   flex: 1;
+  /* La conversación (donde salen las respuestas de Milo) nunca se aplasta a una línea: con el
+     formulario de Milo abierto, es el formulario el que se desplaza (.assistant__ai[open]) */
+  min-height: min(11rem, 30dvh);
   overflow-y: auto;
   list-style: none;
   padding: var(--space-4);
@@ -170,6 +173,12 @@
   border-top: 1px solid var(--color-border);
 }
 
+.assistant__ai[open] {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
 .assistant__ai summary {
   padding: var(--space-3) var(--space-4);
   font-size: 14px;
@@ -242,6 +251,36 @@
   font-size: 12px;
   font-weight: 600;
   color: var(--color-text-muted);
+}
+
+/* Nivel de la pista de Milo (1, 2 o 3 de 3): la progresión se ve en cada respuesta */
+.assistant__ai-level {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-accent);
+}
+
+/* «¿Te ha ayudado?» bajo cada respuesta de Milo */
+.assistant__ai-feedback {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+.assistant__ai-feedback .btn {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 6px 12px;
+  font-size: 13px;
+}
+
+.assistant__ai-feedback .btn[aria-pressed="true"] {
+  border-color: var(--color-accent);
+  color: var(--color-text);
 }
 
 @media (max-width: 900px) {
