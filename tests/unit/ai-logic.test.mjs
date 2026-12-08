@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { AI_MODES, buildRequest, createConversation, errorText, LIMITS, remember, STATUS_TEXT } from "../../frontend/js/ai/ai-logic.js";
+import { AI_MODES, buildRequest, createConversation, errorText, feedbackBody, hintButtonLabel, LIMITS, remember, STATUS_TEXT } from "../../frontend/js/ai/ai-logic.js";
 
 const base = (changes = {}) => ({ lessonSlug: "variables", conversation: createConversation(), ...changes });
 
@@ -90,6 +90,34 @@ test("mensajes de error sin detalles internos", () => {
   assert.equal(errorText({ status: 0, message: "Sin conexión." }), "Sin conexión.");
   assert.match(errorText({ name: "TimeoutError" }), /tardado demasiado/);
   assert.match(errorText({ name: "AbortError" }), /tardado demasiado/);
-  assert.equal(errorText({ status: 500, message: "Traceback secreto" }), "No se ha podido hablar con el tutor IA.");
-  assert.equal(errorText(undefined), "No se ha podido hablar con el tutor IA.");
+  assert.equal(errorText({ status: 500, message: "Traceback secreto" }), "No se ha podido hablar con Milo.");
+  assert.equal(errorText(undefined), "No se ha podido hablar con Milo.");
+});
+
+test("el botón de pista dice cuál toca: 1, 2 y 3 de 3, y después repite la última", () => {
+  const conversation = createConversation();
+  const labels = [];
+  for (let i = 0; i < 4; i += 1) {
+    labels.push(hintButtonLabel(conversation));
+    remember(conversation, "hint", "", "pista");
+  }
+  assert.deepEqual(labels, [
+    "Pedir pista (1 de 3)",
+    "Pedir pista (2 de 3)",
+    "Pedir pista (3 de 3)",
+    "Repetir la última pista (3 de 3)",
+  ]);
+  // El chat no gasta pistas
+  const other = createConversation();
+  remember(other, "chat", "hola", "respuesta");
+  assert.equal(hintButtonLabel(other), "Pedir pista (1 de 3)");
+});
+
+test("la valoración solo envía la respuesta valorada y su firma", () => {
+  const result = { answer: "x", mode: "hint", request_id: "r-1", feedback_token: "f".repeat(64), extra: 1 };
+  assert.deepEqual(feedbackBody(result, true), { request_id: "r-1", mode: "hint", helpful: true, token: "f".repeat(64) });
+  assert.equal(feedbackBody(result, false).helpful, false);
+  assert.equal(feedbackBody({ ...result, feedback_token: undefined }, true), null);
+  assert.equal(feedbackBody({ ...result, mode: "otro" }, true), null);
+  assert.equal(feedbackBody(null, true), null);
 });

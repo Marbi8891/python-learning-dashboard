@@ -73,11 +73,35 @@ Respuesta `200` (`AiAnswer`):
   "mode": "hint",
   "ai_generated": true,
   "official_evaluation": false,
-  "request_id": "uuid4"
+  "request_id": "uuid4",
+  "feedback_token": "HMAC-SHA256 en hexadecimal (64)"
 }
 ```
 
 Sin `model`, sin system prompt, sin razonamiento interno (si un modelo devuelve `thinking`, se descarta). `request_id` es un UUID aleatorio que PLD solo registra en sus logs de seguridad.
+
+### 2.3.1 `POST /api/v1/ai/feedback` (fase 6)
+
+«¿Te ha ayudado?» sobre una respuesta de Milo. Cuerpo (`extra="forbid"`):
+- `request_id` (UUID);
+- `mode`;
+- `helpful` (bool);
+- `token`, que es el `feedback_token` de la respuesta.
+
+Respuestas:
+- `204` si se guarda.
+- `400` si el token no corresponde a ese alumno, a ese `request_id` y a ese modo. Así nadie
+  valora respuestas ajenas ni inventadas.
+- `409` si esa respuesta ya se valoró.
+- `404` si la IA está desactivada.
+
+Se guarda en `ai_feedback` (`request_id` único, `mode`, `helpful`, `created_at`) **sin
+`user_id`**: mide la calidad del tutor, no sigue al alumno. Para consultar los agregados:
+
+```sql
+SELECT mode, COUNT(*) AS total, SUM(CASE WHEN helpful THEN 1 ELSE 0 END) AS ayudaron
+FROM ai_feedback GROUP BY mode;
+```
 
 ### 2.4 Errores (mensajes en español, sin detalles internos)
 
@@ -152,6 +176,7 @@ Al navegador solo le llega `answer`.
 
 | Elemento | Estado |
 |---|---|
+| Observabilidad en NEXARO | **Hecho** (NEXARO ADR-0055): Administración › Integraciones muestra el estado, los modelos, la latencia, los errores, los tokens, los fallos de respaldo y los bloqueos de SENTINEL de las claves de PLD. El interruptor de la integración desactiva Milo: PLD recibe 503 y muestra «Milo no está disponible». `/api/health` de NEXARO no refleja el interruptor |
 | Exponer NEXARO fuera del equipo (PLD en Render o Hetzner) | **NEEDS_HUMAN**: decisión de seguridad aparte. Hasta entonces, solo topologías locales (T1: PLD nativo → `127.0.0.1`; T3: Docker con red compartida y `nexaro-ai`) |
 | Límites por alumno dentro de NEXARO | No: NEXARO no conoce a los alumnos. PLD limita por alumno (`AI_RATE_LIMIT_PER_MINUTE`) y NEXARO por clave |
 | Salida JSON estructurada para la revisión de código | No. Sigue siendo Markdown |
@@ -174,7 +199,7 @@ Al navegador solo le llega `answer`.
 | `NEXARO_ENABLED` | `false` | Si es `true`, `NEXARO_BASE_URL` y `NEXARO_SERVICE_TOKEN` son obligatorias |
 | `NEXARO_BASE_URL` | — | Esquema `http` o `https`, sin credenciales, sin ruta y sin query. El host tiene que estar en `NEXARO_ALLOWED_HOSTS`. `https` obligatorio si el host no es de loopback ni un nombre de servicio Docker |
 | `NEXARO_ALLOWED_HOSTS` | `127.0.0.1,localhost,nexaro-ai` | Lista permitida anti-SSRF |
-| `NEXARO_SERVICE_TOKEN` | — (`SecretStr`) | **Siempre obligatoria**. Clave `nxr_…` creada en NEXARO › Developer solo con `chat:write`. Mínimo 32 caracteres |
+| `NEXARO_SERVICE_TOKEN` | — (`SecretStr`) | **Siempre obligatoria**. Clave `nxr_…` creada en NEXARO › Developer con «Solo chat» y «Uso: Python Learning Dashboard (Milo)» (NEXARO ADR-0055: entonces su uso aparece en Administración › Integraciones y el interruptor la afecta). Mínimo 32 caracteres |
 | `NEXARO_MODEL` | `router` | `router` o un modelo instalado en NEXARO (mismo patrón que NEXARO) |
 | `NEXARO_AGENT_TUTOR` | `milo` | `^[a-z0-9-]{1,64}$` |
 | `NEXARO_AGENT_REVIEW` | `developer` | `^[a-z0-9-]{1,64}$` |

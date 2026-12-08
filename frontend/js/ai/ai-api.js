@@ -1,4 +1,4 @@
-/* Tutor IA: llamadas al backend de PLD con el cliente común (api.js).
+/* Milo, el tutor IA: llamadas al backend de PLD con el cliente común (api.js).
 
    Sin tokens nuevos ni almacenamiento: la sesión es la cookie HttpOnly de siempre. El navegador
    nunca habla con NEXARO ni conoce su dirección. */
@@ -40,4 +40,9 @@ export async function askAi(mode, body, signal) {
     clearTimeout(timer);
     signal?.removeEventListener("abort", abort);
   }
+}
+
+/** Valoración «¿Te ha ayudado?» de una respuesta (sin datos del alumno: ver ai-logic.feedbackBody). */
+export async function sendFeedback(body) {
+  await request("POST", "/api/v1/ai/feedback", { json: body });
 }
