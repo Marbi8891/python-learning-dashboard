@@ -176,6 +176,7 @@ Al navegador solo le llega `answer`.
 
 | Elemento | Estado |
 |---|---|
+| Observabilidad en NEXARO | **Hecho** (NEXARO ADR-0055): Administración › Integraciones muestra el estado, los modelos, la latencia, los errores, los tokens, los fallos de respaldo y los bloqueos de SENTINEL de las claves de PLD. El interruptor de la integración desactiva Milo: PLD recibe 503 y muestra «Milo no está disponible». `/api/health` de NEXARO no refleja el interruptor |
 | Exponer NEXARO fuera del equipo (PLD en Render o Hetzner) | **NEEDS_HUMAN**: decisión de seguridad aparte. Hasta entonces, solo topologías locales (T1: PLD nativo → `127.0.0.1`; T3: Docker con red compartida y `nexaro-ai`) |
 | Límites por alumno dentro de NEXARO | No: NEXARO no conoce a los alumnos. PLD limita por alumno (`AI_RATE_LIMIT_PER_MINUTE`) y NEXARO por clave |
 | Salida JSON estructurada para la revisión de código | No. Sigue siendo Markdown |
@@ -198,7 +199,7 @@ Al navegador solo le llega `answer`.
 | `NEXARO_ENABLED` | `false` | Si es `true`, `NEXARO_BASE_URL` y `NEXARO_SERVICE_TOKEN` son obligatorias |
 | `NEXARO_BASE_URL` | — | Esquema `http` o `https`, sin credenciales, sin ruta y sin query. El host tiene que estar en `NEXARO_ALLOWED_HOSTS`. `https` obligatorio si el host no es de loopback ni un nombre de servicio Docker |
 | `NEXARO_ALLOWED_HOSTS` | `127.0.0.1,localhost,nexaro-ai` | Lista permitida anti-SSRF |
-| `NEXARO_SERVICE_TOKEN` | — (`SecretStr`) | **Siempre obligatoria**. Clave `nxr_…` creada en NEXARO › Developer solo con `chat:write`. Mínimo 32 caracteres |
+| `NEXARO_SERVICE_TOKEN` | — (`SecretStr`) | **Siempre obligatoria**. Clave `nxr_…` creada en NEXARO › Developer con «Solo chat» y «Uso: Python Learning Dashboard (Milo)» (NEXARO ADR-0055: entonces su uso aparece en Administración › Integraciones y el interruptor la afecta). Mínimo 32 caracteres |
 | `NEXARO_MODEL` | `router` | `router` o un modelo instalado en NEXARO (mismo patrón que NEXARO) |
 | `NEXARO_AGENT_TUTOR` | `milo` | `^[a-z0-9-]{1,64}$` |
 | `NEXARO_AGENT_REVIEW` | `developer` | `^[a-z0-9-]{1,64}$` |
