@@ -28,9 +28,10 @@ services:
       TRUSTED_PROXY_HOPS: "0"  # en local no hay proxy delante
       ENABLE_DOCS: "true"
       # Milo, tutor con NEXARO AI (docs/architecture/NEXARO_INTEGRATION_CONTRACT.md, v2). Desactivado
-      # por defecto. NEXARO_SERVICE_TOKEN: clave de NEXARO solo con chat:write. Desde este contenedor,
-      # NEXARO se alcanza por una red Docker compartida (nombre nexaro-ai) o por host.docker.internal
-      # añadido a NEXARO_ALLOWED_HOSTS. No unas la api a la red de Ollama.
+      # por defecto. Para activarlo con NEXARO en Docker usa el override docker-compose.nexaro.yml
+      # (red dedicada nexaro-pld, guía en docs/architecture/NEXARO_LOCAL_SETUP.md).
+      # host.docker.internal NO sirve: lleva puntos y PLD exige https fuera de la red local.
+      # No unas la api a la red de Ollama.
       NEXARO_ENABLED: ${NEXARO_ENABLED:-false}
       NEXARO_BASE_URL: ${NEXARO_BASE_URL:-}
       NEXARO_SERVICE_TOKEN: ${NEXARO_SERVICE_TOKEN:-}

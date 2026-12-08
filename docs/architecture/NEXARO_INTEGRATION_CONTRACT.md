@@ -14,6 +14,9 @@ El contrato tiene dos capas:
 
 Milo es el nombre del tutor para el alumno: el agente `milo` de NEXARO.
 
+Cómo ponerlo en marcha en tu equipo y lista de comprobación con Ollama real:
+[`NEXARO_LOCAL_SETUP.md`](NEXARO_LOCAL_SETUP.md).
+
 ## 1. Principios
 
 - El navegador solo habla con PLD. Nunca conoce la URL de NEXARO, el token, el modelo, el agente ni el system prompt.
