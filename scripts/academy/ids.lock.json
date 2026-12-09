@@ -37,17 +37,7 @@
   "css-layout",
   "js-basics",
   "dom-events",
-  "problem-solving",
-  "rust-toolchain",
-  "rust-fundamentals",
-  "rust-ownership",
-  "rust-data-modeling",
-  "rust-abstractions",
-  "rust-testing",
-  "rust-concurrency",
-  "rust-backend",
-  "rust-python-interop",
-  "rust-engineering"
+  "problem-solving"
  ],
  "lessons": [
   "fs1-web",
