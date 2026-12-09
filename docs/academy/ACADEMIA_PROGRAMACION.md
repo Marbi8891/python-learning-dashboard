@@ -18,7 +18,7 @@ Rutas de la web: `#/academia` (inicio), `/rutas`, `/progreso`, `/competencias`, 
 `/<ruta>/<módulo>/<lección>`. `#/academia/excel` es Excel profesional.
 
 Las rutas son listas de módulos reutilizables. El progreso se guarda por lección, quiz y nota, así que dos rutas
-que comparten un módulo comparten lo hecho. Las rutas Frontend, Backend, Python Developer, Data Analyst, Data
+que comparten un módulo comparten lo hecho. Las rutas Rust Engineer, Frontend, Backend, Python Developer, Data Analyst, Data
 Engineer, AI Engineer y Cybersecurity Developer existen como «en preparación».
 
 ### Reglas de evaluación
@@ -95,3 +95,25 @@ Por eso, y porque PLD tiene planes de pago:
 1. Escribe el módulo en `scripts/academy/fullstack_mN.py` y cámbialo a `"status": "active"` en `fullstack.py`.
 2. `python scripts/academy/build_academy.py` y después `--check`.
 3. Pruebas de `docs/TESTING.md` (fila «Academia de programación»).
+
+
+## Ruta Rust Engineer
+
+La ruta `rust-engineer` se integra en la Academia existente y comparte su catálogo, prerrequisitos y modelo de progreso. Sus diez módulos se publican inicialmente como planificados; cada módulo pasará a activo cuando tenga lecciones originales, quizzes, evaluación y proyecto validados por `build_academy.py`.
+
+| Módulo | Contenido |
+|---|---|
+| R01 | Instalación, rustup, rustc y Cargo |
+| R02 | Variables, tipos y funciones |
+| R03 | Ownership, borrowing y lifetimes |
+| R04 | Structs, enums y pattern matching |
+| R05 | Traits, generics y errores |
+| R06 | Colecciones, iteradores y testing |
+| R07 | Concurrencia y asincronía |
+| R08 | Backend con Tokio y Axum |
+| R09 | Interoperabilidad Rust + Python |
+| R10 | Proyecto NEXARO Rust Engine |
+
+Recursos de referencia: [The Rust Programming Language](https://doc.rust-lang.org/book/), [Rustlings](https://github.com/rust-lang/rustlings), [Rust By Example](https://doc.rust-lang.org/rust-by-example/), [Comprehensive Rust](https://google.github.io/comprehensive-rust/) y [100 Exercises to Learn Rust](https://rust-exercises.com/). PLD enlazará estos materiales y desarrollará contenido propio; no copiará sus lecciones ni ejercicios.
+
+La ejecución de Rust no se simulará en Pyodide. Los ejercicios prácticos requerirán toolchain local (`rustup`, `rustc`, `cargo`) hasta que exista un ejecutor remoto aislado y revisado.
