@@ -7,7 +7,7 @@ stack**, inspirada en la metodología de aprendizaje de The Odin Project. Decisi
 
 | Pieza | Dónde |
 |---|---|
-| Contenido (fuente) | `scripts/academy/fullstack.py` (rutas, módulos, competencias) y `fullstack_m1.py` (módulo 1) |
+| Contenido (fuente) | `scripts/academy/fullstack.py` (registro de rutas y módulos), `fullstack_m1.py` y `rust_engineer.py` (currículo Rust) |
 | Generador y validador | `scripts/academy/build_academy.py` → `frontend/data/academia/programming.json`; ids en `scripts/academy/ids.lock.json` (solo crece) |
 | Lógica pura | `frontend/js/academy/academy-data.js` (documento, fusión, estados, avance, competencias) |
 | Sincronización | `frontend/js/academy/academy-store.js` (`pld:academy` + `/api/course-state/academy`) |
