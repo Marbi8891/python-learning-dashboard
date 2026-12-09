@@ -20,8 +20,6 @@ SKILLS = [
     {"id": "problem-solving", "title": "Resolución de problemas y depuración", "requires": []},
 ]
 
-SKILLS += rust_engineer.SKILLS
-
 MODULES = [
     {
         "id": "fs-fundamentos",
