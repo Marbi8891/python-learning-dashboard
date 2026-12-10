@@ -18,6 +18,8 @@
 | Documento | Para qué sirve |
 |---|---|
 | [API.md](API.md) | Endpoints de la API REST (`/api/v1`) |
+| [TUTOR-IA.md](TUTOR-IA.md) | Configuración, modos, privacidad y verificación del tutor IA |
+| [TUTOR-IA.md](TUTOR-IA.md) | Configuración, modos, privacidad y verificación del tutor IA |
 | [auth.md](auth.md) | Recuperación de contraseña e inicio de sesión con Google |
 | [HITOS_VERIFICADOS.md](HITOS_VERIFICADOS.md) | Qué progreso es local (orientativo) y qué comprueba el servidor: simulacros del PCAP verificados |
 | [SYNC_VERSIONING.md](SYNC_VERSIONING.md) | Versiones de los documentos sincronizados: 409, 428 sin versión, compatibilidad y pruebas (PLD-003) |
