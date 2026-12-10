@@ -1,32 +1,40 @@
-"""Cliente de NEXARO AI: configuración, errores y lectura del NDJSON (sin salir a la red)."""
+"""Cliente de NEXARO AI (contrato v2): configuración, errores y respuesta (sin salir a la red)."""
 
 import asyncio
 import json
 import logging
+from pathlib import Path
 
 import httpx
 import pytest
-from pydantic import SecretStr
 
 from app.config import Settings
 from app.nexaro_client import (
+    CHAT_PATH,
     NexaroBusy,
     NexaroClient,
     NexaroConfigError,
+    NexaroRejected,
     NexaroUnavailable,
     check_config,
     create_client,
 )
 
-TOKEN = "t" * 40
-MODEL = "qwen2.5:7b"
+TOKEN = "nxr_" + "t" * 40
+MODEL = "router"
+# Copia de contracts/fixtures/pld-service-chat-v1.json del repositorio de NEXARO (ADR-0054)
+CONTRACT = json.loads(
+    (Path(__file__).parent / "fixtures" / "nexaro" / "pld-service-chat-v1.json").read_text(
+        encoding="utf-8"
+    )
+)
 
 
 def settings(**changes) -> Settings:
     values = {
         "nexaro_enabled": True,
         "nexaro_base_url": "http://127.0.0.1:8080",
-        "nexaro_model": MODEL,
+        "nexaro_service_token": TOKEN,
         **changes,
     }
     return Settings(_env_file=None, **values)
@@ -38,6 +46,13 @@ def settings(**changes) -> Settings:
 def test_disabled_by_default_creates_no_client():
     assert Settings(_env_file=None).nexaro_enabled is False
     assert create_client(Settings(_env_file=None)) is None
+
+
+def test_defaults_use_milo_developer_and_the_router():
+    defaults = Settings(_env_file=None)
+    assert defaults.nexaro_agent_tutor == "milo"
+    assert defaults.nexaro_agent_review == "developer"
+    assert defaults.nexaro_model == "router"
 
 
 def test_valid_local_config_returns_normalized_base_url():
@@ -62,7 +77,7 @@ def test_docker_service_and_remote_https_need_a_token():
     ("changes", "message"),
     [
         ({"nexaro_base_url": None}, "NEXARO_BASE_URL"),
-        ({"nexaro_model": None}, "NEXARO_MODEL"),
+        ({"nexaro_model": ""}, "NEXARO_MODEL"),
         ({"nexaro_model": "a/b/c"}, "NEXARO_MODEL"),  # dos barras: otro registro (SSRF en Ollama)
         ({"nexaro_model": "x..y"}, "NEXARO_MODEL"),
         ({"nexaro_base_url": "http://127.0.0.1:puerto"}, "no es una URL"),
@@ -82,7 +97,9 @@ def test_docker_service_and_remote_https_need_a_token():
             "https://",
         ),
         ({"nexaro_service_token": "corto"}, "al menos"),
-        ({"nexaro_base_url": "http://nexaro-ai:8080"}, "NEXARO_SERVICE_TOKEN"),
+        # /api/v1/chat exige la clave también en local
+        ({"nexaro_service_token": None}, "NEXARO_SERVICE_TOKEN"),
+        ({"nexaro_service_token": ""}, "NEXARO_SERVICE_TOKEN"),
         ({"nexaro_base_url": "http://nexaro-ai:8080", "nexaro_service_token": ""}, "TOKEN"),
     ],
 )
@@ -102,31 +119,29 @@ def test_config_error_never_contains_the_token():
 # --------------------------------------------------------------------------- NEXARO simulado
 
 
+def reply(answer: str = "Hola", **changes) -> httpx.Response:
+    """Respuesta de /api/v1/chat con la forma exacta de la fixture de contrato."""
+    return httpx.Response(200, json={**CONTRACT["sample_response"], "answer": answer, **changes})
+
+
 class FakeNexaro:
-    """NEXARO v3 simulado: rutas reales (/api/health, /api/models, /api/chat)."""
+    """NEXARO simulado con las rutas del contrato v2: /api/health (pública) y /api/v1/chat."""
 
     def __init__(self):
         self.requests: list[httpx.Request] = []
         self.health = httpx.Response(200, json={"status": "ok", "ollama": "connected"})
-        self.models = httpx.Response(200, json={"models": [{"name": MODEL}, "basura"]})
-        self.chat = httpx.Response(200, text=ndjson({"message": {"content": "Hola"}, "done": True}))
+        self.chat = reply()
         self.error: Exception | None = None
 
     def __call__(self, request: httpx.Request) -> httpx.Response:
         self.requests.append(request)
         if self.error:
             raise self.error
-        response = {"/api/health": self.health, "/api/models": self.models}.get(
-            request.url.path, self.chat
-        )
+        response = self.health if request.url.path == "/api/health" else self.chat
         # Una copia nueva cada vez: el cuerpo de una respuesta solo se puede leer una vez
         return httpx.Response(
             response.status_code, headers=response.headers, content=response.content
         )
-
-
-def ndjson(*events) -> str:
-    return "".join((e if isinstance(e, str) else json.dumps(e)) + "\n" for e in events)
 
 
 def run(coroutine):
@@ -148,15 +163,14 @@ def available(fake: FakeNexaro, **changes) -> bool:
     return run(call(make(fake, **changes), "available"))
 
 
-def chat(fake: FakeNexaro, **changes) -> str:
-    messages = [{"role": "user", "content": "¿Qué es una lista?"}]
-    return run(call(make(fake, **changes), "chat", "tutor-programacion", messages))
+def chat(fake: FakeNexaro, **changes):
+    return run(call(make(fake, **changes), "chat", "milo", "¿Qué es una lista?", "rid-0123456789"))
 
 
-def test_available_when_healthy_and_model_installed():
+def test_available_only_needs_the_public_health():
     fake = FakeNexaro()
     assert available(fake) is True
-    assert [r.url.path for r in fake.requests] == ["/api/health", "/api/models"]
+    assert [r.url.path for r in fake.requests] == ["/api/health"]
 
 
 def test_status_is_cached_so_it_is_not_a_probe():
@@ -170,50 +184,37 @@ def test_status_is_cached_so_it_is_not_a_probe():
             await client.aclose()
 
     assert run(twice()) == [True, True]
-    assert len(fake.requests) == 2  # una sola comprobación
+    assert len(fake.requests) == 1  # una sola comprobación
 
 
-def test_requests_carry_the_service_token_but_no_browser_data():
+def test_requests_carry_the_service_key_but_no_browser_data():
     fake = FakeNexaro()
-    available(fake, nexaro_service_token=TOKEN)
+    available(fake)
+    chat(fake)
     for request in fake.requests:
         assert request.headers["Authorization"] == f"Bearer {TOKEN}"
         assert "origin" not in request.headers
         assert "cookie" not in request.headers
 
 
-def test_no_authorization_header_without_token():
-    fake = FakeNexaro()
-    available(fake, nexaro_service_token=SecretStr(""))
-    assert "authorization" not in fake.requests[0].headers
-
-
-def test_untagged_model_matches_latest():
-    fake = FakeNexaro()
-    fake.models = httpx.Response(200, json={"models": [{"name": "llama3:latest"}]})
-    assert available(fake, nexaro_model="llama3") is True
-
-
 @pytest.mark.parametrize(
-    ("health", "models"),
+    "health",
     [
-        (httpx.Response(200, json={"status": "degraded"}), None),
-        (httpx.Response(200, json=["ok"]), None),
-        (httpx.Response(200, text="no es json"), None),
-        (httpx.Response(500, json={"status": "ok"}), None),
-        (httpx.Response(429), None),
+        # NEXARO da 503 si Ollama no responde o el modelo no está listo
+        httpx.Response(503, json={"detail": "Modelo de IA no disponible"}),
+        httpx.Response(200, json={"status": "degraded"}),
+        httpx.Response(200, json=["ok"]),
+        httpx.Response(200, text="no es json"),
+        httpx.Response(500, json={"status": "ok"}),
+        httpx.Response(429),
         # Una redirección no se sigue (podría llevar a otro host)
-        (httpx.Response(301, headers={"Location": "http://169.254.169.254/"}), None),
-        (httpx.Response(200, text='{"status": "ok", "x": "' + "a" * 300_000 + '"}'), None),
-        (None, httpx.Response(200, json={"models": [{"name": "otro:1b"}]})),
-        (None, httpx.Response(200, json=[MODEL])),
-        (None, httpx.Response(503)),
+        httpx.Response(301, headers={"Location": "http://169.254.169.254/"}),
+        httpx.Response(200, text='{"status": "ok", "x": "' + "a" * 300_000 + '"}'),
     ],
 )
-def test_unavailable_answers(health, models):
+def test_unavailable_answers(health):
     fake = FakeNexaro()
-    fake.health = health or fake.health
-    fake.models = models or fake.models
+    fake.health = health
     assert available(fake) is False
     assert all(r.url.host == "127.0.0.1" for r in fake.requests)
 
@@ -227,45 +228,64 @@ def test_network_errors_mean_unavailable():
         chat(fake)
 
 
-def test_chat_sends_only_the_closed_body_and_joins_the_stream():
+def test_chat_follows_the_contract_and_reads_the_uniform_reply():
     fake = FakeNexaro()
-    fake.chat = httpx.Response(
-        200,
-        text=ndjson(
-            {"message": {"role": "assistant", "content": "Una lista "}, "done": False},
-            "",
-            {"message": {"content": "", "tool_calls": [{"function": {"name": "rm"}}]}},
-            {"message": {"thinking": "secreto", "content": "es mutable."}},
-            {"message": "raro"},
-            {"done": True},
-            {"message": {"content": " (después de done)"}},
-        ),
+    result = chat(fake)
+    request = fake.requests[0]
+    assert request.method == CONTRACT["endpoint"]["method"]
+    assert request.url.path == CONTRACT["endpoint"]["path"] == CHAT_PATH
+    assert request.headers[CONTRACT["endpoint"]["correlation_header"]] == "rid-0123456789"
+    body = json.loads(request.content)
+    # Mismas claves y valores fijos que la petición del contrato (el mensaje lo pone PLD)
+    assert set(body) == set(CONTRACT["request"])
+    assert body == {**CONTRACT["request"], "message": "¿Qué es una lista?"}
+    assert body["store"] is False  # NEXARO no guarda nada del alumno
+    sample = CONTRACT["sample_response"]
+    assert set(sample) == set(CONTRACT["response_fields"])
+    assert result.answer == "Hola"
+    assert result.agent == sample["agent"]
+    assert result.model == sample["model"]
+    assert result.latency_ms == sample["latency_ms"]
+
+
+def test_contract_agents_are_the_configured_ones():
+    defaults = Settings(_env_file=None)
+    assert sorted(CONTRACT["agents_for_pld"]) == sorted(
+        [defaults.nexaro_agent_tutor, defaults.nexaro_agent_review]
     )
-    assert chat(fake) == "Una lista es mutable."
-    body = json.loads(fake.requests[0].content)
-    assert body == {
-        "model": MODEL,
-        "agent_id": "tutor-programacion",
-        "messages": [{"role": "user", "content": "¿Qué es una lista?"}],
-    }
 
 
 @pytest.mark.parametrize(
     "response",
     [
-        # NEXARO avisa de los fallos de Ollama dentro del stream, con HTTP 200
-        httpx.Response(200, text=ndjson({"message": {"content": "Hola"}}, {"error": "Ollama"})),
-        httpx.Response(200, text=ndjson("no es json")),
-        httpx.Response(200, text=ndjson("[1, 2]")),
-        httpx.Response(200, text=ndjson({"done": True})),  # respuesta vacía
+        reply(""),
+        reply("   "),
+        reply(None),
+        httpx.Response(200, json=["Hola"]),
+        httpx.Response(200, text="no es json"),
+        httpx.Response(200, json={**CONTRACT["sample_response"], "answer": "x" * 300_000}),
         httpx.Response(500, json={"detail": "Error interno"}),
-        httpx.Response(400, json={"detail": "El modelo seleccionado no está instalado."}),
+        httpx.Response(502, json={"detail": "El proveedor de IA ha fallado"}),
+        httpx.Response(401, json={"detail": "Clave no válida"}),
+        httpx.Response(403, json={"detail": "La clave no tiene el permiso chat:write"}),
+        # 422 que no es de SENTINEL: configuración de PLD (agente o modelo), no culpa del alumno
+        httpx.Response(422, json={"detail": "Agente no disponible"}),
+        httpx.Response(422, text="no es json"),
     ],
 )
 def test_chat_failures_raise_unavailable(response):
     fake = FakeNexaro()
     fake.chat = response
     with pytest.raises(NexaroUnavailable):
+        chat(fake)
+
+
+def test_sentinel_block_is_reported_apart():
+    fake = FakeNexaro()
+    fake.chat = httpx.Response(
+        422, json={"detail": "Solicitud bloqueada por NEXARO SENTINEL: instrucción maliciosa."}
+    )
+    with pytest.raises(NexaroRejected):
         chat(fake)
 
 
@@ -276,20 +296,25 @@ def test_chat_busy_is_reported_apart():
         chat(fake)
 
 
-def test_chat_stops_reading_a_too_long_answer():
+def test_unexpected_metadata_types_are_ignored():
     fake = FakeNexaro()
-    line = {"message": {"content": "x" * 600}}
-    fake.chat = httpx.Response(200, text=ndjson(*[line] * 10))
-    answer = chat(fake, nexaro_max_response_bytes=2048)
-    assert 0 < len(answer) < 2048
+    fake.chat = reply("Hola", model=["x"], latency_ms="rápido", agent=None)
+    result = chat(fake)
+    assert (result.answer, result.agent, result.model, result.latency_ms) == (
+        "Hola",
+        "milo",
+        None,
+        None,
+    )
 
 
 def test_logs_have_no_token_nor_content(caplog):
     caplog.set_level(logging.INFO, logger="pld.ai")
     fake = FakeNexaro()
-    fake.chat = httpx.Response(200, text=ndjson({"message": {"content": "respuesta"}}))
-    assert chat(fake, nexaro_service_token=TOKEN) == "respuesta"
-    assert "POST /api/chat -> 200" in caplog.text
+    fake.chat = reply("respuesta")
+    assert chat(fake).answer == "respuesta"
+    assert f"POST {CHAT_PATH} -> 200" in caplog.text
+    assert "request_id=rid-0123456789" in caplog.text
     for secret in (TOKEN, "respuesta", "lista"):
         assert secret not in caplog.text
 
@@ -302,10 +327,10 @@ def test_chat_does_not_queue_when_all_slots_are_busy():
         try:
             client._in_flight = 1  # otra respuesta en curso
             with pytest.raises(NexaroBusy):
-                await client.chat("tutor-programacion", [{"role": "user", "content": "hola"}])
+                await client.chat("milo", "hola", "rid-1")
             client._in_flight = 0
-            answer = await client.chat("tutor-programacion", [{"role": "user", "content": "x"}])
-            return answer, client._in_flight
+            result = await client.chat("milo", "x", "rid-2")
+            return result.answer, client._in_flight
         finally:
             await client.aclose()
 

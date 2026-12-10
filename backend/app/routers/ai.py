@@ -16,16 +16,16 @@ from pydantic import BaseModel
 from starlette.concurrency import run_in_threadpool
 
 from app.ai_context import (
-    chat_messages,
+    chat_message,
     clip_answer,
-    error_messages,
-    hint_messages,
-    review_messages,
+    error_message,
+    hint_message,
+    review_message,
 )
 from app.config import get_settings
 from app.deps import CurrentUser, DbSession, get_lesson_or_404
 from app.models import User
-from app.nexaro_client import NexaroBusy, NexaroClient, NexaroUnavailable
+from app.nexaro_client import NexaroBusy, NexaroClient, NexaroRejected, NexaroUnavailable
 from app.rate_limit import ai_limiter
 from app.schemas import (
     AiAnswer,
@@ -44,6 +44,7 @@ MODES = ["chat", "hint", "explain-error", "review-code"]
 UNAVAILABLE = "La IA no está disponible"
 NOT_RESPONDING = "El tutor no responde ahora mismo. Vuelve a probar en un momento."
 BUSY = "El tutor está ocupado. Espera un poco y vuelve a preguntar."
+REJECTED = "Milo no puede responder a ese mensaje. Reformula tu pregunta sobre la lección."
 
 
 class AiStatus(BaseModel):
@@ -87,15 +88,20 @@ async def _answer(
     lesson = await run_in_threadpool(get_lesson_or_404, db, data.lesson_slug)
     request_id = str(uuid4())
     try:
-        answer = await client.chat(agent, build(lesson, data))
+        reply = await client.chat(agent, build(lesson, data), request_id)
     except NexaroBusy:
         raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail=BUSY) from None
+    except NexaroRejected:
+        # SENTINEL de NEXARO lo ha bloqueado: posible inyección de instrucciones (MITRE ATLAS
+        # AML.T0051, que no tiene técnica ATT&CK para security_events). Sin contenido.
+        logger.warning("ai %s request_id=%s: bloqueada por NEXARO SENTINEL", mode, request_id)
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, detail=REJECTED) from None
     except NexaroUnavailable:
         logger.warning("ai %s request_id=%s: NEXARO no responde", mode, request_id)
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, detail=NOT_RESPONDING) from None
     # Solo metadatos: ni la pregunta, ni el código, ni la respuesta
     logger.info("ai %s request_id=%s: respondida", mode, request_id)
-    return AiAnswer(answer=clip_answer(answer), mode=mode, request_id=request_id)
+    return AiAnswer(answer=clip_answer(reply.answer), mode=mode, request_id=request_id)
 
 
 @router.post("/chat", response_model=AiAnswer)
@@ -104,7 +110,7 @@ async def ai_chat(
 ) -> AiAnswer:
     """Tutor sobre la lección: explica conceptos y no da la solución completa del ejercicio."""
     agent = get_settings().nexaro_agent_tutor
-    return await _answer("chat", data, chat_messages, agent, user, db, request)
+    return await _answer("chat", data, chat_message, agent, user, db, request)
 
 
 @router.post("/hint", response_model=AiAnswer)
@@ -113,7 +119,7 @@ async def ai_hint(
 ) -> AiAnswer:
     """Pista graduada (hint_level 1-3) del ejercicio de la lección, sin la solución."""
     agent = get_settings().nexaro_agent_tutor
-    return await _answer("hint", data, hint_messages, agent, user, db, request)
+    return await _answer("hint", data, hint_message, agent, user, db, request)
 
 
 @router.post("/explain-error", response_model=AiAnswer)
@@ -122,7 +128,7 @@ async def ai_explain_error(
 ) -> AiAnswer:
     """Explica un error de Python de la consola del alumno, sin darle la solución."""
     agent = get_settings().nexaro_agent_tutor
-    return await _answer("explain-error", data, error_messages, agent, user, db, request)
+    return await _answer("explain-error", data, error_message, agent, user, db, request)
 
 
 @router.post("/review-code", response_model=AiAnswer)
@@ -132,4 +138,4 @@ async def ai_review_code(
     """Revisión estática: el código es texto no confiable y nadie lo ejecuta (ni PLD ni NEXARO).
     Ni aprueba el ejercicio ni cambia XP, progreso o resultados oficiales."""
     agent = get_settings().nexaro_agent_review
-    return await _answer("review-code", data, review_messages, agent, user, db, request)
+    return await _answer("review-code", data, review_message, agent, user, db, request)

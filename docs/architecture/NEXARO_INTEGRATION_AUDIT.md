@@ -1,5 +1,7 @@
 # Auditoría de integración NEXARO AI ↔ Python Learning Dashboard (Fase 0)
 
+> **Histórico (2026-12-08).** Este documento describe la versión 1 de la integración, contra "NEXARO v3". La integración vigente es la del [contrato v2](NEXARO_INTEGRATION_CONTRACT.md) (NEXARO ADR-0054).
+
 - **Fecha:** 21/11/2026
 - **Tipo:** solo lectura. No se ha cambiado código, no se ha ejecutado ninguna prueba ni se ha hecho ninguna llamada a NEXARO, Ollama o Render.
 - **PLD auditado:** `main` en `78080ca` (Merge PR #178). La rama de trabajo `fix/ciberseguridad-progreso` no se ha tocado.

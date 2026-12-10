@@ -8,6 +8,16 @@ cambios se agrupan por fecha de merge, con el número de pull request entre par�
 
 ## [Sin publicar]
 
+### Cambiado
+- Tutor IA: **Milo** sobre el NEXARO actual (contrato v2, `docs/architecture/NEXARO_INTEGRATION_CONTRACT.md`).
+  El adaptador anterior apuntaba a una API de NEXARO que ya no existe y no podía funcionar.
+  - Ahora usa `POST /api/v1/chat` con una clave solo `chat:write`.
+  - Agentes `milo` (chat, pistas, errores) y `developer` (revisión de código).
+  - El modelo lo elige NEXARO Router.
+  - Con `store=false`, NEXARO no guarda nada del alumno; el historial viaja delimitado en el mensaje.
+  - `NEXARO_SERVICE_TOKEN` pasa a ser obligatoria y `NEXARO_MODEL` vale `router` por defecto.
+  - Si NEXARO SENTINEL bloquea una pregunta, el alumno ve un aviso (400) y el tutor sigue disponible.
+
 ### Añadido
 - AI Academy (`#/ai-academy`, enlace en el menú «Otros cursos» y en la portada): catálogo de 20 cursos en 5
   itinerarios, temario de cada curso con seguimiento por temas y las 8 lecciones de Fundamentos de IA: acertar su quiz habilita
