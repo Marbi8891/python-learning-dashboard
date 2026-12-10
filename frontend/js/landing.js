@@ -215,7 +215,7 @@ function headerHtml() {
   return `
     <header class="lp-header">
       <div class="lp-header__inner lp-wrap">
-        <a class="lp-brand" href="${LANDING_ROUTE}" aria-label="Python Learning Dashboard: inicio de la portada">
+        <a class="lp-brand" href="${LANDING_ROUTE}">
           <span class="brand__logo" aria-hidden="true">Py</span>
           <span class="lp-brand__name">Python Learning <span>Dashboard</span></span>
         </a>
