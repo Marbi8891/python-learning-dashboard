@@ -7,7 +7,8 @@
   "data-analyst",
   "data-engineer",
   "ai-engineer",
-  "cybersecurity-developer"
+  "cybersecurity-developer",
+  "rust-engineer"
  ],
  "modules": [
   "fs-fundamentos",
@@ -17,7 +18,17 @@
   "fs-react",
   "fs-backend",
   "fs-proyectos",
-  "fs-profesional"
+  "fs-profesional",
+  "rust-r01",
+  "rust-r02",
+  "rust-r03",
+  "rust-r04",
+  "rust-r05",
+  "rust-r06",
+  "rust-r07",
+  "rust-r08",
+  "rust-r09",
+  "rust-r10"
  ],
  "skills": [
   "web-basics",
