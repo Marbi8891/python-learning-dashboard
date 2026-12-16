@@ -24,12 +24,11 @@ GitHub Pages no permite configurar.
 
 ## Comprobación del proxy de Render
 
-El limitador de autenticación identifica al cliente mediante `X-Forwarded-For` solo cuando
-`TRUSTED_PROXY_HOPS` coincide con el número real de proxies de confianza. El código documenta
-un proxy delante de la API de Render, pero el valor predeterminado es `0`. Antes de migrar,
-comprueba en el panel de Render que `TRUSTED_PROXY_HOPS=1` corresponde a la topología activa.
-No confíes en `X-Forwarded-For` con un valor distinto del número real de proxies: podría permitir
-suplantar IPs o agrupar a todos los usuarios bajo la IP del proxy.
+En Render, la API usa `CF-Connecting-IP` cuando `TRUST_CF_CONNECTING_IP=true`.
+Cloudflare establece esa cabecera con la IP del visitante. La aplicación valida que sea una
+dirección IPv4 o IPv6 y, si falta o no es válida, recurre a la IP de conexión sin confiar en
+`X-Forwarded-For`. Comprueba en el panel de Render que la variable esté activa. No configures
+un número de saltos de `X-Forwarded-For` sin verificar antes toda la cadena de proxies.
 
 ## No cambiar el dominio todavía
 
