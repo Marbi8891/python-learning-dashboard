@@ -120,3 +120,5 @@ jobs:
           dockerfile="$(sed -n 's/^\s*dockerfilePath:\s*\.\///p' render.yaml)"
           test -f "$dockerfile" || { echo "::error file=render.yaml::dockerfilePath $dockerfile no existe"; exit 1; }
           echo "render.yaml → $dockerfile"
+          grep -A1 -E '^\s*- key: TRUSTED_PROXY_HOPS render.yaml | grep -Eq '^\s+value: "1" || \
+            { echo "::error file=render.yaml::TRUSTED_PROXY_HOPS debe ser 1 para el proxy de Render"; exit 1; }
