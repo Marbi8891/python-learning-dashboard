@@ -11,20 +11,49 @@ from app.security import ALGORITHM, decode_access_token, get_jwt_secret
 from tests.conftest import PASSWORD, login, register
 
 
-def test_forged_forwarded_for_does_not_bypass_ip_limit(client, monkeypatch):
-    # Detrás de un proxy (Render), la IP real es la que el proxy añade al final
-    monkeypatch.setattr(get_settings(), "trusted_proxy_hops", 1)
+def test_render_cf_connecting_ip_prevents_xff_spoofing(client, monkeypatch):
+    monkeypatch.setattr(get_settings(), "trust_cf_connecting_ip", True)
     codes = []
     for n in range(7):
         response = client.post(
             "/api/v1/auth/login",
             data={"username": "x@example.com", "password": "nope"},
             headers={
-                "X-Forwarded-For": f"10.0.0.{n}, 203.0.113.7"
-            },  # la primera la inventa el cliente
+                "X-Forwarded-For": f"10.0.0.{n}",
+                "CF-Connecting-IP": "203.0.113.7",
+            },
         )
         codes.append(response.status_code)
-    assert codes.count(429) >= 2  # límite de 5 por minuto para la IP 203.0.113.7
+    assert codes.count(429) >= 2  # todos los intentos comparten la IP verificada por Cloudflare
+
+
+def test_invalid_cf_connecting_ip_never_falls_back_to_xff(client, monkeypatch):
+    monkeypatch.setattr(get_settings(), "trust_cf_connecting_ip", True)
+    codes = []
+    for n in range(7):
+        response = client.post(
+            "/api/v1/auth/login",
+            data={"username": "x@example.com", "password": "nope"},
+            headers={
+                "X-Forwarded-For": f"10.0.0.{n}",
+                "CF-Connecting-IP": "not-an-ip",
+            },
+        )
+        codes.append(response.status_code)
+    assert codes.count(429) >= 2  # se usa la IP de conexión, no la cabecera falsificable
+
+
+def test_generic_trusted_proxy_hops_still_work(client, monkeypatch):
+    monkeypatch.setattr(get_settings(), "trusted_proxy_hops", 1)
+    codes = []
+    for n in range(7):
+        response = client.post(
+            "/api/v1/auth/login",
+            data={"username": "x@example.com", "password": "nope"},
+            headers={"X-Forwarded-For": f"10.0.0.{n}, 203.0.113.7"},
+        )
+        codes.append(response.status_code)
+    assert codes.count(429) >= 2
 
 
 def test_without_trusted_proxy_the_header_is_ignored(client):
