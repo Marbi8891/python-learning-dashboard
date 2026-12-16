@@ -108,6 +108,8 @@ jobs:
         run: npm run test:unit
       - name: Dependencias de npm sin vulnerabilidades altas
         run: npm audit --audit-level=high
+      - name: Cabeceras de seguridad de Cloudflare Pages
+        run: python3 scripts/security/check_pages_headers.py
       - run: npx playwright install --with-deps chromium
       - name: Tests end-to-end
         run: npm run test:e2e
