@@ -1,9 +1,9 @@
-"""Comprueba que Cloudflare Pages publique las cabeceras HTTP de seguridad esperadas."""
+"""Comprueba las cabeceras HTTP de seguridad que publicará Cloudflare Pages."""
 
 from pathlib import Path
 
 HEADERS_FILE = Path(__file__).resolve().parents[2] / "frontend" / "_headers"
-REQUIRED = {
+REQUIRED_HEADERS = {
     "X-Content-Type-Options": "nosniff",
     "X-Frame-Options": "DENY",
     "Referrer-Policy": "strict-origin-when-cross-origin",
@@ -12,15 +12,21 @@ REQUIRED = {
     "Cross-Origin-Resource-Policy": "same-site",
 }
 REQUIRED_CSP = {
-    "default-src 'self'",
-    "object-src 'none'",
-    "base-uri 'self'",
-    "form-action 'self'",
-    "frame-ancestors 'none'",
-    "upgrade-insecure-requests",
+    "default-src": {"'self'"},
+    "script-src": {"'self'", "https://accounts.google.com/gsi/client", "'wasm-unsafe-eval'"},
+    "style-src": {"'self'", "'unsafe-inline'", "https://accounts.google.com/gsi/style"},
+    "img-src": {"'self'", "data:"},
+    "font-src": {"'self'"},
+    "connect-src": {"'self'", "https://pld-api.onrender.com", "https://accounts.google.com/gsi/"},
+    "frame-src": {"https://accounts.google.com"},
+    "worker-src": {"'self'"},
+    "manifest-src": {"'self'"},
+    "object-src": {"'none'"},
+    "base-uri": {"'self'"},
+    "form-action": {"'self'"},
+    "frame-ancestors": {"'none'"},
+    "upgrade-insecure-requests": set(),
 }
-REQUIRED_CONNECT_ORIGIN = "https://pld-api.onrender.com"
-FORBIDDEN = ("http://", "'unsafe-eval'", "*")
 
 
 def parse_headers(content: str) -> dict[str, str]:
@@ -46,25 +52,49 @@ def parse_headers(content: str) -> dict[str, str]:
     return parsed
 
 
+def parse_csp(policy: str) -> dict[str, set[str]]:
+    directives: dict[str, set[str]] = {}
+    for raw in policy.split(";"):
+        parts = raw.split()
+        if not parts:
+            continue
+        name, *values = parts
+        if name in directives:
+            raise ValueError(f"Directiva CSP duplicada: {name}")
+        directives[name] = set(values)
+    return directives
+
+
 def main() -> None:
     headers = parse_headers(HEADERS_FILE.read_text(encoding="utf-8"))
-    for name, value in REQUIRED.items():
+    for name, value in REQUIRED_HEADERS.items():
         if headers.get(name) != value:
             raise SystemExit(f"{name}: valor ausente o incorrecto")
 
-    csp = headers.get("Content-Security-Policy", "")
-    directives = set(csp.split("; "))
-    missing = REQUIRED_CSP - directives
-    connect = next((item for item in directives if item.startswith("connect-src ")), "")
-    if missing or REQUIRED_CONNECT_ORIGIN not in connect:
-        details = sorted(missing)
-        if REQUIRED_CONNECT_ORIGIN not in connect:
-            details.append(REQUIRED_CONNECT_ORIGIN)
-        raise SystemExit(f"CSP incompleta: {', '.join(details)}")
-    if any(item in csp for item in FORBIDDEN):
-        raise SystemExit("La CSP contiene un origen HTTP, comodín o unsafe-eval")
+    policy = headers.get("Content-Security-Policy")
+    if not policy:
+        raise SystemExit("Falta Content-Security-Policy")
+    try:
+        directives = parse_csp(policy)
+    except ValueError as error:
+        raise SystemExit(str(error)) from error
 
-    print("Cloudflare Pages: cabeceras de seguridad y CSP correctas.")
+    errors = []
+    for directive, required_sources in REQUIRED_CSP.items():
+        if directive not in directives:
+            errors.append(f"falta {directive}")
+            continue
+        missing = required_sources - directives[directive]
+        if missing:
+            errors.append(f"{directive}: faltan {', '.join(sorted(missing))}")
+    if any(source == "*" or source.startswith("http:") for values in directives.values() for source in values):
+        errors.append("la CSP contiene un comodín o un origen HTTP")
+    if "'unsafe-eval'" in directives.get("script-src", set()):
+        errors.append("script-src no debe permitir unsafe-eval")
+    if errors:
+        raise SystemExit("CSP incompleta o insegura: " + "; ".join(errors))
+
+    print("Cloudflare Pages: cabeceras HTTP y directivas CSP correctas.")
 
 
 if __name__ == "__main__":
