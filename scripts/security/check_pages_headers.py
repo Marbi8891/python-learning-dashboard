@@ -9,6 +9,7 @@ REQUIRED = {
     "Referrer-Policy": "strict-origin-when-cross-origin",
     "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
     "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+    "Cross-Origin-Resource-Policy": "same-site",
 }
 REQUIRED_CSP = {
     "default-src 'self'",
@@ -54,9 +55,7 @@ def main() -> None:
     csp = headers.get("Content-Security-Policy", "")
     directives = set(csp.split("; "))
     missing = REQUIRED_CSP - directives
-    connect = next(
-        (item for item in directives if item.startswith("connect-src ")), ""
-    )
+    connect = next((item for item in directives if item.startswith("connect-src ")), "")
     if missing or REQUIRED_CONNECT_ORIGIN not in connect:
         details = sorted(missing)
         if REQUIRED_CONNECT_ORIGIN not in connect:
