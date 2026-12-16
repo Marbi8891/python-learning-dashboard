@@ -18,8 +18,8 @@ REQUIRED_CSP = {
     "form-action 'self'",
     "frame-ancestors 'none'",
     "upgrade-insecure-requests",
-    "https://pld-api.onrender.com",
 }
+REQUIRED_CONNECT_ORIGIN = "https://pld-api.onrender.com"
 FORBIDDEN = ("http://", "'unsafe-eval'", "*")
 
 def parse_headers(content: str) -> dict[str, str]:
@@ -50,9 +50,14 @@ def main() -> None:
         if headers.get(name) != value:
             raise SystemExit(f"{name}: valor ausente o incorrecto")
     csp = headers.get("Content-Security-Policy", "")
-    missing = REQUIRED_CSP - set(csp.split("; "))
-    if missing:
-        raise SystemExit(f"CSP incompleta: {', '.join(sorted(missing))}")
+    directives = set(csp.split("; "))
+    missing = REQUIRED_CSP - directives
+    connect = next((item for item in directives if item.startswith("connect-src ")), "")
+    if missing or REQUIRED_CONNECT_ORIGIN not in connect:
+        details = sorted(missing)
+        if REQUIRED_CONNECT_ORIGIN not in connect:
+            details.append(REQUIRED_CONNECT_ORIGIN)
+        raise SystemExit(f"CSP incompleta: {', '.join(details)}")
     if any(item in csp for item in FORBIDDEN):
         raise SystemExit("La CSP contiene un origen HTTP, comodín o unsafe-eval")
     print("Cloudflare Pages: cabeceras de seguridad y CSP correctas.")
