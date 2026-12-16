@@ -22,6 +22,15 @@ GitHub Pages no permite configurar.
 7. Prueba inicio de sesión, Google Identity, recuperación de contraseña, sincronización y
    ejecución Pyodide contra `https://pld-api.onrender.com`.
 
+## Comprobación del proxy de Render
+
+El limitador de autenticación identifica al cliente mediante `X-Forwarded-For` solo cuando
+`TRUSTED_PROXY_HOPS` coincide con el número real de proxies de confianza. El código documenta
+un proxy delante de la API de Render, pero el valor predeterminado es `0`. Antes de migrar,
+comprueba en el panel de Render que `TRUSTED_PROXY_HOPS=1` corresponde a la topología activa.
+No confíes en `X-Forwarded-For` con un valor distinto del número real de proxies: podría permitir
+suplantar IPs o agrupar a todos los usuarios bajo la IP del proxy.
+
 ## No cambiar el dominio todavía
 
 No se modifica el despliegue actual de GitHub Pages ni el dominio público en este PR. Mantén
