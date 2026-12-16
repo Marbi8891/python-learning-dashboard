@@ -173,7 +173,11 @@ docker run -d --restart unless-stopped -p 8000:8000 \
   pld-api
 ```
 
-Ponle delante un proxy con HTTPS (Caddy o Nginx con Let's Encrypt). El contenedor ya arranca con `--proxy-headers`, así que el límite de intentos de login funcionará por IP real.
+Ponle delante un proxy con HTTPS (Caddy o Nginx con Let's Encrypt). El contenedor no confía en
+`X-Forwarded-For` por defecto. Configura `TRUSTED_PROXY_HOPS` con el número exacto de proxies
+que controlas y que añaden la IP al final de esa cabecera. No uses `--forwarded-allow-ips=*`
+ni confíes en la cadena completa que envía el cliente. En Render, el blueprint activa
+`TRUST_CF_CONNECTING_IP=true` y la API valida `CF-Connecting-IP`.
 
 ## Todo en local con Docker Compose
 

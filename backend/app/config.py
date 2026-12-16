@@ -41,9 +41,11 @@ class Settings(BaseSettings):
     # Fallos de login seguidos por cuenta antes de bloquearla un rato (aunque cambien de IP)
     login_failures_per_account: int = 10
     login_lockout_minutes: int = 15
-    # Proxies de confianza delante de la API. En Render hay uno, que AÑADE la IP real del cliente al
-    # final de X-Forwarded-For (lo anterior lo puede escribir cualquiera). 0 = conexión directa.
+    # Solo para despliegues que confían en X-Forwarded-For: número de proxies controlados
+    # que añaden una dirección al final de la cadena. 0 = no confiar en esa cabecera.
     trusted_proxy_hops: int = 0
+    # En Render, Cloudflare sobrescribe CF-Connecting-IP con la IP del visitante.
+    trust_cf_connecting_ip: bool = False
     # Tamaño máximo del cuerpo de una petición (el estado del PCAP admite 200 KB)
     max_body_bytes: int = 300_000
     # Intentos de ejercicio que se guardan por usuario y lección (los más recientes)

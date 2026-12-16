@@ -16,6 +16,9 @@ services:
       # Cadena de conexión de Neon (postgresql://...?sslmode=require). Se pega en el panel.
       - key: DATABASE_URL
         sync: false
+      # Render entrega CF-Connecting-IP desde su capa Cloudflare; la API valida el valor como IP.
+      - key: TRUST_CF_CONNECTING_IP
+        value: "true"
       - key: JWT_SECRET
         generateValue: true
       - key: CORS_ORIGINS

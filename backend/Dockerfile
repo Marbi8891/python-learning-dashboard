@@ -24,10 +24,9 @@ USER app
 
 EXPOSE 8000
 
-# Detrás del proxy de Render: la IP real del cliente es la última de X-Forwarded-For.
-# No se usa --proxy-headers con --forwarded-allow-ips='*': uvicorn tomaría la PRIMERA IP de la
-# cabecera, que la escribe el propio cliente, y el límite de intentos se podría saltar.
-ENV TRUSTED_PROXY_HOPS=1
+# No confiar en X-Forwarded-For por defecto. En Render, render.yaml activa
+# TRUST_CF_CONNECTING_IP y la API valida CF-Connecting-IP; otros proxies deben configurarse.
+ENV TRUSTED_PROXY_HOPS=0
 
 # Migra, sincroniza lecciones (idempotente) y arranca.
 CMD ["sh", "-c", "alembic upgrade head && python -m app.seed && uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
