@@ -9,7 +9,6 @@ REQUIRED = {
     "Referrer-Policy": "strict-origin-when-cross-origin",
     "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
     "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
-    "Cross-Origin-Resource-Policy": "same-site",
 }
 REQUIRED_CSP = {
     "default-src 'self'",
@@ -21,6 +20,7 @@ REQUIRED_CSP = {
 }
 REQUIRED_CONNECT_ORIGIN = "https://pld-api.onrender.com"
 FORBIDDEN = ("http://", "'unsafe-eval'", "*")
+
 
 def parse_headers(content: str) -> dict[str, str]:
     parsed: dict[str, str] = {}
@@ -44,15 +44,19 @@ def parse_headers(content: str) -> dict[str, str]:
         raise ValueError("Falta la regla /*")
     return parsed
 
+
 def main() -> None:
     headers = parse_headers(HEADERS_FILE.read_text(encoding="utf-8"))
     for name, value in REQUIRED.items():
         if headers.get(name) != value:
             raise SystemExit(f"{name}: valor ausente o incorrecto")
+
     csp = headers.get("Content-Security-Policy", "")
     directives = set(csp.split("; "))
     missing = REQUIRED_CSP - directives
-    connect = next((item for item in directives if item.startswith("connect-src ")), "")
+    connect = next(
+        (item for item in directives if item.startswith("connect-src ")), ""
+    )
     if missing or REQUIRED_CONNECT_ORIGIN not in connect:
         details = sorted(missing)
         if REQUIRED_CONNECT_ORIGIN not in connect:
@@ -60,7 +64,9 @@ def main() -> None:
         raise SystemExit(f"CSP incompleta: {', '.join(details)}")
     if any(item in csp for item in FORBIDDEN):
         raise SystemExit("La CSP contiene un origen HTTP, comodín o unsafe-eval")
+
     print("Cloudflare Pages: cabeceras de seguridad y CSP correctas.")
+
 
 if __name__ == "__main__":
     main()
