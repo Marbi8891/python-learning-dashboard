@@ -87,7 +87,11 @@ def main() -> None:
         missing = required_sources - directives[directive]
         if missing:
             errors.append(f"{directive}: faltan {', '.join(sorted(missing))}")
-    if any(source == "*" or source.startswith("http:") for values in directives.values() for source in values):
+    if any(
+        source == "*" or source.startswith("http:")
+        for values in directives.values()
+        for source in values
+    ):
         errors.append("la CSP contiene un comodín o un origen HTTP")
     if "'unsafe-eval'" in directives.get("script-src", set()):
         errors.append("script-src no debe permitir unsafe-eval")
