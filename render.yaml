@@ -16,6 +16,9 @@ services:
       # Cadena de conexión de Neon (postgresql://...?sslmode=require). Se pega en el panel.
       - key: DATABASE_URL
         sync: false
+      # Render añade un proxy de confianza al final de X-Forwarded-For.
+      - key: TRUSTED_PROXY_HOPS
+        value: "1"
       - key: JWT_SECRET
         generateValue: true
       - key: CORS_ORIGINS
