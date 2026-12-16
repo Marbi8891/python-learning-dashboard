@@ -120,5 +120,5 @@ jobs:
           dockerfile="$(sed -n 's/^\s*dockerfilePath:\s*\.\///p' render.yaml)"
           test -f "$dockerfile" || { echo "::error file=render.yaml::dockerfilePath $dockerfile no existe"; exit 1; }
           echo "render.yaml → $dockerfile"
-          awk '/- key: TRUSTED_PROXY_HOPS/ { getline; if ($0 ~ /value: "1"/) found=1 } END { exit !found }' render.yaml || \
-            { echo "::error file=render.yaml::TRUSTED_PROXY_HOPS debe ser 1 para el proxy de Render"; exit 1; }
+          awk '/- key: TRUST_CF_CONNECTING_IP/ { getline; if ($0 ~ /value: "true"/) found=1 } END { exit !found }' render.yaml || \
+            { echo "::error file=render.yaml::TRUST_CF_CONNECTING_IP debe ser true para confiar en CF-Connecting-IP de Render"; exit 1; }
