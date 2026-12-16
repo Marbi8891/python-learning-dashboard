@@ -122,3 +122,5 @@ jobs:
           echo "render.yaml → $dockerfile"
           awk '/- key: TRUST_CF_CONNECTING_IP/ { getline; if ($0 ~ /value: "true"/) found=1 } END { exit !found }' render.yaml || \
             { echo "::error file=render.yaml::TRUST_CF_CONNECTING_IP debe ser true para confiar en CF-Connecting-IP de Render"; exit 1; }
+          grep -Fq 'ENV TRUSTED_PROXY_HOPS=0' backend/Dockerfile || \
+            { echo "::error file=backend/Dockerfile::no se debe confiar en X-Forwarded-For por defecto"; exit 1; }
