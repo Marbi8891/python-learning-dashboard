@@ -13,11 +13,23 @@ REQUIRED_HEADERS = {
 }
 REQUIRED_CSP = {
     "default-src": {"'self'"},
-    "script-src": {"'self'", "https://accounts.google.com/gsi/client", "'wasm-unsafe-eval'"},
-    "style-src": {"'self'", "'unsafe-inline'", "https://accounts.google.com/gsi/style"},
+    "script-src": {
+        "'self'",
+        "https://accounts.google.com/gsi/client",
+        "'wasm-unsafe-eval'",
+    },
+    "style-src": {
+        "'self'",
+        "'unsafe-inline'",
+        "https://accounts.google.com/gsi/style",
+    },
     "img-src": {"'self'", "data:"},
     "font-src": {"'self'"},
-    "connect-src": {"'self'", "https://pld-api.onrender.com", "https://accounts.google.com/gsi/"},
+    "connect-src": {
+        "'self'",
+        "https://pld-api.onrender.com",
+        "https://accounts.google.com/gsi/",
+    },
     "frame-src": {"https://accounts.google.com"},
     "worker-src": {"'self'"},
     "manifest-src": {"'self'"},
