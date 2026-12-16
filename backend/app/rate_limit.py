@@ -13,6 +13,7 @@ Detalles en docs/auth.md («Límites de intentos compartidos»).
 
 import hashlib
 import hmac
+import ipaddress
 import logging
 import math
 import time
@@ -236,10 +237,17 @@ TOO_MANY_WRITES = (
 
 
 def client_ip(request: Request) -> str:
-    """IP del cliente. Detrás de N proxies de confianza, cada uno AÑADE al final de
-    X-Forwarded-For la IP que le conecta: la real es la N-ésima empezando por el final.
-    Las anteriores las puede escribir el propio cliente, así que nunca se usan."""
-    hops = get_settings().trusted_proxy_hops
+    """IP del cliente desde un encabezado de proxy configurado como confiable."""
+    settings = get_settings()
+    if settings.trust_cf_connecting_ip:
+        candidate = request.headers.get("cf-connecting-ip", "").strip()
+        try:
+            return str(ipaddress.ip_address(candidate))
+        except ValueError:
+            # No recurrir a X-Forwarded-For: puede contener valores escritos por el cliente.
+            return request.client.host if request.client else "unknown"
+
+    hops = settings.trusted_proxy_hops
     header = request.headers.get("x-forwarded-for", "")
     forwarded = [part.strip() for part in header.split(",") if part.strip()]
     if hops > 0 and len(forwarded) >= hops:
