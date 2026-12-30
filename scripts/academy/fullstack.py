@@ -8,6 +8,7 @@ progreso del alumno, que se guarda por lección, no por ruta.
 """
 
 import fullstack_m1
+import rust_engineer
 
 SKILLS = [
     {"id": "web-basics", "title": "Cómo funciona la web", "requires": []},
@@ -86,6 +87,8 @@ MODULES = [
     },
 ]
 
+MODULES += rust_engineer.MODULES
+
 ROADMAPS = [
     {
         "id": "full-stack",
@@ -94,6 +97,7 @@ ROADMAPS = [
         "summary": "Del primer HTML a una aplicación completa con frontend, backend y base de datos, aprendiendo con proyectos.",
         "modules": [m["id"] for m in MODULES],
     },
+    rust_engineer.ROADMAP,
     {
         "id": "frontend",
         "title": "Frontend Developer",
