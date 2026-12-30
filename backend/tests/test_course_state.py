@@ -185,3 +185,18 @@ def test_academy_document_is_saved_per_user_with_versions(client, auth_headers):
     assert client.get(path).status_code == 401
     exported = client.get("/api/v1/users/me/export", headers=auth_headers).json()
     assert exported["courses"]["academy"] == academy
+
+
+def test_learning_paths_document_is_saved_with_versions_and_exported(client, auth_headers):
+    """Rutas de aprendizaje (DEC-023): qué rutas sigue el alumno, sin tablas nuevas."""
+    paths = {
+        "v": 1,
+        "paths": {"web-developer": {"active": True, "at": "2026-12-30T10:00:00.000Z"}},
+    }
+    path = "/api/v1/course-state/paths"
+    first = client.put(path, json={"data": paths, "version": 0}, headers=auth_headers)
+    assert first.status_code == 200 and first.json()["version"] == 1
+    stale = client.put(path, json={"data": {}, "version": 0}, headers=auth_headers)
+    assert stale.status_code == 409
+    exported = client.get("/api/v1/users/me/export", headers=auth_headers).json()
+    assert exported["courses"]["paths"] == paths
