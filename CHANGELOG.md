@@ -155,6 +155,9 @@ cambios se agrupan por fecha de merge, con el número de pull request entre par�
   pone Cloudflare. Con la última de `X-Forwarded-For`, si es la de un proxy de Render, todos los visitantes
   comparten 5 intentos por minuto. Cómo comprobarlo y activarlo, en `docs/DEPLOY.md`.
 - Excel profesional: «elige el resultado» muestra bien los errores (#¡DIV/0!) y los valores lógicos.
+- Pruebas del backend: las de límite de intentos fallaban a veces si el minuto cambiaba a mitad de la prueba.
+  Ahora usan un reloj parado (`limits_clock` en `conftest.py`); los límites no cambian.
+- Despliegue de Pages: `pages: write` e `id-token: write` solo los tiene el job que publica, no el que construye.
 - Excel profesional: contraste insuficiente del texto de los módulos «Próximamente» en tema claro.
 
 ### Cambiado
