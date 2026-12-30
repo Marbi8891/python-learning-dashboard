@@ -3,6 +3,7 @@
 from datetime import UTC, datetime, timedelta
 
 import jwt
+import pytest
 from argon2 import PasswordHasher
 
 from app.config import get_settings
@@ -25,6 +26,50 @@ def test_forged_forwarded_for_does_not_bypass_ip_limit(client, monkeypatch):
         )
         codes.append(response.status_code)
     assert codes.count(429) >= 2  # límite de 5 por minuto para la IP 203.0.113.7
+
+
+def _failed_logins(client, headers):
+    """Un intento por cada juego de cabeceras, con emails distintos: solo actúa el límite por IP."""
+    return [
+        client.post(
+            "/api/v1/auth/login",
+            data={"username": f"x{n}@example.com", "password": "nope"},
+            headers=each,
+        ).status_code
+        for n, each in enumerate(headers)
+    ]
+
+
+def test_visitors_behind_the_same_last_proxy_do_not_share_the_limit(client, monkeypatch):
+    # Si el último salto de X-Forwarded-For es un proxy común, contarlo agruparía a todos
+    monkeypatch.setattr(get_settings(), "trusted_proxy_hops", 1)
+    monkeypatch.setattr(get_settings(), "trust_cf_connecting_ip", True)
+    visitors = [
+        {"X-Forwarded-For": f"198.51.100.{n}, 172.70.0.9", "CF-Connecting-IP": f"198.51.100.{n}"}
+        for n in range(7)
+    ]
+    assert _failed_logins(client, visitors) == [401] * 7
+
+
+def test_cf_connecting_ip_is_limited_even_if_forwarded_for_is_forged(client, monkeypatch):
+    monkeypatch.setattr(get_settings(), "trust_cf_connecting_ip", True)
+    same = [{"X-Forwarded-For": f"10.0.0.{n}", "CF-Connecting-IP": "203.0.113.7"} for n in range(7)]
+    assert 429 in _failed_logins(client, same)
+
+
+@pytest.mark.parametrize("value", [None, "", "no-es-una-ip", "203.0.113.7, 10.0.0.1"])
+def test_missing_or_invalid_cf_ip_uses_the_connection(client, monkeypatch, value):
+    monkeypatch.setattr(get_settings(), "trusted_proxy_hops", 1)
+    monkeypatch.setattr(get_settings(), "trust_cf_connecting_ip", True)
+    headers = [{"X-Forwarded-For": f"10.0.0.{n}"} for n in range(7)]
+    if value is not None:
+        headers = [each | {"CF-Connecting-IP": value} for each in headers]
+    assert 429 in _failed_logins(client, headers)  # nunca la X-Forwarded-For del cliente
+
+
+def test_cf_connecting_ip_is_ignored_unless_enabled(client):
+    forged = [{"CF-Connecting-IP": f"10.0.0.{n}"} for n in range(7)]
+    assert 429 in _failed_logins(client, forged)
 
 
 def test_without_trusted_proxy_the_header_is_ignored(client):

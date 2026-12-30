@@ -30,7 +30,7 @@ Solo la última versión de `main`, que es la que está desplegada:
 - Cambiar la contraseña invalida todos los tokens emitidos.
 
 **Límites de intentos**
-- Por IP real: detrás de Render se toma la última IP de `X-Forwarded-For`, que es la que no puede falsear el cliente.
+- Por IP: se toma la última de `X-Forwarded-For`, que el cliente no puede falsear, o `CF-Connecting-IP` si se activa `TRUST_CF_CONNECTING_IP` ([cómo comprobar cuál toca](docs/DEPLOY.md#ip-real-detrás-del-proxy)).
 - Por cuenta: 10 fallos bloquean la cuenta 15 minutos.
 - Emails de recuperación: 3 cada 15 minutos por cuenta.
 
