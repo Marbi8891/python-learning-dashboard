@@ -157,6 +157,19 @@ Qué tener en cuenta:
 - [ ] Con Google activo, la política debe nombrar a Google como proveedor de identidad (sección 4).
 - [ ] Recomendado: que alguien con conocimientos de RGPD revise la política.
 
+## IP real detrás del proxy
+
+El límite de 5 intentos por minuto en `/auth/*` va por IP. La imagen toma la **última** IP de `X-Forwarded-For` (`TRUSTED_PROXY_HOPS=1`). Si esa última IP es la de un proxy de Render y no la del visitante, todos los visitantes comparten el mismo límite.
+
+**Comprobarlo.** Entra en la web desde dos redes distintas (por ejemplo, el Wi-Fi y los datos del móvil) y compara el campo `ip` de los dos eventos `auth.login_ok` en los logs de Render. Es un seudónimo:
+
+- distinto en cada red: el límite funciona por visitante y no hay que tocar nada;
+- igual en las dos: está contando la IP del proxy.
+
+**Corregirlo.** En Render › Environment, añade `TRUST_CF_CONNECTING_IP=true`. La API usa entonces `CF-Connecting-IP`, que Cloudflare escribe con la IP del visitante. Repite la comprobación. Para volver atrás, borra la variable.
+
+No la actives en un servidor que no esté detrás de Cloudflare: cualquiera podría escribir esa cabecera y saltarse el límite.
+
 ## Alternativa: servidor propio (por ejemplo, Oracle Cloud)
 
 En cualquier máquina con Docker:
@@ -173,7 +186,7 @@ docker run -d --restart unless-stopped -p 8000:8000 \
   pld-api
 ```
 
-Ponle delante un proxy con HTTPS (Caddy o Nginx con Let's Encrypt). El contenedor ya arranca con `--proxy-headers`, así que el límite de intentos de login funcionará por IP real.
+Ponle delante un proxy con HTTPS (Caddy o Nginx con Let's Encrypt). La imagen usa `TRUSTED_PROXY_HOPS=1`: con un solo proxy que añada la IP del cliente al final de `X-Forwarded-For`, el límite de intentos de login funciona por IP real.
 
 ## Todo en local con Docker Compose
 

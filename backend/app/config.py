@@ -44,6 +44,10 @@ class Settings(BaseSettings):
     # Proxies de confianza delante de la API. En Render hay uno, que AÑADE la IP real del cliente al
     # final de X-Forwarded-For (lo anterior lo puede escribir cualquiera). 0 = conexión directa.
     trusted_proxy_hops: int = 0
+    # Usar la IP que pone Cloudflare en CF-Connecting-IP (Render tiene Cloudflare delante). Solo se
+    # activa si TODO el tráfico entra por Cloudflare: si no, cualquiera podría escribir la cabecera.
+    # Tiene prioridad sobre trusted_proxy_hops. Cómo comprobarlo antes: docs/DEPLOY.md
+    trust_cf_connecting_ip: bool = False
     # Tamaño máximo del cuerpo de una petición (el estado del PCAP admite 200 KB)
     max_body_bytes: int = 300_000
     # Intentos de ejercicio que se guardan por usuario y lección (los más recientes)

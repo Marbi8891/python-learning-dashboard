@@ -13,6 +13,7 @@ Detalles en docs/auth.md («Límites de intentos compartidos»).
 
 import hashlib
 import hmac
+import ipaddress
 import logging
 import math
 import time
@@ -238,13 +239,23 @@ TOO_MANY_WRITES = (
 def client_ip(request: Request) -> str:
     """IP del cliente. Detrás de N proxies de confianza, cada uno AÑADE al final de
     X-Forwarded-For la IP que le conecta: la real es la N-ésima empezando por el final.
-    Las anteriores las puede escribir el propio cliente, así que nunca se usan."""
-    hops = get_settings().trusted_proxy_hops
+    Las anteriores las puede escribir el propio cliente, así que nunca se usan.
+
+    Con TRUST_CF_CONNECTING_IP manda CF-Connecting-IP, que Cloudflare sobrescribe con la IP del
+    visitante. Si falta o no es una IP, se usa la de la conexión y nunca X-Forwarded-For."""
+    settings = get_settings()
+    connection = request.client.host if request.client else "unknown"
+    if settings.trust_cf_connecting_ip:
+        try:
+            return str(ipaddress.ip_address(request.headers.get("cf-connecting-ip", "").strip()))
+        except ValueError:
+            return connection
+    hops = settings.trusted_proxy_hops
     header = request.headers.get("x-forwarded-for", "")
     forwarded = [part.strip() for part in header.split(",") if part.strip()]
     if hops > 0 and len(forwarded) >= hops:
         return forwarded[-hops]
-    return request.client.host if request.client else "unknown"
+    return connection
 
 
 def limit_auth_attempts(request: Request) -> None:
