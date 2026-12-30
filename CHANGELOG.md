@@ -143,6 +143,9 @@ cambios se agrupan por fecha de merge, con el número de pull request entre par�
 - Excel profesional: en las preguntas de test la respuesta correcta era siempre la primera opción.
   Ahora las opciones se barajan con una semilla fija por pregunta.
 - Excel profesional: «elige el resultado» muestra bien los errores (#¡DIV/0!) y los valores lógicos.
+- Pruebas del backend: las de límite de intentos fallaban a veces si el minuto cambiaba a mitad de la prueba.
+  Ahora usan un reloj parado (`limits_clock` en `conftest.py`); los límites no cambian.
+- Despliegue de Pages: `pages: write` e `id-token: write` solo los tiene el job que publica, no el que construye.
 - Excel profesional: contraste insuficiente del texto de los módulos «Próximamente» en tema claro.
 
 ### Cambiado
