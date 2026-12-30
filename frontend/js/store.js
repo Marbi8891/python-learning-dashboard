@@ -121,9 +121,9 @@ function hadSession() {
 export async function startSession(token = null) {
   setToken(token);
   const user = await request("GET", "/api/users/me");
-  rememberSession(!token);
   // Se recarga con el progreso de esta cuenta: la promesa no termina para que nadie siga con la sesión
-  if (claimOwnProgress(user, token)) return new Promise(() => {});
+  if (await claimOwnProgress(user, token)) return new Promise(() => {});
+  rememberSession(!token);
   state.user = user;
   emit({ type: "user" });
   await syncProgress();
@@ -140,16 +140,38 @@ export async function restoreSession() {
   }
 }
 
+const CANNOT_SET_ASIDE =
+  "En este navegador hay progreso de otra cuenta y no hay espacio para apartarlo, así que no hemos iniciado " +
+  "la sesión para no mezclarlo con el tuyo. Entra con la otra cuenta y ciérrala, o usa otro navegador.";
+
+/** localStorage, o null si el navegador lo bloquea. */
+function storage() {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
 /** El progreso de este navegador era de otra cuenta (o esta tenía algo apartado): se cambia y se
-    recarga, para que la app no mezcle cuentas (AUTH-02). Devuelve true si se va a recargar. */
-function claimOwnProgress(user, token) {
+    recarga, para que la app no mezcle cuentas (AUTH-02). Devuelve true si se va a recargar. Si no se
+    puede apartar, cierra la sesión recién abierta y lanza el motivo: seguir subiría a esta cuenta el
+    progreso de la otra. */
+async function claimOwnProgress(user, token) {
+  const local = storage();
+  if (!local) return false; // sin almacenamiento no hay progreso de nadie que mezclar
   let swapped = false;
   try {
-    swapped = claimLocalProgress(user.id, localStorage).swapped;
-  } catch {
-    return false; // sin almacenamiento no hay progreso de nadie que mezclar
+    swapped = claimLocalProgress(user.id, local).swapped;
+  } catch (error) {
+    console.warn("No se pudo apartar el progreso de otra cuenta:", error?.message ?? error);
+    setToken(null);
+    rememberSession(false);
+    await request("POST", "/api/auth/logout", { auth: false }).catch(() => {}); // borra la cookie
+    throw new Error(CANNOT_SET_ASIDE);
   }
   if (!swapped) return false;
+  rememberSession(!token);
   try {
     sessionStorage.setItem(
       "pld:flash",
