@@ -127,6 +127,10 @@ test("certificado: requisitos y certificado imprimible", async ({ page, request 
   await page.getByRole("button", { name: "Actualizar" }).click();
   await expect(page.locator(".certificate__name")).toHaveText("Ana López");
   await expect(page.locator(".certificate")).toContainText("80 %");
+  // Las lecciones se pueden marcar a mano: el certificado no afirma que se corrigieran sus ejercicios
+  await expect(page.locator(".certificate__text")).toContainText("lecciones completadas del temario");
+  await expect(page.locator(".certificate__text")).not.toContainText("corregidos");
+  await expect(page.locator(".certificate__date")).toContainText("Generado el");
   await expect(page.locator(".certificate__disclaimer")).toContainText("No es una certificación oficial");
   await page.emulateMedia({ media: "print" });
   await expect(page.locator(".certificate")).toBeVisible();
