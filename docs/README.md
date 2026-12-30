@@ -34,6 +34,17 @@
 | [IDIOMAS.md](IDIOMAS.md) | Interfaz en inglés y cómo añadir textos traducidos |
 | [CATALOGO-FREE-PRO-ACADEMY.md](CATALOGO-FREE-PRO-ACADEMY.md) | Propuesta de catálogo gratuito, Pro y Academy; pendiente de confirmación |
 
+## PLD Academy
+
+| Documento | Para qué sirve |
+|---|---|
+| [product/PLD_ACADEMY_MASTER_ROADMAP.md](product/PLD_ACADEMY_MASTER_ROADMAP.md) | Decisiones pendientes, matriz de módulos, fases y orden de PR |
+| [product/PLD_ACADEMY_LOOP_STATE.md](product/PLD_ACADEMY_LOOP_STATE.md) | Punto exacto en el que está el trabajo y cómo seguir |
+| [product/PLD_ACADEMY_DEVELOPMENT_LOG.md](product/PLD_ACADEMY_DEVELOPMENT_LOG.md) | Registro de cada sesión |
+| [architecture/PLD_ACADEMY_ARCHITECTURE.md](architecture/PLD_ACADEMY_ARCHITECTURE.md) | Mapa del sistema y dónde encaja cada módulo nuevo |
+| [security/PLD_ACADEMY_SECURITY_REVIEW.md](security/PLD_ACADEMY_SECURITY_REVIEW.md) | Controles, riesgos abiertos y requisitos para centros |
+| [testing/PLD_ACADEMY_TEST_STRATEGY.md](testing/PLD_ACADEMY_TEST_STRATEGY.md) | Cuándo algo está verificado y qué pruebas faltan |
+
 ## Itinerarios formativos
 
 | Documento | Para qué sirve |
@@ -79,6 +90,7 @@ vigente de ellas está en el código, en [DECISIONS.md](DECISIONS.md) o en el [C
 
 | Documento | Fecha | Tema |
 |---|---|---|
+| [product/PLD_ACADEMY_AUDIT.md](product/PLD_ACADEMY_AUDIT.md) | 30/12/2026 | PLD Academy (Fase 0): estado, PR, defectos e inventario |
 | [AUDITORIA_TECNICA.md](AUDITORIA_TECNICA.md) | 02/11/2026 | Técnica y seguridad (hallazgos `AUD-*`) |
 | [INFORME_CONSOLIDACION_PR71_PR69.md](INFORME_CONSOLIDACION_PR71_PR69.md) | 02/11/2026 | Consolidación de los PR #71 y #69 |
 | [AUDITORIA_TEMARIO_DAW.md](AUDITORIA_TEMARIO_DAW.md) | 03/11/2026 | Temario de DAW (Fase D) |
