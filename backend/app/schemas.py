@@ -266,6 +266,8 @@ class UserExport(BaseModel):
     courses: dict[str, dict] = {}
     activity: list[ActivityOut] = []
     verified_exams: list[dict] = []
+    # También los caducados: son datos de la cuenta aunque ya no den acceso
+    entitlements: list["EntitlementOut"] = []
     exported_at: datetime
 
 
