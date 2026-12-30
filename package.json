@@ -1,6 +1,6 @@
 {
   "name": "python-learning-dashboard",
-  "version": "1.0.0",
+  "version": "1.1.0-beta.1",
   "private": true,
   "description": "Tests del frontend del Python Learning Dashboard: unitarios (node --test) y end-to-end (frontend + backend reales)",
   "scripts": {
