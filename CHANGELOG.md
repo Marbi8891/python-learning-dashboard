@@ -158,6 +158,9 @@ cambios se agrupan por fecha de merge, con el número de pull request entre par�
 - Pruebas del backend: las de límite de intentos fallaban a veces si el minuto cambiaba a mitad de la prueba.
   Ahora usan un reloj parado (`limits_clock` en `conftest.py`); los límites no cambian.
 - Despliegue de Pages: `pages: write` e `id-token: write` solo los tiene el job que publica, no el que construye.
+- Lecciones completadas: si se completaba una mientras la cuenta se sincronizaba, desaparecía hasta volver a entrar; y si
+  el servidor fallaba en ese momento, el inicio de sesión daba error y no se reintentaba. Ahora se conserva lo cambiado
+  mientras tanto y el fallo se reintenta.
 - Excel profesional: contraste insuficiente del texto de los módulos «Próximamente» en tema claro.
 
 ### Cambiado

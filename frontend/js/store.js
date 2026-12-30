@@ -53,7 +53,7 @@ const lessonsUploader = createUploader({
   },
   push: async () => {
     if (!state.user) return false;
-    await request("POST", "/api/progress/import", { json: { lesson_slugs: [...state.completed] } });
+    await syncProgress();
     return true;
   },
 });
@@ -64,8 +64,12 @@ export async function flushLessonsSync() {
   return lessonsUploader.flush();
 }
 
+// Lecciones cambiadas mientras la cuenta responde a syncProgress: su respuesta aún no las conoce
+const changedMeanwhile = new Map(); // slug -> completada (true) o pendiente (false)
+
 /** Marca o desmarca una lección. Con sesión iniciada, también en el servidor. */
 export async function setCompleted(slug, done) {
+  changedMeanwhile.set(slug, done);
   if (done) state.completed.add(slug);
   else state.completed.delete(slug);
   saveLocal();
@@ -90,12 +94,20 @@ export async function recordAttempt(slug, code, passed) {
   }
 }
 
-/** Tras iniciar sesión: sube el progreso local y adopta la lista fusionada del servidor. */
+/** Sube el progreso local y adopta la lista fusionada del servidor, con lo que el alumno haya cambiado
+    mientras llegaba la respuesta (cada cambio ya se envía por su lado en setCompleted). */
 async function syncProgress() {
+  const userId = state.user?.id;
+  changedMeanwhile.clear();
   const merged = await request("POST", "/api/progress/import", {
     json: { lesson_slugs: [...state.completed] },
   });
+  if (state.user?.id !== userId) return; // la sesión cambió: esa lista ya no es de quien está
   state.completed = new Set(merged.map((item) => item.lesson_slug));
+  for (const [slug, done] of changedMeanwhile) {
+    if (done) state.completed.add(slug);
+    else state.completed.delete(slug);
+  }
   saveLocal();
   emit({ type: "progress" });
 }
@@ -126,7 +138,14 @@ export async function startSession(token = null) {
   if (claimOwnProgress(user, token)) return new Promise(() => {});
   state.user = user;
   emit({ type: "user" });
-  await syncProgress();
+  try {
+    await syncProgress();
+  } catch (error) {
+    if (error?.status === 401) throw error; // la sesión ya no vale: lo resuelve quien la inicia
+    // La sesión está abierta aunque esto falle: se reintenta con espera, como los demás almacenes
+    console.warn("No se pudieron sincronizar las lecciones:", error?.message ?? error);
+    lessonsUploader.changed();
+  }
 }
 
 /** Al cargar la página: recupera la sesión de la cookie, si sigue siendo válida. */
