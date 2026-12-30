@@ -150,6 +150,12 @@ body {
   padding-left: 13px;
   font-size: 12px;
 }
+/* En el curso PCAP, debajo del menú va el índice de lecciones: las entradas ocupan una línea (la segunda es
+   de apoyo y aria-hidden) para que el índice se vea sin desplazar */
+@media (min-width: 901px) {
+  body[data-zone="pcap"] .site-nav__hint { display: none; }
+  body[data-zone="pcap"] .site-nav a:not(.site-nav__secondary) { min-height: 40px; }
+}
 .path {
   padding: 14px 8px;
   border-top: 1px solid var(--color-border);
