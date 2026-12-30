@@ -19,7 +19,7 @@ powershell -ExecutionPolicy Bypass -File .\deploy.ps1 -Message "feat: versión 0
 
 El script crea el repositorio, activa Pages (vía GitHub Actions) y sube el código. Solo hace falta la primera vez: después, cada merge a `main` que cambie `frontend/` publica la web sola con `.github/workflows/pages.yml`.
 
-URL final: `https://marbi8891.github.io/python-learning-dashboard/`
+URL final: `https://pythonlearningdashboard.com/`. Dominio, DNS, Render, Google y vuelta atrás: [deployment/CUSTOM_DOMAIN_DEPLOYMENT.md](deployment/CUSTOM_DOMAIN_DEPLOYMENT.md).
 
 ## 2. Base de datos en Neon
 
@@ -63,7 +63,7 @@ público (no es el *client secret*, que este proyecto no usa ni debe estar en ni
    `/api/health` devuelve `"google": false` y la web oculta el botón; con un valor distinto, Google
    firma tokens para otra audiencia y el login responde 401.
 3. Google Cloud Console → APIs y servicios → Credenciales → ese cliente OAuth (tipo «Aplicación web»):
-   en **Orígenes de JavaScript autorizados** debe estar `https://marbi8891.github.io` (y
+   en **Orígenes de JavaScript autorizados** debe estar `https://pythonlearningdashboard.com` (y
    `http://localhost:5500` para probar en local). No hacen falta URI de redirección.
 4. Pantalla de consentimiento de OAuth: si está en modo «Prueba», solo entran las cuentas añadidas
    como usuarios de prueba.
@@ -181,8 +181,8 @@ docker build -f backend/Dockerfile -t pld-api .
 docker run -d --restart unless-stopped -p 8000:8000 \
   -e DATABASE_URL=postgresql://usuario:clave@host:5432/pld \
   -e JWT_SECRET=$(python3 -c "import secrets; print(secrets.token_urlsafe(48))") \
-  -e CORS_ORIGINS='["https://marbi8891.github.io"]' \
-  -e FRONTEND_URL=https://marbi8891.github.io/python-learning-dashboard \
+  -e CORS_ORIGINS='["https://pythonlearningdashboard.com"]' \
+  -e FRONTEND_URL=https://pythonlearningdashboard.com \
   pld-api
 ```
 
