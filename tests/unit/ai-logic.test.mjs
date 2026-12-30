@@ -82,6 +82,9 @@ test("mensajes de error sin detalles internos", () => {
   assert.match(errorText({ status: 404 }), /no está disponible/);
   assert.match(errorText({ status: 422 }), /demasiado largos/);
   assert.match(errorText({ status: 413 }), /demasiado largos/);
+  // Bloqueo de NEXARO SENTINEL: se muestra el mensaje del servidor, no el de longitud
+  const blocked = "Milo no puede responder a ese mensaje. Reformula tu pregunta sobre la lección.";
+  assert.equal(errorText({ status: 400, message: blocked }), blocked);
   assert.equal(errorText({ status: 429, message: "El tutor está ocupado." }), "El tutor está ocupado.");
   assert.equal(errorText({ status: 503, message: "El tutor no responde." }), "El tutor no responde.");
   assert.equal(errorText({ status: 0, message: "Sin conexión." }), "Sin conexión.");

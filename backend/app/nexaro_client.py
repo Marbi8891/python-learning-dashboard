@@ -9,8 +9,9 @@ Solo lo usa el backend: el navegador nunca conoce la URL ni el token de NEXARO.
 - Las peticiones no siguen redirecciones, no leen proxies del entorno, tienen tiempo de espera y
   un tope de bytes en la respuesta, y nunca llevan `Origin` ni las cookies del alumno.
 - Nunca se registran el token, las cabeceras ni el cuerpo: solo la ruta, el estado y la duración.
-- NEXARO responde al chat en NDJSON con HTTP 200 incluso cuando falla: una línea `{"error": ...}`
-  es un fallo, no una respuesta (riesgo R-05).
+- Contrato v2 (NEXARO ADR-0054): `POST /api/v1/chat` con una clave de API `chat:write`,
+  `store=false` (NEXARO no guarda nada) y respuesta JSON uniforme. Copia del contrato en
+  `tests/fixtures/nexaro/pld-service-chat-v1.json`.
 """
 
 import json
@@ -19,6 +20,7 @@ import re
 import time
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from dataclasses import dataclass
 from typing import Any
 from urllib.parse import urlsplit
 
@@ -36,6 +38,7 @@ _MODEL_RE = re.compile(rf"^(?:{_SEGMENT}/)?{_SEGMENT}(?::[a-zA-Z0-9][a-zA-Z0-9._
 # La comprobación de estado no espera al modelo: basta con un tiempo corto
 STATUS_TIMEOUT_SECONDS = 5.0
 STATUS_CACHE_SECONDS = 30.0
+CHAT_PATH = "/api/v1/chat"
 
 
 class NexaroConfigError(RuntimeError):
@@ -48,6 +51,20 @@ class NexaroUnavailable(Exception):
 
 class NexaroBusy(NexaroUnavailable):
     """NEXARO está generando demasiadas respuestas a la vez (429)."""
+
+
+class NexaroRejected(Exception):
+    """NEXARO SENTINEL ha bloqueado el mensaje del alumno (posible inyección de instrucciones)."""
+
+
+@dataclass(frozen=True)
+class NexaroReply:
+    """Respuesta uniforme de NEXARO, sea cual sea el modelo que la haya generado."""
+
+    answer: str
+    agent: str
+    model: str | None
+    latency_ms: int | None
 
 
 def is_valid_model_name(name: str) -> bool:
@@ -84,8 +101,9 @@ def check_config(settings: Settings) -> str:
         raise NexaroConfigError(
             f"NEXARO_SERVICE_TOKEN debe tener al menos {MIN_TOKEN_CHARS} caracteres"
         )
-    if host not in LOOPBACK_HOSTS and not secret:
-        raise NexaroConfigError("NEXARO fuera de este equipo exige NEXARO_SERVICE_TOKEN")
+    if not secret:
+        # /api/v1/chat exige una clave de API también en local
+        raise NexaroConfigError("NEXARO_ENABLED=true exige NEXARO_SERVICE_TOKEN (clave chat:write)")
     return f"{parts.scheme}://{parts.netloc}"
 
 
@@ -97,11 +115,8 @@ class NexaroClient:
         assert settings.nexaro_model  # garantizado por check_config
         self.model = settings.nexaro_model
         self.max_bytes = settings.nexaro_max_response_bytes
-        headers = {}
-        if settings.nexaro_service_token:
-            secret = settings.nexaro_service_token.get_secret_value()
-            if secret:
-                headers["Authorization"] = f"Bearer {secret}"
+        assert settings.nexaro_service_token  # garantizado por check_config
+        headers = {"Authorization": f"Bearer {settings.nexaro_service_token.get_secret_value()}"}
         timeout = settings.nexaro_timeout_seconds
         self._client = httpx.AsyncClient(
             base_url=base_url,
@@ -129,6 +144,8 @@ class NexaroClient:
                 status = str(response.status_code)
                 if response.status_code == 429:
                     raise NexaroBusy
+                if response.status_code == 422 and await _is_sentinel_block(response):
+                    raise NexaroRejected
                 if response.status_code != 200:
                     # 3xx incluidos: no se siguen redirecciones
                     raise NexaroUnavailable
@@ -140,30 +157,28 @@ class NexaroClient:
             elapsed = int((time.monotonic() - started) * 1000)
             logger.info("nexaro %s %s -> %s (%d ms)", method, path, status, elapsed)
 
-    async def _get_json(self, path: str) -> Any:
-        async with self._stream("GET", path, timeout=STATUS_TIMEOUT_SECONDS) as response:
-            body = b""
-            async for chunk in response.aiter_bytes():
-                body += chunk
-                if len(body) > self.max_bytes:
-                    raise NexaroUnavailable
+    async def _read_json(self, response: httpx.Response) -> Any:
+        body = b""
+        async for chunk in response.aiter_bytes():
+            body += chunk
+            if len(body) > self.max_bytes:
+                raise NexaroUnavailable  # un JSON cortado no se puede usar
         try:
             return json.loads(body)
         except ValueError:
             raise NexaroUnavailable from None
 
     async def _check_available(self) -> bool:
+        """`/api/health` de NEXARO es público y da 503 si el proveedor o el modelo no están
+        listos. No hace falta (ni se puede, con una clave) listar los modelos."""
         try:
-            health = await self._get_json("/api/health")
-            if not isinstance(health, dict) or health.get("status") != "ok":
-                return False
-            listing = await self._get_json("/api/models")
+            async with self._stream(
+                "GET", "/api/health", timeout=STATUS_TIMEOUT_SECONDS
+            ) as response:
+                health = await self._read_json(response)
         except NexaroUnavailable:
             return False
-        models = listing.get("models") if isinstance(listing, dict) else None
-        names = {m.get("name") for m in models or [] if isinstance(m, dict)}
-        tagged = self.model if ":" in self.model else f"{self.model}:latest"
-        return self.model in names or tagged in names
+        return isinstance(health, dict) and health.get("status") == "ok"
 
     async def available(self) -> bool:
         """¿NEXARO responde y tiene el modelo instalado? Con caché corta: no es una sonda."""
@@ -174,45 +189,55 @@ class NexaroClient:
         self._status = (now, result)
         return result
 
-    async def chat(self, agent_id: str, messages: list[dict[str, str]]) -> str:
-        """Respuesta completa del chat de NEXARO (NDJSON agregado). Solo roles user/assistant.
+    async def chat(self, agent: str, message: str, request_id: str) -> NexaroReply:
+        """Respuesta de NEXARO a un mensaje (contexto de PLD + pregunta). `request_id` viaja en
+        `X-Request-ID` para correlacionar los logs de los dos servicios sin datos personales.
         Con todas las plazas ocupadas lanza NexaroBusy sin llamar a NEXARO."""
         if self._in_flight >= self.max_concurrency:
             raise NexaroBusy
         self._in_flight += 1
         try:
-            return await self._chat(agent_id, messages)
+            return await self._chat(agent, message, request_id)
         finally:
             self._in_flight -= 1
 
-    async def _chat(self, agent_id: str, messages: list[dict[str, str]]) -> str:
-        body = {"model": self.model, "agent_id": agent_id, "messages": messages}
-        parts: list[str] = []
-        received = 0
-        async with self._stream("POST", "/api/chat", json=body) as response:
-            async for line in response.aiter_lines():
-                received += len(line.encode())
-                if received > self.max_bytes:
-                    break  # respuesta demasiado larga: se usa lo recibido
-                if not line.strip():
-                    continue
-                try:
-                    event = json.loads(line)
-                except ValueError:
-                    raise NexaroUnavailable from None
-                if not isinstance(event, dict) or "error" in event:
-                    raise NexaroUnavailable
-                message = event.get("message")
-                # Solo el texto: tool_calls, thinking y demás campos se ignoran
-                content = message.get("content") if isinstance(message, dict) else None
-                if isinstance(content, str):
-                    parts.append(content)
-                if event.get("done") is True:
-                    break
-        answer = "".join(parts).strip()
-        if not answer:
+    async def _chat(self, agent: str, message: str, request_id: str) -> NexaroReply:
+        body = {"message": message, "agent": agent, "model": self.model, "store": False}
+        headers = {"X-Request-ID": request_id}
+        async with self._stream("POST", CHAT_PATH, json=body, headers=headers) as response:
+            data = await self._read_json(response)
+        if not isinstance(data, dict):
             raise NexaroUnavailable
-        return answer
+        answer = data.get("answer")
+        if not isinstance(answer, str) or not answer.strip():
+            raise NexaroUnavailable
+        model = data.get("model")
+        latency = data.get("latency_ms")
+        reply = NexaroReply(
+            answer=answer.strip(),
+            agent=str(data.get("agent") or agent),
+            model=model if isinstance(model, str) else None,
+            latency_ms=latency if isinstance(latency, int) else None,
+        )
+        # Metadatos de operación: ni la pregunta ni la respuesta
+        logger.info(
+            "nexaro reply request_id=%s agent=%s model=%s latency_ms=%s",
+            request_id,
+            reply.agent,
+            reply.model,
+            reply.latency_ms,
+        )
+        return reply
+
+
+async def _is_sentinel_block(response: httpx.Response) -> bool:
+    """¿El 422 es de NEXARO SENTINEL? El resto de 422 (cuerpo o agente no válidos) son fallos de
+    configuración de PLD, no del alumno. El detalle de NEXARO no sale de aquí."""
+    try:
+        detail = json.loads(await response.aread()).get("detail")
+    except (ValueError, AttributeError, httpx.HTTPError):
+        return False
+    return isinstance(detail, str) and "SENTINEL" in detail
 
 
 def create_client(settings: Settings) -> NexaroClient | None:

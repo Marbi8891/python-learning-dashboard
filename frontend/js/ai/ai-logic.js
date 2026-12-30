@@ -78,6 +78,7 @@ export function errorText(error) {
     case 422:
       return "No se ha podido enviar: revisa que la pregunta o el código no sean demasiado largos.";
     case 0:
+    case 400: // NEXARO SENTINEL bloqueó el mensaje: «Milo no puede responder a ese mensaje…»
     case 429:
     case 503:
       // Mensajes genéricos de api.js o del servidor («El tutor está ocupado…»)

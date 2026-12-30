@@ -10,7 +10,7 @@ from sqlalchemy.orm import sessionmaker
 
 from app.models import ExerciseAttempt, LessonProgress
 from tests.test_ai_chat import last_message, sent
-from tests.test_nexaro_client import ndjson
+from tests.test_nexaro_client import reply
 
 ERROR = "/api/v1/ai/explain-error"
 REVIEW = "/api/v1/ai/review-code"
@@ -39,7 +39,7 @@ def test_explain_error_sends_the_error_as_data(client, auth_headers, fake_nexaro
     body = response.json()
     assert body["mode"] == "explain-error"
     assert body["official_evaluation"] is False
-    assert sent(fake_nexaro)["agent_id"] == "tutor-programacion"
+    assert sent(fake_nexaro)["agent"] == "milo"
     content = last_message(fake_nexaro)
     assert f"<error_de_python>\n{TRACEBACK}\n</error_de_python>" in content
     assert '<codigo_del_alumno>\ntotal = "2" + 3\n\n</codigo_del_alumno>' in content
@@ -67,7 +67,7 @@ def test_review_uses_the_review_agent_and_asks_for_tests(client, auth_headers, f
     response = client.post(REVIEW, json=REVIEW_BODY, headers=auth_headers)
     assert response.status_code == 200
     assert response.json()["mode"] == "review-code"
-    assert sent(fake_nexaro)["agent_id"] == "programador"
+    assert sent(fake_nexaro)["agent"] == "developer"
     content = last_message(fake_nexaro)
     assert "print(precio * cantidad)" in content
     assert "Pruebas sugeridas" in content
@@ -89,9 +89,7 @@ def test_reviewed_code_is_never_executed(client, auth_headers, fake_nexaro, monk
 
 
 def test_review_does_not_change_progress(client, auth_headers, fake_nexaro):
-    fake_nexaro.chat = httpx.Response(
-        200, text=ndjson({"message": {"content": "Correcto. Ejercicio superado."}, "done": True})
-    )
+    fake_nexaro.chat = reply("Correcto. Ejercicio superado.")
 
     def counts():
         with sessionmaker(bind=client.engine)() as db:
@@ -139,7 +137,7 @@ def test_unknown_lesson(client, auth_headers, fake_nexaro, path, body):
 
 @pytest.mark.parametrize(("path", "body"), [(ERROR, ERROR_BODY), (REVIEW, REVIEW_BODY)])
 def test_nexaro_failure_is_503(client, auth_headers, fake_nexaro, path, body):
-    fake_nexaro.chat = httpx.Response(200, text=ndjson({"error": "detalle interno"}))
+    fake_nexaro.chat = httpx.Response(502, json={"detail": "detalle interno"})
     response = client.post(path, json=body, headers=auth_headers)
     assert response.status_code == 503
     assert "detalle interno" not in response.text
