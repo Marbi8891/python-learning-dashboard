@@ -19,9 +19,10 @@ services:
       - key: JWT_SECRET
         generateValue: true
       - key: CORS_ORIGINS
-        value: '["https://marbi8891.github.io"]'
+        # El origen de GitHub Pages se queda durante la transición (docs/deployment/CUSTOM_DOMAIN_DEPLOYMENT.md)
+        value: '["https://pythonlearningdashboard.com","https://www.pythonlearningdashboard.com","https://marbi8891.github.io"]'
       - key: FRONTEND_URL
-        value: https://marbi8891.github.io/python-learning-dashboard
+        value: https://pythonlearningdashboard.com
       # Client ID público de Google (el mismo que googleClientId en frontend/config.js).
       # Se pega en el panel; sin él la web oculta «Continuar con Google» (docs/DEPLOY.md)
       - key: GOOGLE_CLIENT_ID
