@@ -149,6 +149,9 @@ cambios se agrupan por fecha de merge, con el número de pull request entre par�
   `decimal`; cada ejecución usa una carpeta temporal propia. Cuesta unos 8 ms por ejecución frente a los
   ~2 s de reiniciar Pyodide; si no se puede restaurar, la página crea un Worker nuevo. Detalles y límites
   en `docs/AISLAMIENTO_PYTHON.md`.
+- Navegación: un enlace cortado o mal codificado (`#/leccion/%E0`) dejaba la página en blanco en las lecciones, Teoría,
+  DAW, Excel y la Academia de programación; en las lecciones, además, la web no terminaba de arrancar y no recuperaba
+  la sesión. Ahora cada zona dice que no lo encuentra.
 - Excel profesional: en las preguntas de test la respuesta correcta era siempre la primera opción.
   Ahora las opciones se barajan con una semilla fija por pregunta.
 - Límite de intentos por IP: opción `TRUST_CF_CONNECTING_IP` (desactivada por defecto) para usar la IP que

@@ -143,6 +143,27 @@ for (const [route, title, zone] of [
   });
 }
 
+// Un enlace cortado deja un «%» suelto: decodeURIComponent lanzaba un error y la página se quedaba en blanco
+for (const [route, title, text] of [
+  ["#/leccion/%E0", "#notfound-title", "No encontramos esta lección"],
+  ["#/daw/%E0", "#daw-title", "No encontramos este curso"],
+  ["#/daw/curriculo/%E0", "#daw-title", "No hay ningún módulo «%E0»"],
+  ["#/academia/%E0", "#pa-title", "No encontramos"],
+  ["#/academia/excel/%E0", "#xl-title", "No encontramos esta unidad"],
+  ["#/teoria/%E0", "#learn-title", "Conceptos de programación"],
+]) {
+  test(`${route}: una dirección mal codificada no deja la página en blanco ni sin arrancar`, async ({ page }) => {
+    const errors = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.addInitScript(() => localStorage.setItem("pld:session", "cookie"));
+    const session = page.waitForRequest("**/api/v1/users/me"); // el arranque llega hasta el final
+    await page.goto(`/${route}`);
+    await session;
+    await expect(page.locator(title)).toContainText(text);
+    expect(errors).toEqual([]);
+  });
+}
+
 test("la raíz sigue abriendo la portada", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveURL(/#\/portada$/);

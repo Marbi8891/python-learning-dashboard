@@ -16,6 +16,7 @@ import { courseState, dueQuestionIds, recordCourseAnswer, saveCourse } from "../
 import { completeLesson, visitLesson } from "../lesson-progress.js";
 import { escapeHtml, renderInline, renderMarkdown, safeUrl } from "../markdown.js";
 import { notFoundHtml } from "../not-found.js";
+import { decodePart } from "../route-parts.js";
 import { courseSummary, TEST_KINDS, unitQuestions, unitStatus } from "./progress.js";
 import { formatCell, gridHtml, mountFormulaExercise, mountResultExercise } from "./views.js";
 
@@ -481,7 +482,7 @@ function mountChoice(container, q, onResult) {
 /* ---------- Rutas ---------- */
 
 function parse(route) {
-  const rest = route.slice(BASE.length).split("/").filter(Boolean).map(decodeURIComponent);
+  const rest = route.slice(BASE.length).split("/").filter(Boolean).map(decodePart);
   return { slug: rest[0] ?? null, view: rest[1] ?? null, extra: rest.length > 2 };
 }
 
