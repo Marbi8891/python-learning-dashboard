@@ -151,6 +151,8 @@ cambios se agrupan por fecha de merge, con el número de pull request entre par�
   en `docs/AISLAMIENTO_PYTHON.md`.
 - Excel profesional: en las preguntas de test la respuesta correcta era siempre la primera opción.
   Ahora las opciones se barajan con una semilla fija por pregunta.
+- Curso de ciberseguridad: la página de cada semana tenía dos títulos principales con el mismo `id` y el foco iba al del
+  curso. Ahora el título es el de la semana y es el que anuncia el lector de pantalla.
 - Límite de intentos por IP: opción `TRUST_CF_CONNECTING_IP` (desactivada por defecto) para usar la IP que
   pone Cloudflare. Con la última de `X-Forwarded-For`, si es la de un proxy de Render, todos los visitantes
   comparten 5 intentos por minuto. Cómo comprobarlo y activarlo, en `docs/DEPLOY.md`.
