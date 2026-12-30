@@ -116,7 +116,9 @@ test("rutas de aprendizaje con cifras contadas del temario y acceso directo a pr
     const excel = await (await fetch("data/academia/excel/lessons.json")).json();
     const bank = await (await fetch("data/academia/excel/bank.json")).json();
     const ai = await import("/js/ai-academy-data.js");
-    return [learning.concepts.length, learning.exercises.length, lessons.modules.reduce((n, m) => n + m.lessons.length, 0), lessons.modules.length, excel.modules.reduce((n, m) => n + m.lessons.length, 0), bank.questions.length, ai.AI_ACADEMY_COURSES.length, ai.AI_ACADEMY_TRACKS.length];
+    const { AI_LESSONS } = await import("/js/ai-academy-lessons.js");
+    const ready = ai.AI_ACADEMY_COURSES.filter((c) => ai.aiCourseLessons(c).some((l) => AI_LESSONS[l.id])).length;
+    return [learning.concepts.length, learning.exercises.length, lessons.modules.reduce((n, m) => n + m.lessons.length, 0), lessons.modules.length, excel.modules.reduce((n, m) => n + m.lessons.length, 0), bank.questions.length, ready, ai.AI_ACADEMY_COURSES.length - ready];
   });
   await expect(routes.nth(0)).toContainText(`${counts[0]} conceptos · ${counts[1]} ejercicios corregidos`);
   await expect(routes.nth(1)).toContainText(`${counts[2]} lecciones · ${counts[3]} módulos`);
@@ -126,8 +128,8 @@ test("rutas de aprendizaje con cifras contadas del temario y acceso directo a pr
   // Las cifras de Excel están escritas a mano en landing.js: tienen que seguir cuadrando con sus datos
   await expect(routes.nth(3)).toContainText(`${counts[4]} unidades · ${counts[5]} ejercicios`);
   await expect(routes.nth(3).getByRole("link", { name: /Ver el curso/ })).toHaveAttribute("href", "#/academia/excel");
-  // También las de AI Academy, contra su catálogo
-  await expect(routes.nth(4)).toContainText(`${counts[6]} cursos · ${counts[7]} itinerarios`);
+  // También las de AI Academy: cursos con lecciones escritas y los que solo tienen temario
+  await expect(routes.nth(4)).toContainText(new RegExp(`${counts[6]} cursos? disponibles? · ${counts[7]} en preparación`));
   await expect(routes.nth(4).getByRole("link", { name: /Ver la academia/ })).toHaveAttribute("href", "#/ai-academy");
   // Sin actividad guardada no hay bloque «Tu actividad» ni progreso en las rutas
   await expect(page.locator("#lp-actividad")).toHaveCount(0);

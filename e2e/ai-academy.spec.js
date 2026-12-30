@@ -40,6 +40,24 @@ test("la portada y el menú llevan al catálogo, que se puede buscar", async ({ 
   await expect(page.locator(".ai-course-card:visible")).toHaveCount(1);
 });
 
+test("el catálogo distingue los cursos con lecciones de los que solo tienen temario", async ({ page }) => {
+  await page.goto("/#/ai-academy");
+  const { ready, total } = await page.evaluate(async () => {
+    const [{ AI_ACADEMY_COURSES, aiCourseLessons }, { AI_LESSONS }] = await Promise.all([import("/js/ai-academy-data.js"), import("/js/ai-academy-lessons.js")]);
+    const withLessons = AI_ACADEMY_COURSES.filter((course) => aiCourseLessons(course).some((lesson) => AI_LESSONS[lesson.id]));
+    return { ready: withLessons.map((course) => course.title), total: AI_ACADEMY_COURSES.length };
+  });
+  const card = (state) => page.locator(".ai-course-card").filter({ has: page.locator(".ai-course-state", { hasText: state }) });
+  await expect(card("Disponible").getByRole("heading")).toHaveText(ready);
+  await expect(card("En preparación")).toHaveCount(total - ready.length);
+  await expect(page.locator(".ai-academy-hero__stats")).toContainText(new RegExp(`${ready.length}\\s*cursos? disponibles?\\s*${total - ready.length}\\s*en preparación`));
+
+  await card("Disponible").first().getByRole("link", { name: "Ver curso" }).click();
+  await expect(page.locator(".ai-academy-note")).toContainText("Curso disponible.");
+  await page.goto("/#/ai-academy/curso/ai-02");
+  await expect(page.locator(".ai-academy-note")).toContainText("Curso en preparación.");
+});
+
 test("un tema marcado en el temario cuenta en el curso y sigue tras recargar", async ({ page }) => {
   await page.goto("/#/ai-academy/curso/ai-02");
   await expect(page.locator("#ai-academy-title")).toBeVisible();
