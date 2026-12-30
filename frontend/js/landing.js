@@ -215,7 +215,7 @@ function headerHtml() {
   return `
     <header class="lp-header">
       <div class="lp-header__inner lp-wrap">
-        <a class="lp-brand" href="${LANDING_ROUTE}" aria-label="Python Learning Dashboard: inicio de la portada">
+        <a class="lp-brand" href="${LANDING_ROUTE}">
           <span class="brand__logo" aria-hidden="true">Py</span>
           <span class="lp-brand__name">Python Learning <span>Dashboard</span></span>
         </a>
@@ -303,7 +303,7 @@ function routesHtml(index, content) {
       title: "AI Academy",
       level: "Academia · inteligencia artificial",
       text: "Aprende a usar la IA, crear aplicaciones con modelos y desplegar sistemas inteligentes: 5 itinerarios, del uso profesional al proyecto final. Ya están las lecciones de Fundamentos de IA; el resto de cursos tienen su temario.",
-      facts: ["20 cursos", "5 itinerarios"],
+      facts: ["1 curso disponible", "19 en preparación"],
       progress: "",
       href: "#/ai-academy",
       action: "Ver la academia",
@@ -607,7 +607,7 @@ function catalogHtml(index, content) {
           <div>
             <h3>AI Academy</h3>
             <p class="lp-muted">Catálogo de inteligencia artificial por itinerarios, con temarios y lecciones que se van publicando por etapas.</p>
-            <ul><li><a href="#/ai-academy">AI Academy</a> <span class="lp-muted">20 cursos · 5 itinerarios</span></li></ul>
+            <ul><li><a href="#/ai-academy">AI Academy</a> <span class="lp-muted">1 curso disponible · 19 en preparación</span></li></ul>
           </div>
           <div>
             <h3>Certificación PCAP</h3>

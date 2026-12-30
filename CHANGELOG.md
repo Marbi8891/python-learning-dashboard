@@ -145,6 +145,10 @@ Primera Beta con versión; antes se llamaba «Beta 0.1.0». En desarrollo, con c
   crear el documento. La web nunca sube sin versión: si no la conoce, lee y fusiona antes, y trata el 428
   como un 409. Pruebas de concurrencia con PostgreSQL real (`STATE_TEST_DATABASE_URL`). Ver
   `docs/SYNC_VERSIONING.md`.
+- AI Academy: el catálogo, los itinerarios y la portada dicen qué cursos están disponibles y cuáles en preparación
+  (antes anunciaban 20 cursos y 314 h con uno solo escrito). Se calcula a partir de las lecciones que existen.
+- El confeti de celebración ya no tapa el texto de los avisos.
+- Los enlaces de la marca se llaman igual que su texto visible (WCAG 2.5.3) y axe-core pasa a la versión 4.14.1.
 - Errores de los formularios en tema oscuro: el rojo no tenía contraste suficiente (3,54:1; ahora más de 4,5:1).
 - Simulacros verificados (PLD-001): varios inicios a la vez de la misma cuenta ya no se saltan el límite diario
   ni dejan dos simulacros abiertos. `start_exam` bloquea la fila del usuario antes de contar; prueba de

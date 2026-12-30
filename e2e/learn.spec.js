@@ -42,7 +42,7 @@ test("la raíz enseña siempre la portada, que presenta la web y lleva a empezar
   await expect(page.locator("#lp-title")).toBeVisible();
   // El logo de la cabecera también lleva a la portada
   await page.goto("/#/aprender");
-  await page.getByRole("link", { name: "Python Learning Dashboard: ir a la portada" }).click();
+  await page.locator("#sidebar").getByRole("link", { name: "Python Learning Dashboard", exact: true }).click();
   await expect(page).toHaveURL(/#\/portada$/);
   await expect(page.locator("#lp-title")).toBeVisible();
 });
