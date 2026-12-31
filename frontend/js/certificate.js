@@ -99,9 +99,9 @@ export function renderCertificate(content) {
       <p class="certificate__lead">Se certifica que</p>
       <h2 class="certificate__name">${escapeHtml(name || "—")}</h2>
       <p class="certificate__text">ha completado el curso <em>${escapeHtml(content.course.title)}</em>:
-        ${status.lessons} lecciones del temario del examen PCAP-31-03 con ejercicios corregidos,
+        ${status.lessons} lecciones completadas del temario del examen PCAP-31-03,
         y ha aprobado un simulacro de examen con un <strong>${status.best} %</strong>.</p>
-      <p class="certificate__date">${date}</p>
+      <p class="certificate__date">Generado el ${date}</p>
       <p class="certificate__verified">${slot("certificate")}</p>
       <p class="certificate__disclaimer">Documento de un proyecto educativo. No es una certificación oficial
         del Python Institute ni la sustituye.</p>
@@ -175,7 +175,7 @@ function courseCertificateBody(course, status, bank) {
       <p class="certificate__text">ha completado el curso <em>${escapeHtml(course.title)}</em> (${escapeHtml(course.subtitle)})
         con un dominio del <strong>${status.score} %</strong> sobre ${bank.questions.length} preguntas comprobadas,
         repartidas en ${bank.exam.blocks.length} bloques.</p>
-      <p class="certificate__date">${date}</p>
+      <p class="certificate__date">Generado el ${date}</p>
       <p class="certificate__verified">Progreso comprobado en el navegador del alumno: orientativo, no verificado por el servidor.</p>
       <p class="certificate__disclaimer">Documento de un proyecto educativo. No es un título oficial ni sustituye
         a la evaluación del centro.</p>

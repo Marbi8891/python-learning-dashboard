@@ -163,6 +163,8 @@ cambios se agrupan por fecha de merge, con el número de pull request entre par�
 - Límite de intentos por IP: opción `TRUST_CF_CONNECTING_IP` (desactivada por defecto) para usar la IP que
   pone Cloudflare. Con la última de `X-Forwarded-For`, si es la de un proxy de Render, todos los visitantes
   comparten 5 intentos por minuto. Cómo comprobarlo y activarlo, en `docs/DEPLOY.md`.
+- Certificado del PCAP: decía que las lecciones tenían «ejercicios corregidos» aunque se hubieran marcado a mano. Ahora dice
+  que están completadas, y la fecha de los certificados deja claro que es la de hoy («Generado el…»).
 - Excel profesional: «elige el resultado» muestra bien los errores (#¡DIV/0!) y los valores lógicos.
 - Pruebas del backend: las de límite de intentos fallaban a veces si el minuto cambiaba a mitad de la prueba.
   Ahora usan un reloj parado (`limits_clock` en `conftest.py`); los límites no cambian.
