@@ -1,6 +1,6 @@
 {
   "name": "python-learning-dashboard",
-  "version": "1.0.0",
+  "version": "1.1.0-beta.1",
   "private": true,
   "description": "Tests del frontend del Python Learning Dashboard: unitarios (node --test) y end-to-end (frontend + backend reales)",
   "scripts": {
@@ -9,7 +9,7 @@
     "test:e2e:ui": "playwright test --ui"
   },
   "devDependencies": {
-    "@axe-core/playwright": "4.10.2",
+    "@axe-core/playwright": "4.14.1",
     "@playwright/test": "1.65.2",
     "pyodide": "314.0.7"
   }

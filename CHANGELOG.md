@@ -3,12 +3,23 @@
 Los cambios importantes del proyecto, del más reciente al más antiguo. El formato sigue
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
-El proyecto no publica versiones numeradas: cada merge a `main` se publica en la web. Por eso los
-cambios se agrupan por fecha de merge, con el número de pull request entre paréntesis.
+Cada merge a `main` se publica en la web, y los cambios se agrupan por fecha de merge, con el número de
+pull request entre paréntesis. Desde la 1.1.0-beta.1 los hitos llevan además un número de versión
+([SemVer](https://semver.org/lang/es/)), que sigue a la etiqueta `v1.0.0`.
 
 ## [Sin publicar]
 
+## [1.1.0-beta.1] - en preparación
+
+Primera Beta con versión; antes se llamaba «Beta 0.1.0». En desarrollo, con contenido incompleto: AI Academy
+(8 lecciones escritas de 296 temas), Academia de programación (un módulo escrito), Mi Carrera en IA y sus prácticas.
+
 ### Añadido
+- Prácticas de programación (`#/carrera/practicas`): 28 prácticas del Programming Path, con tareas, entregables,
+  criterios de aceptación, enlace a la evidencia y notas. No se corrigen solas: las marca el alumno. Se guardan en
+  el documento `career`, así que se sincronizan con la cuenta. El itinerario de 17 módulos
+  (`scripts/career/programming_path.py`) es un borrador y todavía no se ve en la web.
+- Catálogo de recursos: 40 recursos más (64 en total), con su fecha de revisión y su licencia.
 - AI Academy (`#/ai-academy`, enlace en el menú «Otros cursos» y en la portada): catálogo de 20 cursos en 5
   itinerarios, temario de cada curso con seguimiento por temas y las 8 lecciones de Fundamentos de IA: acertar su quiz habilita
   «Marcar lección como completada», y la lección queda completada al pulsarlo. Sin APIs de pago ni XP. El progreso se guarda en el navegador y, con sesión, en
@@ -138,6 +149,11 @@ cambios se agrupan por fecha de merge, con el número de pull request entre par�
   crear el documento. La web nunca sube sin versión: si no la conoce, lee y fusiona antes, y trata el 428
   como un 409. Pruebas de concurrencia con PostgreSQL real (`STATE_TEST_DATABASE_URL`). Ver
   `docs/SYNC_VERSIONING.md`.
+- AI Academy: el catálogo, los itinerarios y la portada dicen qué cursos están disponibles y cuáles en preparación
+  (antes anunciaban 20 cursos y 314 h con uno solo escrito). Se calcula a partir de las lecciones que existen.
+- El confeti de celebración ya no tapa el texto de los avisos.
+- Los enlaces de la marca se llaman igual que su texto visible (WCAG 2.5.3) y axe-core pasa a la versión 4.14.1.
+- Errores de los formularios en tema oscuro: el rojo no tenía contraste suficiente (3,54:1; ahora más de 4,5:1).
 - Simulacros verificados (PLD-001): varios inicios a la vez de la misma cuenta ya no se saltan el límite diario
   ni dejan dos simulacros abiertos. `start_exam` bloquea la fila del usuario antes de contar; prueba de
   concurrencia con PostgreSQL en CI (`test_verified_concurrency.py`).

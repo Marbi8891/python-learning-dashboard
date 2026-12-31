@@ -55,7 +55,7 @@ async def lifespan(api: FastAPI):
 _docs = get_settings().enable_docs
 app = FastAPI(
     title="Python Learning Dashboard API",
-    version="1.0.0",
+    version="1.1.0-beta.1",
     lifespan=lifespan,
     # En producción no se publica el mapa de la API (ENABLE_DOCS=true para verla en local)
     docs_url="/docs" if _docs else None,

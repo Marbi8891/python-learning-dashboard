@@ -7,7 +7,7 @@ const { test, expect, uniqueEmail } = require("./fixtures");
 const API = "http://127.0.0.1:8000";
 const PASSWORD = "contraseña-segura";
 const FINANCE_KEY = "pld:career-finance";
-const SECTIONS = ["resumen", "ruta", "competencias", "proyectos", "plan", "objetivo", "preparacion"];
+const SECTIONS = ["resumen", "ruta", "competencias", "proyectos", "plan", "objetivo", "preparacion", "practicas"];
 
 const view = (page) => page.locator("#career-view");
 const title = (page) => page.locator("#career-title");
@@ -34,6 +34,7 @@ test("el menú lleva a Mi Carrera en IA y cada sección se marca como actual", a
     ["Plan", "Plan de 36 meses"],
     ["Objetivo", "Objetivo económico"],
     ["Preparación", "Listas de comprobación"],
+    ["Prácticas de programación", "Prácticas de programación"],
     ["Resumen", "Siguiente actividad"],
   ]) {
     await nav.getByRole("link", { name, exact: true }).click();
@@ -230,6 +231,14 @@ for (const colorScheme of ["light", "dark"]) {
     for (const section of SECTIONS) {
       await open(page, section);
       if (section === "ruta") await view(page).locator("#m-m1 summary").click(); // también una lista abierta
+      if (section === "practicas") {
+        await view(page).locator(".career-module > summary").first().click();
+        await view(page).locator(".career-practice > summary").first().click(); // y un formulario abierto…
+        const form = view(page).locator(".career-practice-form").first();
+        await form.getByLabel(/Enlace a la evidencia/).fill("http://ejemplo.com");
+        await form.getByRole("button").click(); // …con su mensaje de error
+        await expect(form.getByRole("status")).toContainText("debe ser HTTPS");
+      }
       await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running"));
       const results = await new AxeBuilder({ page }).include("#career-view").withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
       const summary = results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(", ")}`);
@@ -237,6 +246,35 @@ for (const colorScheme of ["light", "dark"]) {
     }
   });
 }
+
+test("prácticas de programación: se guardan con su evidencia y siguen al recargar", async ({ page }) => {
+  await open(page, "practicas");
+  await expect(view(page)).toContainText("0 de 28 completadas");
+  const practice = view(page).locator(".career-practice").first();
+  const show = async () => {
+    await view(page).locator(".career-module > summary").first().click();
+    await practice.locator("summary").click();
+  };
+  await show();
+
+  // Un enlace que no es https no se guarda
+  await practice.getByLabel(/Enlace a la evidencia/).fill("http://ejemplo.com/repo");
+  await practice.getByRole("button", { name: "Guardar práctica" }).click();
+  await expect(practice.getByRole("status")).toContainText("El enlace debe ser HTTPS");
+  await expect(view(page)).toContainText("0 de 28 completadas");
+
+  await practice.getByLabel("Marcar como completada").check();
+  await practice.getByLabel(/Enlace a la evidencia/).fill("https://github.com/alumno/practica");
+  await practice.getByRole("button", { name: "Guardar práctica" }).click();
+  await expect(practice.getByRole("status")).toContainText("Práctica guardada");
+  await expect(view(page)).toContainText("1 de 28 completadas");
+
+  await page.reload();
+  await expect(view(page)).toContainText("1 de 28 completadas");
+  await show();
+  await expect(practice.getByLabel("Marcar como completada")).toBeChecked();
+  await expect(practice.getByLabel(/Enlace a la evidencia/)).toHaveValue("https://github.com/alumno/practica");
+});
 
 test("en inglés: menú, secciones y estados traducidos", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("pld:prefs", JSON.stringify({ lang: "en" })));

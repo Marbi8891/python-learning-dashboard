@@ -292,7 +292,7 @@
 .account-form input { width: 100%; }
 .account-form input[aria-invalid="true"] { border-color: var(--color-danger); box-shadow: inset 0 0 0 1px var(--color-danger); }
 .form-message:empty { display: none; }
-.form-message { margin: 0; color: var(--color-danger-strong); }
+.form-message { margin: 0; color: var(--color-danger); }
 .form-message[data-ok="true"] { color: var(--color-text); }
 .activity-list { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-2); }
 .activity-list li { display: grid; border-left: 3px solid var(--color-border); padding-left: var(--space-3); }
