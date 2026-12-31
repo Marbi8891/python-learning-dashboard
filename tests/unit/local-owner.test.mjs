@@ -4,16 +4,20 @@ import { test } from "node:test";
 import { claimLocalProgress, clearedOnLogout, isProgressKey, LOCAL_ONLY_KEYS, OWNER_KEY, STASH_PREFIX } from "../../frontend/js/local-owner.js";
 import { FINANCE_KEY } from "../../frontend/js/career/career-finance.js";
 
-/** localStorage en memoria con la misma interfaz. */
-function memoryStorage(initial = {}) {
+/** localStorage en memoria con la misma interfaz. Con `limit`, no caben más caracteres (cuota). */
+function memoryStorage(initial = {}, { limit = Infinity, refuse = () => false } = {}) {
   const map = new Map(Object.entries(initial));
+  const used = (skip) => [...map].reduce((sum, [k, v]) => sum + (k === skip ? 0 : k.length + v.length), 0);
   return {
     get length() {
       return map.size;
     },
     key: (i) => [...map.keys()][i] ?? null,
     getItem: (k) => (map.has(k) ? map.get(k) : null),
-    setItem: (k, v) => map.set(k, String(v)),
+    setItem: (k, v) => {
+      if (refuse(k) || used(k) + k.length + String(v).length > limit) throw new Error("QuotaExceededError");
+      map.set(k, String(v));
+    },
     removeItem: (k) => map.delete(k),
     dump: () => Object.fromEntries(map),
   };
@@ -89,4 +93,36 @@ test("los datos económicos son progreso: si entra otra cuenta se apartan para s
   assert.equal(storage.getItem(FINANCE_KEY), null, "la cuenta 2 no los ve");
   assert.deepEqual(claimLocalProgress(1, storage), { swapped: true });
   assert.equal(storage.getItem(FINANCE_KEY), "dinero-de-1");
+});
+
+const FULL = { [OWNER_KEY]: "1", "pld:completed": '["hola"]', "pld:pcap": "x".repeat(500), "pld:prefs": "p" };
+
+test("sin espacio para dos copias, aparta igualmente lo de la otra cuenta", () => {
+  const storage = memoryStorage(FULL, { limit: 700 });
+  assert.deepEqual(claimLocalProgress(2, storage), { swapped: true });
+  assert.equal(storage.getItem("pld:pcap"), null);
+  assert.equal(JSON.parse(storage.getItem(`${STASH_PREFIX}1`))["pld:pcap"].length, 500);
+  assert.equal(storage.getItem(OWNER_KEY), "2");
+});
+
+test("si no se puede apartar, avisa y no cambia nada: ni el dueño ni el progreso", () => {
+  const storage = memoryStorage(FULL, { refuse: (key) => key.startsWith(STASH_PREFIX) });
+  assert.throws(() => claimLocalProgress(2, storage), /QuotaExceededError/);
+  assert.deepEqual(storage.dump(), FULL);
+  // La dueña puede volver a entrar con todo en su sitio
+  assert.deepEqual(claimLocalProgress(1, storage), { swapped: false });
+});
+
+test("un apartado dañado no impide apartar lo de ahora ni bloquea a su dueña", () => {
+  const storage = memoryStorage({ [OWNER_KEY]: "1", "pld:pcap": "A", [`${STASH_PREFIX}1`]: "{roto" });
+  assert.deepEqual(claimLocalProgress(2, storage), { swapped: true });
+  assert.deepEqual(JSON.parse(storage.getItem(`${STASH_PREFIX}1`)), { "pld:pcap": "A" });
+  const own = memoryStorage({ [OWNER_KEY]: "1", [`${STASH_PREFIX}1`]: "{roto" });
+  assert.deepEqual(claimLocalProgress(1, own), { swapped: false });
+});
+
+test("con el almacenamiento lleno y sin progreso de otra cuenta, se puede entrar", () => {
+  const storage = memoryStorage({ "pld:pcap": "anon" }, { refuse: (key) => key === OWNER_KEY });
+  assert.deepEqual(claimLocalProgress(1, storage), { swapped: false });
+  assert.equal(storage.getItem("pld:pcap"), "anon");
 });

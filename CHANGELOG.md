@@ -137,6 +137,10 @@ cambios se agrupan por fecha de merge, con el número de pull request entre par�
 - Simulacros verificados (PLD-001): varios inicios a la vez de la misma cuenta ya no se saltan el límite diario
   ni dejan dos simulacros abiertos. `start_exam` bloquea la fila del usuario antes de contar; prueba de
   concurrencia con PostgreSQL en CI (`test_verified_concurrency.py`).
+- Cuentas compartidas (AUTH-02): si no se podía apartar el progreso de otra cuenta (almacenamiento del
+  navegador lleno), el fallo se ignoraba y la fusión subía ese progreso a la cuenta que entraba. Ahora el
+  cambio de dueño sale entero o no cambia nada, necesita menos espacio y, si aun así no cabe, la sesión no
+  se inicia y se explica por qué.
 - Curso de ciberseguridad: el progreso (semanas completadas y cuestionarios) solo vivía en el navegador y
   «Cerrar sesión» lo borraba sin copia en la cuenta, aunque el aviso decía que se subiría. Ahora es el
   documento `cybersecurity` de `/api/v1/course-state` (versión, 409, fusión al entrar, subida antes de
