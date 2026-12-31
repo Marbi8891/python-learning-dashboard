@@ -137,6 +137,12 @@ def export_my_data(user: CurrentUser, db: DbSession) -> UserExport:
                 .order_by(VerifiedExam.id)
             )
         ],
+        entitlements=[
+            EntitlementOut.model_validate(e)
+            for e in db.scalars(
+                select(Entitlement).where(Entitlement.user_id == user.id).order_by(Entitlement.id)
+            )
+        ],
         exported_at=datetime.now(UTC),
     )
 

@@ -164,6 +164,8 @@ cambios se agrupan por fecha de merge, con el número de pull request entre par�
 - Excel profesional: «elige el resultado» muestra bien los errores (#¡DIV/0!) y los valores lógicos.
 - Pruebas del backend: las de límite de intentos fallaban a veces si el minuto cambiaba a mitad de la prueba.
   Ahora usan un reloj parado (`limits_clock` en `conftest.py`); los límites no cambian.
+- Exportación de datos (RGPD): «Descargar mis datos» no incluía los derechos de acceso de la cuenta. Ahora están
+  todos, también los caducados.
 - Despliegue de Pages: `pages: write` e `id-token: write` solo los tiene el job que publica, no el que construye.
 - Lecciones completadas: si se completaba una mientras la cuenta se sincronizaba, desaparecía hasta volver a entrar; y si
   el servidor fallaba en ese momento, el inicio de sesión daba error y no se reintentaba. Ahora se conserva lo cambiado
