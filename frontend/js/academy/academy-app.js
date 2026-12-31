@@ -17,6 +17,7 @@
 
 import { escapeHtml, renderInline } from "../markdown.js";
 import { notFoundHtml } from "../not-found.js";
+import { decodePart } from "../route-parts.js";
 import { ACADEMY_COURSES } from "../catalog.js";
 import { focusSelector, keepForms } from "../form-keep.js";
 import {
@@ -91,7 +92,7 @@ function loadCatalog() {
 
 /** Ruta del hash troceada: { section } para las secciones fijas o { roadmap, module, lesson }. */
 export function parseRoute(hash) {
-  const parts = hash.slice(BASE.length).split("/").filter(Boolean).map(decodeURIComponent);
+  const parts = hash.slice(BASE.length).split("/").filter(Boolean).map(decodePart);
   if (parts.length === 0) return { section: "" };
   if (parts.length === 1 && SECTIONS.some((s) => s.id === parts[0])) return { section: parts[0] };
   if (parts.length > 3) return { invalid: true };

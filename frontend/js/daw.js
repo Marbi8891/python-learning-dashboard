@@ -25,6 +25,7 @@ import { completedCount, completeLesson, visitLesson } from "./lesson-progress.j
 import { enoughEvidence, MIN_EVIDENCE } from "./pcap-store.js";
 import { loadCurriculum, renderCurriculum } from "./curriculum.js";
 import { escapeHtml, renderInline, renderMarkdown, safeUrl } from "./markdown.js";
+import { decodePart } from "./route-parts.js";
 import { notFoundHtml } from "./not-found.js";
 
 for (const [name, language] of Object.entries({ java, javascript, sql })) {
@@ -616,7 +617,7 @@ function check() {
 let current = null; // datos del curso a la vista
 
 function parse(route) {
-  const [, , id, view, arg] = route.split("/").map(decodeURIComponent); // "#/daw/<id>/<view>/<arg>"
+  const [, , id, view, arg] = route.split("/").map(decodePart); // "#/daw/<id>/<view>/<arg>"
   return { id, view, arg };
 }
 

@@ -11,6 +11,7 @@
 
 import { locale } from "../i18n.js";
 import { prefersReducedMotion } from "../prefs.js";
+import { decodePart } from "../route-parts.js";
 import { learning, loadLearningContent, onLearningChange, saveLearning } from "./learn-store.js";
 import { onPlannerChange, planner, planOptions, savePlanner } from "./planner-store.js";
 import { acceptanceRate, addExam, plannerHistory, removeExam, setMinutes, setTaskStatus, todayTasks, upcomingExams } from "./planner.js";
@@ -772,7 +773,7 @@ function render(route, { focusSelector = null } = {}) {
 }
 
 function renderView(route) {
-  const [, section, arg] = route.split("/").map(decodeURIComponent); // "#/teoria/bucles"
+  const [, section, arg] = route.split("/").map(decodePart); // "#/teoria/bucles"
   if (section === "sesion") {
     renderSession();
     return;

@@ -110,6 +110,7 @@ self.PLD_PRECACHE = [
  "js/pyodide-worker.js",
  "js/python-runner.js",
  "js/quiz.js",
+ "js/route-parts.js",
  "js/srs.js",
  "js/store.js",
  "js/sync-gate.js",

@@ -19,6 +19,7 @@ import {
 } from "./console.js";
 import { lessonMinutes, stars } from "./course.js";
 import { notFoundHtml } from "./not-found.js";
+import { decodePart } from "./route-parts.js";
 import {
   BADGES,
   game,
@@ -833,7 +834,7 @@ function navigate({ moveFocus = true } = {}) {
   }
 
   // #/leccion/ sin nombre abre la lección por la que vas; un nombre que no existe, «no encontrada»
-  const requested = decodeURIComponent(location.hash.slice(ROUTE_PREFIX.length));
+  const requested = decodePart(location.hash.slice(ROUTE_PREFIX.length));
   if (requested && !content.lessons.has(requested)) {
     showNotFound({ what: "esta lección", back: { href: HOME_ROUTE, label: "Ver las lecciones del curso" } }, { moveFocus });
     return;
