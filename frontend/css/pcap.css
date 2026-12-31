@@ -203,9 +203,12 @@
   box-shadow: 0 8px 24px -16px var(--shadow);
 }
 
+/* Es el h1 de la práctica, el simulacro y las sesiones: sin el interlineado ni el espaciado de los h1 grandes */
 .exam-bar__title {
   font-family: var(--font-display);
   font-size: 20px;
+  line-height: inherit;
+  letter-spacing: inherit;
   color: var(--color-strong);
 }
 

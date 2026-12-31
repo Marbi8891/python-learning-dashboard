@@ -354,7 +354,7 @@ function continueHtml(courses) {
   const recommended = step
     ? `<h3 class="dash-card__title">Siguiente paso recomendado</h3>
        <p><strong>${escapeHtml(conceptTitle(step.concept))}</strong></p>
-       <p class="account-card__meta">${escapeHtml(step.reason)}</p>
+       <p class="account-card__meta">${renderInline(step.reason)}</p>
        <p class="dash-card__actions"><a class="btn btn--ghost" href="#/aprender">Ir al plan de hoy</a></p>`
     : nextLesson
       ? `<h3 class="dash-card__title">Siguiente paso recomendado</h3>
@@ -641,7 +641,7 @@ function planningHtml() {
     const due = [...s.values()].filter((x) => x.due).length;
     today = budget.items.length
       ? `<ol class="activity-list dash-plan">${budget.items
-          .map((item) => `<li><strong>${escapeHtml(conceptTitle(item.concept))}</strong><span class="account-card__meta">${escapeHtml(item.reason)} · unos ${item.minutes} min</span></li>`)
+          .map((item) => `<li><strong>${escapeHtml(conceptTitle(item.concept))}</strong><span class="account-card__meta">${renderInline(item.reason)} · unos ${item.minutes} min</span></li>`)
           .join("")}</ol>
          <p class="account-card__meta">Plan para ${budget.availableMinutes} minutos (lo cambias en Aprender): ${budget.plannedMinutes} min previstos${budget.deferredCount ? ` y ${plural(budget.deferredCount, "tarea", "tareas")} para otro día` : ""}. ${due ? `${plural(due, "concepto con repaso pendiente", "conceptos con repaso pendiente")}.` : "Sin repasos de conceptos pendientes."}</p>`
       : `<p class="empty-state">No hay nada pendiente para hoy. Haz un simulacro o repasa lo que quieras en <a href="#/practicar">Practicar</a>.</p>`;

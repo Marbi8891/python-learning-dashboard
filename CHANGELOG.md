@@ -133,6 +133,10 @@ cambios se agrupan por fecha de merge, con el número de pull request entre par�
   (`docs/DEPLOY.md` §5).
 
 ### Corregido
+- Las prácticas de DAW y del PCAP, el simulacro y las sesiones de «Aprender» tienen título de primer nivel (`h1`); antes
+  era un `span` y un lector de pantalla no encontraba el título de la página. El aspecto no cambia.
+- El motivo de cada tarea del plan muestra `range` y demás nombres de Python como código, no entre acentos graves.
+- README y memoria: 31 conceptos y 387 ejercicios. Una prueba compara las cifras del README con el temario.
 - Sincronización (PLD-003): un guardado sin `version` ya no sobrescribe un documento de progreso que
   ya existe en la cuenta. El servidor responde 428 y lo registra (`pld.sync`); sin versión solo se puede
   crear el documento. La web nunca sube sin versión: si no la conoce, lee y fusiona antes, y trata el 428

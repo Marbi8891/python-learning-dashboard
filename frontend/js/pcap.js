@@ -431,7 +431,7 @@ function renderExamQuestion() {
     .join("");
   return `
     <div class="exam-bar">
-      <span class="exam-bar__title" id="pcap-title" tabindex="-1">Pregunta ${session.index + 1} de ${session.items.length}</span>
+      <h1 class="exam-bar__title" id="pcap-title" tabindex="-1">Pregunta ${session.index + 1} de ${session.items.length}</h1>
       <span class="exam-bar__timer">Tiempo: <span id="exam-timer" role="timer" data-low="${left <= 300}">${clock(left)}</span></span>
       <p class="visually-hidden" id="exam-announce" aria-live="polite"></p>
     </div>
@@ -543,7 +543,7 @@ function renderPractice() {
   const name = session.block === "repaso" ? "Repaso de hoy" : block(session.block).title.es;
   const head = `
     <div class="exam-bar">
-      <span class="exam-bar__title" id="pcap-title" tabindex="-1">${session.block === "repaso" ? "" : "Práctica · "}${escapeHtml(name)}</span>
+      <h1 class="exam-bar__title" id="pcap-title" tabindex="-1">${session.block === "repaso" ? "" : "Práctica · "}${escapeHtml(name)}</h1>
       <span>Pregunta ${Math.min(session.index + 1, session.items.length)} de ${session.items.length}</span>
       <span class="combo" data-hot="${session.combo >= 3}" aria-live="polite">Racha: ${session.combo}</span>
     </div>`;

@@ -92,7 +92,7 @@ function header() {
   const left = secondsLeft(session);
   return `
     <div class="exam-bar lx-session-bar">
-      <span class="exam-bar__title" id="learn-title" tabindex="-1">${escapeHtml(session.title)}</span>
+      <h1 class="exam-bar__title" id="learn-title" tabindex="-1">${escapeHtml(session.title)}</h1>
       ${session.phase === "done" ? "" : `<span>Ejercicio ${position} de ${total}</span>`}
       ${session.phase === "done" ? "" : meter(session.index / total, "Progreso de la sesión")}
       ${left !== null && session.phase !== "done" ? `<span class="exam-bar__timer" id="lx-timer" role="timer" aria-live="off">${formatTime(left)}</span>` : ""}

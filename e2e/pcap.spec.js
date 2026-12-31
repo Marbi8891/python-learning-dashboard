@@ -45,7 +45,7 @@ test("simulacro: 40 preguntas, marcar, saltar, terminar y revisar", async ({ pag
   await page.locator(".exam-q input").first().check();
   await expect(page.locator('[data-go="0"]')).toHaveAttribute("data-state", /answered/);
   await page.getByRole("button", { name: "Siguiente →" }).click();
-  await expect(page.locator("#pcap-title")).toHaveText("Pregunta 2 de 40");
+  await expect(page.getByRole("main").getByRole("heading", { level: 1 })).toHaveText("Pregunta 2 de 40");
   await page.getByRole("button", { name: "Marcar para revisar" }).click();
   await expect(page.locator('[data-go="1"]')).toHaveAttribute("data-state", /flagged/);
   await page.locator('[data-go="39"]').click();
