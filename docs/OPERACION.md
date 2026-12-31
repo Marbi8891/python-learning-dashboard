@@ -32,7 +32,7 @@ Un monitor gratuito avisa por email si la web o la API dejan de responder. Por e
 
 | Monitor | URL | Cada | Alerta si |
 |---|---|---|---|
-| Web | `https://marbi8891.github.io/python-learning-dashboard/` | 5 min | no responde 200 |
+| Web | `https://pythonlearningdashboard.com/` | 5 min | no responde 200 |
 | API viva | `https://<tu-servicio>.onrender.com/api/health` | 5 min | no responde 200 |
 | API lista | `https://<tu-servicio>.onrender.com/api/v1/ready` | 60 min | no responde 200 |
 

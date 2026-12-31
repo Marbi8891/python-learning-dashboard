@@ -161,6 +161,9 @@ cambios se agrupan por fecha de merge, con el número de pull request entre par�
 - Excel profesional: contraste insuficiente del texto de los módulos «Próximamente» en tema claro.
 
 ### Cambiado
+- Dominio propio: la dirección pública pasa a ser `https://pythonlearningdashboard.com` (canonical, Open Graph, sitemap,
+  robots, enlaces de recuperación y CORS). La página de error y el aviso legal dejan de depender de la carpeta
+  `/python-learning-dashboard/`. Orden de activación y vuelta atrás en `docs/deployment/CUSTOM_DOMAIN_DEPLOYMENT.md`.
 - Seguridad (RT-004): la web ya no usa estilos en línea propios. Las barras de progreso pintan
   `data-meter="NN"` y `frontend/js/meters.js` lo pasa a `--value` con el CSSOM; los pocos `style="…"`
   fijos de `index.html` pasan a clases. La CSP publicada mantiene `'unsafe-inline'` en `style-src`

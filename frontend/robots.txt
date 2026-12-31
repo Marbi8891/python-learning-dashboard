@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://marbi8891.github.io/python-learning-dashboard/sitemap.xml
+Sitemap: https://pythonlearningdashboard.com/sitemap.xml

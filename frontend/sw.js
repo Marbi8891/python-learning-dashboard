@@ -31,7 +31,7 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
       .keys()
-      // Solo las cachés propias: el origen marbi8891.github.io lo comparten otros proyectos de Pages
+      // Solo las cachés propias: en el origen de GitHub Pages (marbi8891.github.io) hay otros proyectos
       .then((keys) =>
         Promise.all(
           keys.filter((k) => k.startsWith("pld-site-") && k !== SITE_CACHE).map((k) => caches.delete(k)),
