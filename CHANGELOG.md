@@ -30,6 +30,10 @@ cambios se agrupan por fecha de merge, con el número de pull request entre par�
   por defecto y validada al arrancar (URL sin credenciales ni ruta, host permitido, HTTPS fuera de la red local,
   token fuera de este equipo); cliente de servidor a servidor sin redirecciones, con tiempo de espera y tope de
   bytes; `GET /api/v1/ai/status` con sesión y el campo `ai` en `/health`. Sin interfaz ni rutas de generación todavía.
+- Rutas de aprendizaje (`#/rutas`, DEC-023): Python Developer, DAW Developer, Web Developer, Cybersecurity, AI Engineer y
+  Excel Professional. Cada una ordena cursos que ya existen, con objetivo, requisitos, criterio de cada paso y lo que falta
+  por publicar. El progreso es el de cada curso: no hay otro ni suma XP. Qué rutas sigues se guarda en el navegador y, con
+  sesión, en la cuenta (documento `paths`, sin tablas). Sustituye al prototipo del PR #229.
 - «Mi Carrera en IA» (`#/carrera`), Fase C del itinerario (DEC-012): resumen con la siguiente actividad
   (pausada si hay un examen o entrega de DAW a 7 días o menos), ruta de 8 módulos con sus unidades,
   32 competencias explicadas, proyectos y criterios, plan de 36 meses editable, objetivo económico solo en el

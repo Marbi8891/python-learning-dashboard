@@ -46,6 +46,7 @@ import { initCareerSync } from "./career/career-store.js";
 import { initCyberSync } from "./cybersecurity-store.js";
 import { initAcademySync } from "./academy/academy-store.js";
 import { initAIAcademySync } from "./ai-academy-store.js";
+import { initPathsSync } from "./paths/paths-store.js";
 import { lightDismiss } from "./dialogs.js";
 import { watchMeters } from "./meters.js";
 import { initPrefs } from "./prefs.js";
@@ -74,6 +75,8 @@ const ZONE_LOADERS = {
   career: (load) => load("./career/career-app.js"),
   // Academia de programación (DEC-022): rutas como Full Stack, solo en sus rutas
   academy: (load) => load("./academy/academy-app.js"),
+  // Rutas de aprendizaje (DEC-023): ordenan los cursos que ya existen, sin progreso propio
+  paths: (load) => load("./paths/paths-app.js").then((module) => (module.initPaths(), module)),
   // AI Academy: catálogo, temarios y lecciones (~45 KB) solo se descargan en sus rutas
   aiacademy: (load) => load("./ai-academy.js").then((module) => (module.initAIAcademy(), module)),
   cyber: (load) =>
@@ -156,6 +159,7 @@ const EXCEL_ALIAS = "#/excel-academy"; // nombre alternativo: se reescribe a EXC
 const CYBER_ROUTE = "#/ciberseguridad";
 const CAREER_ROUTE = "#/carrera";
 const ACADEMY_ROUTE = "#/academia"; // Academia de programación; #/academia/excel va antes, a su zona
+const PATHS_ROUTE = "#/rutas";
 const mobile = window.matchMedia("(max-width: 900px)");
 
 const content = {
@@ -511,6 +515,8 @@ const VIEWS = {
   career: { element: "#career-view", title: "Mi Carrera en IA · Python Learning Dashboard", focus: null, render: null },
   // La academia se pinta sola (openAcademy): tiene notas y quizzes a medio responder
   academy: { element: "#academy-view", title: "Academia de programación · Python Learning Dashboard", focus: null, render: null },
+  // Las rutas se pintan solas (openPaths): esperan a los datos de cada curso
+  paths: { element: "#paths-view", title: "Rutas de aprendizaje · Python Learning Dashboard", focus: null, render: null },
   aiacademy: { element: "#ai-academy-view", title: () => zones.aiacademy.aiAcademyTitle(location.hash), focus: "#ai-academy-title", render: () => renderAIacademy(location.hash) },
   // Página no encontrada (NAV-01) o contenido que no se pudo cargar
   notfound: { element: "#notfound-view", title: () => content.statusTitle, focus: "#notfound-title", render: () => content.statusHtml },
@@ -544,7 +550,7 @@ function updatePrivateNav() {
 }
 
 /** Entrada del menú que corresponde a la vista actual. */
-const NAV_OF_VIEW = { aiacademy: "ai-academy", academy: "academia", plans: "planes", cyber: "cyber", home: "pcap-curso", lesson: "pcap-curso", certificate: "pcap-curso", pcap: "pcap", daw: "daw", excel: "excel", career: "carrera", profile: "progreso", private: "panel" };
+const NAV_OF_VIEW = { paths: "rutas", aiacademy: "ai-academy", academy: "academia", plans: "planes", cyber: "cyber", home: "pcap-curso", lesson: "pcap-curso", certificate: "pcap-curso", pcap: "pcap", daw: "daw", excel: "excel", career: "carrera", profile: "progreso", private: "panel" };
 
 function updateSiteNav() {
   const key = content.view === "learn" ? learnNavKey(location.hash) : NAV_OF_VIEW[content.view];
@@ -777,6 +783,12 @@ function navigate({ moveFocus = true } = {}) {
     if (awaitZone("academy", moveFocus)) return;
     showPage("academy", { moveFocus: false });
     zones.academy.openAcademy(location.hash, { moveFocus });
+    return;
+  }
+  if (location.hash === PATHS_ROUTE || location.hash.startsWith(`${PATHS_ROUTE}/`)) {
+    if (awaitZone("paths", moveFocus)) return;
+    showPage("paths", { moveFocus: false });
+    zones.paths.openPaths({ moveFocus });
     return;
   }
   if (location.hash === "#/ai-academy" || location.hash.startsWith("#/ai-academy/")) {
@@ -1028,6 +1040,7 @@ async function init() {
     zones.excel?.refreshExcel();
     zones.career?.refreshCareer(); // las competencias usan la práctica de los cursos de DAW
   zones.academy?.refreshAcademy();
+    zones.paths?.refreshPaths();
   });
   initLearnSync();
   initPlannerSync();
@@ -1035,6 +1048,7 @@ async function init() {
   initCyberSync();
   initAcademySync();
   initAIAcademySync();
+  initPathsSync();
   const flash = takeFlash(); // aviso tras cerrar sesión o borrar la cuenta
   if (flash) showToast(flash);
   restoreSession();

@@ -1,0 +1,129 @@
+/* Rutas de aprendizaje (#/rutas, paths-app.js, DEC-023). Solo tokens de tokens.css: sirve en claro,
+   oscuro y alto contraste. Los estados llevan siempre texto, no solo color (WCAG 1.4.1). */
+
+.path-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  gap: var(--space-3);
+  margin: var(--space-3) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.path-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.path-card[data-following="true"] {
+  border-color: var(--color-primary);
+}
+
+.path-card h3,
+.path-card p,
+.path-step h3,
+.path-step p {
+  margin: 0;
+}
+
+.path-card h3,
+.path-step h3 {
+  font-size: var(--text-lg);
+}
+
+.path-card__meta,
+.path-step__kind,
+.path-note {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.path-card__progress,
+.path-summary {
+  font-weight: 600;
+}
+
+.path-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: auto;
+}
+
+.path-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.path-facts dt {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.path-facts dd {
+  margin: 0;
+}
+
+.path-steps {
+  display: grid;
+  gap: var(--space-3);
+  margin: var(--space-3) 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: path-step;
+}
+
+.path-step {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  counter-increment: path-step;
+}
+
+.path-step[data-status="guide"] {
+  border-style: dashed;
+}
+
+.path-step__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.path-step h3::before {
+  content: counter(path-step) ". ";
+}
+
+.path-badge {
+  padding: 2px var(--space-2);
+  border: var(--border-width) solid var(--color-border-control);
+  border-radius: var(--radius-pill);
+  color: var(--color-text);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.path-badge[data-status="done"] {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+
+.path-badge[data-status="started"] {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
