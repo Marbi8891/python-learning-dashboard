@@ -75,3 +75,13 @@ test("el progreso guardado con la versión anterior (solo en el navegador) se su
   expect(saved.quiz["semana-01"].score).toBe(3);
   expect(saved.completed).toBeUndefined();
 });
+
+test("la página de una semana tiene un solo título principal, el suyo, y recibe el foco", async ({ page }) => {
+  await page.goto("/#/ciberseguridad");
+  await expect(page.locator("#cyber-view h1")).toHaveText(course.title);
+  await page.goto("/#/ciberseguridad/semana-02");
+  await expect(page.locator("#cyber-view h1")).toHaveCount(1);
+  await expect(page.locator("#cyber-view h1")).toHaveText(course.weeks[1].title);
+  await expect(page.locator("#cyber-view h1")).toBeFocused();
+  await expect(page.locator(".cyber-hero")).toContainText(course.title); // el curso sigue como contexto
+});
