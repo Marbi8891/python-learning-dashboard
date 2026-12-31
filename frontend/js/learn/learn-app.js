@@ -148,7 +148,7 @@ function renderToday() {
     ? `<section class="lx-next lx-plan__item" data-type="${first.type}" aria-labelledby="lx-next-title">
         <p class="lx-next__label">Tu siguiente paso · ${ACTION[first.type]}</p>
         <h2 class="lx-next__title" id="lx-next-title">${escapeHtml(title(first.concept))}</h2>
-        <p class="lx-next__reason">${escapeHtml(first.reason)}</p>
+        <p class="lx-next__reason">${renderInline(first.reason)}</p>
         ${whyText(first)}
         <div class="lx-actions">
           ${startButton(first, "Empezar ahora", true)}
@@ -165,7 +165,7 @@ function renderToday() {
         <div>
           <p class="lx-plan__action">${ACTION[item.type]}</p>
           <h3 class="lx-plan__title">${escapeHtml(title(item.concept))}</h3>
-          <p class="lx-plan__reason">${escapeHtml(item.reason)}</p>
+          <p class="lx-plan__reason">${renderInline(item.reason)}</p>
           ${whyText(item)}
         </div>
         ${startButton(item, "Empezar", false)}

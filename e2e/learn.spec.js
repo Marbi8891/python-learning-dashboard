@@ -249,6 +249,35 @@ test("el plan de hoy prioriza el error reciente y propone corregirlo", async ({ 
   await expect(errorsItem).toContainText("Error reciente: Trata un texto que parece número");
 });
 
+test("el plan muestra como código los nombres de Python del motivo, sin acentos graves a la vista", async ({ page, request }) => {
+  await page.goto("/#/aprender");
+  await startSession(page, { kind: "practice", title: "Bucles", exercises: ["buc-01"] });
+  // La sesión tiene un solo título de primer nivel
+  await expect(page.getByRole("main").getByRole("heading", { level: 1 })).toHaveText("Bucles");
+  await page.getByLabel(/Lo que muestra el programa/).fill("2 3 4 5 6");
+  await page.getByRole("button", { name: "Comprobar", exact: true }).click();
+  await expect(page.locator(".lx-feedback")).toBeVisible();
+  const checkReason = async (box) => {
+    await expect(box).toContainText("Error reciente: Cree que range incluye el valor final");
+    await expect(box.locator("code", { hasText: "range" }).first()).toBeVisible();
+    await expect(box).not.toContainText("`");
+  };
+  await page.goto("/#/aprender");
+  await checkReason(page.locator('.lx-plan__item[data-type="errors"]'));
+
+  // El panel del alumno, que pide cuenta, muestra el mismo motivo
+  const email = uniqueEmail();
+  await request.post(`${API}/api/v1/auth/register`, { data: { email, password: "contraseña-segura", display_name: "Ana", accept_privacy: true } });
+  await page.getByRole("button", { name: "Iniciar sesión" }).click();
+  await page.locator("#login-form").getByLabel("Email").fill(email);
+  await page.locator("#login-form").getByLabel("Contraseña").fill("contraseña-segura");
+  await page.locator("#login-form").getByRole("button", { name: "Entrar" }).click();
+  await expect(page.locator("#account-label")).toHaveText("Ana");
+  await expect(page.locator("#account-dialog")).toBeHidden();
+  await page.goto("/#/panel");
+  await checkReason(page.locator("#private-view"));
+});
+
 test("aprender un concepto nuevo empieza por el concepto y su ejemplo", async ({ page }) => {
   await page.goto("/#/aprender");
   await page.locator(".lx-plan__item").first().getByRole("button", { name: /Empezar/ }).click();

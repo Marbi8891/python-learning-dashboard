@@ -34,7 +34,7 @@ PLD incorpora un currículo de Inteligencia Artificial de 20 cursos y 354 horas 
 
 ## Qué tiene
 
-- **Teoría y ejercicios por conceptos:** 22 conceptos con explicación, ejemplo línea a línea y 131 ejercicios. Cuando fallas, te explica el error típico y te pone otro ejercicio parecido.
+- **Teoría y ejercicios por conceptos:** 31 conceptos con explicación, ejemplo línea a línea y 387 ejercicios. Cuando fallas, te explica el error típico y te pone otro ejercicio parecido.
 - **Consola de Python en el navegador** con [Pyodide](https://pyodide.org). No hay que instalar nada. Admite `input()` y corta los bucles infinitos a los 10 segundos.
 - **Curso del PCAP:** 27 lecciones, mini-quiz en cada una, retos y un simulacro de 40 preguntas en 65 minutos con el reparto oficial del examen. 126 preguntas en español o inglés.
 - **Cursos de DAW:** Programación, Bases de datos, Entornos de desarrollo, Lenguajes de marcas, JavaScript y Java.

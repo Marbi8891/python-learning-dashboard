@@ -37,7 +37,7 @@ test("práctica: completar el hueco y ordenar líneas se corrigen y guardan el p
     localStorage.setItem("pld:course:programacion", JSON.stringify({ answers }));
   });
   await page.goto("/#/daw/programacion/practica/prog-ut7");
-  await expect(page.locator("#daw-title")).toContainText("Práctica · UT7");
+  await expect(page.getByRole("main").getByRole("heading", { level: 1 })).toHaveText(/^Práctica · UT7/);
   await page.getByRole("button", { name: "Comprobar" }).click();
   await expect(page.locator("#daw-message")).toHaveText("Escribe lo que va en el hueco.");
   await page.getByLabel("Lo que va en ___").fill(" 21 ");

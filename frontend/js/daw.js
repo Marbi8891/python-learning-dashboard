@@ -560,7 +560,7 @@ function renderPractice(course) {
   const head = `
     <p class="daw-crumb"><a href="#/daw">Preparación DAW</a> › <a href="#/daw/${course.id}">${escapeHtml(course.info.title)}</a></p>
     <div class="exam-bar">
-      <span class="exam-bar__title" id="daw-title" tabindex="-1">Práctica · ${escapeHtml(name)}</span>
+      <h1 class="exam-bar__title" id="daw-title" tabindex="-1">Práctica · ${escapeHtml(name)}</h1>
       <span>Pregunta ${Math.min(session.index + 1, session.items.length)} de ${session.items.length}</span>
       <span class="combo" data-hot="${session.combo >= 3}" aria-live="polite">Racha: ${session.combo}</span>
     </div>`;

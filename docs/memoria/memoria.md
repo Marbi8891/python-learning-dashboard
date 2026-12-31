@@ -79,7 +79,7 @@ En el proyecto he usado contenidos de varios módulos:
 | RF-05 | Simulacro de 40 preguntas en 65 minutos con el reparto oficial de bloques. |
 | RF-06 | Practicar por bloque, fichas de repaso y panel de preparación. |
 | RF-07 | Banco de 126 preguntas en español o inglés. |
-| RF-08 | Núcleo por conceptos: 22 conceptos y 131 ejercicios con la explicación de cada error. |
+| RF-08 | Núcleo por conceptos: 31 conceptos y 387 ejercicios con la explicación de cada error. |
 | RF-09 | Cursos de DAW: Programación, Bases de datos, Entornos, JavaScript y Java. |
 | RF-10 | XP, niveles, racha y logros. |
 | RF-11 | Repaso espaciado y plan de estudio según la fecha del examen. |
