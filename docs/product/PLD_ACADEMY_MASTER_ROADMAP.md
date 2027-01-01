@@ -7,9 +7,9 @@ Estados: `PENDING`, `IN_PROGRESS`, `BLOCKED`, `IMPLEMENTED`, `TESTING`, `VERIFIE
 Tamaño: **S** un PR pequeño · **M** un PR grande o dos · **L** de 3 a 6 PR · **XL** más, y conviene partirlo. No son plazos: lo que manda
 son las decisiones, la revisión y, en los cursos, la revisión del contenido por una persona.
 
-## 1. Decisiones pendientes del autor
+## 1. Decisiones del autor
 
-Bloquean trabajo. Cada una lleva una recomendación.
+D5 está aprobada. Las demás decisiones siguen pendientes y bloquean únicamente sus dependencias.
 
 | Id | Pregunta | Opciones | Recomendación |
 |---|---|---|---|
@@ -17,7 +17,7 @@ Bloquean trabajo. Cada una lleva una recomendación.
 | D2 | ¿Cambia ya el nombre visible a «PLD Academy»? | A) Ahora. B) Al publicar la versión que lo justifique | **B**. DEC-022 reserva «Academy» para el plan de centros: hay que resolver ese choque antes |
 | D3 | ¿Se puede completar una lección del PCAP con el botón? Hoy da 50 XP y vale para el certificado | A) Como ahora. B) El botón marca «leída»; completar exige pasar los tests. C) B solo para el certificado | **C**: cumple el encargo sin quitar progreso ni XP a nadie |
 | D4 | ¿Se pueden marcar temas de AI Academy sin contenido? | A) Sí. B) No, y lo ya marcado se conserva pero no suma | **B** |
-| D5 | ¿Qué debe tener un curso para llamarse «disponible»? | A) Lecciones y una pregunta (AI Fundamentals hoy). B) Además práctica, evaluación con nota y horas reales, con el generador de la Academia de programación | **B**, antes de escribir el segundo curso de IA |
+| D5 | ¿Qué debe tener un curso para llamarse «disponible»? | A) Lecciones y una pregunta. B) Lecciones completas, prácticas, evaluación con nota y horas reales justificadas | **APROBADA: B**. Aplicable a todos los cursos y academias de PLD. Especificación: [PLD_COURSE_RELEASE_STANDARD.md](PLD_COURSE_RELEASE_STANDARD.md) |
 | D6 | ¿Un nombre para los tres sitios que hablan de rutas (Rutas, Academia de programación, Mi Carrera en IA)? | A) Dejarlos. B) Una sola entrada de menú, «Rutas» | **B**, cuando `feat/rutas-aprendizaje` esté fusionada |
 | D7 | Centros: ¿quién es responsable de los datos y qué edad tienen los alumnos? | Legal, no técnica | Resolver con asesoría antes de guardar un solo alumno real |
 | D8 | ¿Milo sale a producción? NEXARO solo está en local | A) Seguir en local. B) Exponer NEXARO. C) Otro proveedor | **A** hasta tener medida la calidad y el coste (#113) |
@@ -26,9 +26,9 @@ Bloquean trabajo. Cada una lleva una recomendación.
 
 | Módulo del encargo | Hoy | Falta | Depende de |
 |---|---|---|---|
-| LMS y catálogo | Cursos reales en 3 formatos | Catálogo único con nivel, horas, requisitos y versión | D5 |
+| LMS y catálogo | Cursos reales en 3 formatos | Catálogo único con nivel, horas, requisitos, versión y estado editorial derivado de evidencias | Estándar D5 aprobado |
 | Learning Paths | `VERIFIED` en rama: 6 rutas | Unificar nombres | D6 |
-| Lecciones | DAW, POO, PCAP y Excel completas; IA, breve | Formato común | D5 |
+| Lecciones | DAW, POO, PCAP y Excel completas; IA, breve | Formato común y control de completitud | Estándar D5 aprobado |
 | Coding Labs | Python | JavaScript (Worker), SQL (SQLite en WASM), HTML y CSS (iframe aislado) | Decisión de arquitectura por la dependencia de SQL |
 | Evaluaciones | Test, código, fórmulas y simulacros; servidor solo en el PCAP | Banco privado en el servidor, intentos configurables, respuesta abierta | D3 |
 | Milo | Backend y panel; pila #255-#257 | Fusionar la pila y evaluar calidad | Revisión de #255 |
@@ -65,8 +65,8 @@ Bloquean trabajo. Cada una lleva una recomendación.
 | Tarea | Tamaño | Estado |
 |---|---|---|
 | F2.1 Learning Paths · #278 | M | `VERIFIED` en rama |
-| F2.2 Estándar de curso y catálogo único | M | `BLOCKED`: D5 |
-| F2.3 AI Fundamentals completo con ese estándar y, después, cursos 02-05 | L | `BLOCKED`: D5 |
+| F2.2 Estándar de curso y catálogo único | M | `IN_PROGRESS`: D5 aprobada; especificación documental creada, falta implementación y pruebas |
+| F2.3 AI Fundamentals completo con ese estándar y, después, cursos 02-05 | L | `PENDING`: desbloqueada por D5; requiere autoría y revisión humana del contenido |
 | F2.4 Completar lecciones y certificado con evidencia | S | `BLOCKED`: D3 |
 | F2.5 Módulos de DAW que faltan (#107) | XL | `PENDING`; el contenido lo revisa una persona |
 | F2.6 Coding Lab de JavaScript | M | `PENDING`, sin dependencias nuevas |
