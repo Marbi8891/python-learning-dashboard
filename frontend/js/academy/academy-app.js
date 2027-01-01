@@ -208,6 +208,7 @@ function homeView() {
     : `<div class="pa-empty"><p>Aún no tienes ninguna ruta activa. Empieza por la de desarrollo web full stack: puedes tener varias a la vez y compartirán lo que ya hayas hecho.</p><button class="btn btn--primary" type="button" data-pa-action="join" data-roadmap="${escapeHtml(first.id)}">Empezar «${escapeHtml(first.title)}»</button></div>`;
   return `<header class="course-hero pa-hero">
       <p class="eyebrow">Academia de programación</p>
+      ${releaseStatusMarkup("in_development")}
       <h1 class="course-hero__title" id="pa-title" tabindex="-1">Aprende a programar con rutas y proyectos</h1>
       <p class="course-hero__lead">Rutas por especialidad hechas de módulos con lecciones breves, recursos seleccionados, quizzes y proyectos. Tu progreso se guarda solo, en este navegador y, si inicias sesión, en tu cuenta.</p>
     </header>${nav("")}
