@@ -8,9 +8,9 @@ Punto exacto de continuación. Se actualiza al terminar cada iteración. Lo hech
 | Sesión | 1 |
 | Iteraciones hechas | 8 de 20 |
 | Fecha | 01/01/2027 |
-| Base | `main` en `41d2a3e` |
-| Rama activa | `docs/pld-academy` |
-| Última tarea completada | F2.1 Rutas de aprendizaje (#278) |
+| Base | `main` en `2764cab` |
+| Rama activa | `docs/course-release-standard-d5` |
+| Última tarea completada | F2.1 Rutas de aprendizaje (#278); primer bloque de F2.2 integrado en #300 |
 | Tarea actual | Evaluador común, pruebas unitarias y etiquetas conservadoras de estado integradas en la rama del PR #300 |
 | Próxima tarea | Completar adaptadores de datos y auditoría automática por formato; añadir validación a CI y corregir estados por evidencias |
 | Fase | 2, Academia (F2.2 en curso) |
@@ -26,6 +26,7 @@ Punto exacto de continuación. Se actualiza al terminar cada iteración. Lo hech
 | #276 | F1.5 Título de las semanas de ciberseguridad | `VERIFIED` en rama |
 | #277 | F1.6 Texto del certificado | `VERIFIED` en rama |
 | #278 | F2.1 Rutas de aprendizaje | `VERIFIED` en rama |
+| #300 | F2.2 Estándar de publicación: contrato, evaluador, pruebas y etiquetas de estado | `IN_PROGRESS`, borrador; CI pendiente |
 
 ## Últimas pruebas
 
