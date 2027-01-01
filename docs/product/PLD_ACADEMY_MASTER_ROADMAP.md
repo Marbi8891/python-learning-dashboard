@@ -65,7 +65,7 @@ D5 está aprobada. Las demás decisiones siguen pendientes y bloquean únicament
 | Tarea | Tamaño | Estado |
 |---|---|---|
 | F2.1 Learning Paths · #278 | M | `VERIFIED` en rama |
-| F2.2 Estándar de curso y catálogo único | M | `IN_PROGRESS`: D5 aprobada; especificación documental creada, falta implementación y pruebas |
+| F2.2 Estándar de curso y catálogo único | M | `IN_PROGRESS`: contrato normalizado, evaluador, tests y etiquetas conservadoras integrados; faltan adaptadores por formato, auditoría de datos y CI |
 | F2.3 AI Fundamentals completo con ese estándar y, después, cursos 02-05 | L | `PENDING`: desbloqueada por D5; requiere autoría y revisión humana del contenido |
 | F2.4 Completar lecciones y certificado con evidencia | S | `BLOCKED`: D3 |
 | F2.5 Módulos de DAW que faltan (#107) | XL | `PENDING`; el contenido lo revisa una persona |
