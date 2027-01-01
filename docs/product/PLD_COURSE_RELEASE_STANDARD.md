@@ -38,7 +38,7 @@ En materias sin ejecución de código, una práctica puede ser un caso, análisi
 
 ### R3. Evaluación con nota
 
-Debe existir una evaluación final o de unidad que mida los objetivos, tenga puntuación calculable, defina una nota mínima o criterio explícito de superación y documente intentos y retroalimentación.
+Debe existir una evaluación final o de unidad que mida los objetivos, tenga puntuación calculable, defina una nota mínima o criterio explícito de superación y documente intentos y retroalimentación. El adaptador puede representar una evaluación final a nivel de curso o evaluaciones por unidad; no es obligatorio duplicar la misma evaluación en cada lección.
 
 La superación debe derivarse de las respuestas y reglas definidas. Si la evaluación se ejecuta en cliente, debe indicarse; no se describirá como verificación del servidor.
 
