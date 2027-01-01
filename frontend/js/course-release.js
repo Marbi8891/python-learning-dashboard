@@ -39,7 +39,10 @@ export function evaluateCourseRelease(course) {
   if (!filled(course.title)) blockers.push("Falta el título del curso.");
 
   const lessons = Array.isArray(course.lessons) ? course.lessons : [];
-  if (!lessons.length) blockers.push("No hay lecciones desarrolladas.");
+  if (!lessons.length) {
+    blockers.push("No hay lecciones desarrolladas.");
+    return { status: "upcoming", blockers };
+  }
   for (const [index, lesson] of lessons.entries()) {
     const where = `Lección ${lesson?.id || index + 1}`;
     if (!filled(lesson?.id) || !filled(lesson?.title)) blockers.push(`${where}: falta ID o título.`);
