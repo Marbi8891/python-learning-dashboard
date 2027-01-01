@@ -66,6 +66,18 @@ for (const entry of await readdir(dawDir, { withFileTypes: true })) {
   }
 }
 
+const python = await readJson("frontend/data/lessons.json");
+const pcapBank = await readJson("frontend/data/pcap.json");
+for (const module of arr(python.modules)) {
+  const lessons = arr(module.lessons).map((lesson) => ({
+    title: lesson.title, content: textOf(lesson.theory), objectives: arr(lesson.objectives),
+    practice: textOf(lesson.exercise) || textOf(lesson.challenge?.exercise),
+  }));
+  const moduleQuestions = arr(pcapBank.questions).filter((question) => question.block === module.slug);
+  reports.push(makeReport("python:" + module.slug, module.title, lessons,
+    { questions: moduleQuestions.length, passScore: Number(pcapBank.exam?.pass) / 100 },
+    null, null));
+}
 const excel = await readJson("frontend/data/academia/excel/lessons.json");
 const excelBank = await readJson("frontend/data/academia/excel/bank.json");
 for (const module of arr(excel.modules)) {
