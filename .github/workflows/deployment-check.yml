@@ -41,6 +41,15 @@ jobs:
           python3 scripts/web/vendor_pyodide.py _site
       - name: Verificar el artefacto
         run: python3 scripts/qa/verify_pages_artifact.py _site
+      - name: Auditar evidencias de publicación de cursos (D5, solo lectura)
+        run: |
+          node scripts/courses/release-audit.mjs > /tmp/course-release-audit.json
+          node --input-type=module -e 'import fs from "node:fs"; const r=JSON.parse(fs.readFileSync("/tmp/course-release-audit.json","utf8")); console.log("Auditoría D5:", JSON.stringify(r.counts)); for (const c of r.courses) console.log(c.status.padEnd(14), c.id, "-", c.blockers.length, "bloqueos");'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: course-release-audit
+          path: /tmp/course-release-audit.json
+          retention-days: 7
       - name: Referencias, imports y recursos del artefacto
         run: node --experimental-vm-modules --disable-warning=ExperimentalWarning scripts/qa/frontend_static.mjs --root _site
       - name: Lista de archivos sin conexión (precache) al día
