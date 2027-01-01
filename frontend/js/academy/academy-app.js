@@ -50,6 +50,7 @@ import {
   skillStatus,
 } from "./academy-data.js";
 import { academy, onAcademyMerged, saveAcademy } from "./academy-store.js";
+import { releaseStatusMarkup } from "../course-release.js";
 
 export const BASE = "#/academia";
 const CATALOG_URL = "data/academia/programming.json";
@@ -194,7 +195,7 @@ function roadmapCard(roadmap) {
 function homeView() {
   const mine = activeRoadmaps();
   const others = ACADEMY_COURSES.filter((c) => c.status === "active" && c.route)
-    .map((c) => `<li class="pa-card"><h3><a href="${escapeHtml(c.route)}">${escapeHtml(c.title)}</a></h3><p>${escapeHtml(c.subtitle)}</p></li>`)
+    .map((c) => `<li class="pa-card"><h3><a href="${escapeHtml(c.route)}">${escapeHtml(c.title)}</a></h3><p>${escapeHtml(c.subtitle)}</p>${releaseStatusMarkup(c.releaseStatus)}</li>`)
     .join("");
   const first = index.catalog.roadmaps.find((r) => r.status === "active");
   const body = mine.length
