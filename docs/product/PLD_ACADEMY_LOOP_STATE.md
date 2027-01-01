@@ -7,13 +7,13 @@ Punto exacto de continuación. Se actualiza al terminar cada iteración. Lo hech
 |---|---|
 | Sesión | 1 |
 | Iteraciones hechas | 8 de 20 |
-| Fecha | 30/12/2026 |
+| Fecha | 01/01/2027 |
 | Base | `main` en `41d2a3e` |
 | Rama activa | `docs/pld-academy` |
 | Última tarea completada | F2.1 Rutas de aprendizaje (#278) |
-| Tarea actual | Ninguna: la sesión paró en un punto limpio |
-| Próxima tarea | F1.7: el autor revisa y fusiona. Después, F1.10 (`createSyncedStore`) |
-| Fase | 1, en curso |
+| Tarea actual | D5 aprobada; especificación documental del estándar de publicación creada |
+| Próxima tarea | F2.2: implementar el estándar y los estados de publicación en catálogo, generador y validaciones; después F2.3 |
+| Fase | 2, Academia (D5 desbloqueada) |
 
 ## Pull requests de la sesión (todos en borrador, base `main`)
 
@@ -40,7 +40,7 @@ Ninguno conocido en las ramas. Los abiertos de `main` están en la auditoría (�
 
 | Bloqueo | Qué lo desbloquea |
 |---|---|
-| Más cursos de IA (F2.3) y catálogo único (F2.2) | Decisión D5 |
+| Estándar y catálogo (F2.2) | Implementar y probar `PLD_COURSE_RELEASE_STANDARD.md`; D5 ya aprobada |
 | Completar lecciones con evidencia (F2.4) | Decisión D3 |
 | Refactores de `app.js` y de los almacenes (F1.10, F1.11) | Fusionar antes #270, #272, #274 y #278: tocan los mismos archivos |
 | Institucional | Decisiones D1 y D7 |
@@ -49,5 +49,5 @@ Ninguno conocido en las ramas. Los abiertos de `main` están en la auditoría (�
 ## Cómo reanudar
 
 1. `git fetch` y comprobar qué PR de la tabla se han fusionado; pasar esas tareas a `VERIFIED` en el roadmap.
-2. Leer las respuestas a las decisiones D1-D8 en el roadmap (§1).
+2. D5 está aprobada; revisar las decisiones restantes D1-D4 y D6-D8 en el roadmap (§1).
 3. Con #270, #272, #274 y #278 en `main`: F1.10. Si no, F2.6 (Coding Lab de JavaScript), que no depende de ninguna.
