@@ -27,6 +27,7 @@ import { loadCurriculum, renderCurriculum } from "./curriculum.js";
 import { escapeHtml, renderInline, renderMarkdown, safeUrl } from "./markdown.js";
 import { decodePart } from "./route-parts.js";
 import { notFoundHtml } from "./not-found.js";
+import { releaseStatusMarkup } from "./course-release.js";
 
 for (const [name, language] of Object.entries({ java, javascript, sql })) {
   if (!hljs.getLanguage(name)) hljs.registerLanguage(name, language);
@@ -169,6 +170,7 @@ function renderCatalog() {
         <div>
           <h2 class="daw-card__title"><a href="#/daw/${course.id}">${escapeHtml(course.title)}</a></h2>
           <p class="daw-card__subtitle">${escapeHtml(course.subtitle)}</p>
+          ${releaseStatusMarkup(course.releaseStatus)}
         </div>
         <p class="daw-card__lang">${LANG_LABEL[course.lang] ?? escapeHtml(course.lang)}</p>
         <p class="daw-card__progress">${progress}</p>
