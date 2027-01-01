@@ -120,7 +120,7 @@ for (const module of arr(programming.modules)) {
 
 const loadPlainJsExports = async (path, names) => {
   let source = await readFile(resolve(root, path), "utf8");
-  for (const name of names) source = source.replace("export const " + name + " =", "const " + name + " =");
+  source = source.replaceAll("export const ", "const ");
   const context = {};
   vm.runInNewContext(source + "\n;globalThis.__exports = { " + names.join(", ") + " };", context, { timeout: 1000 });
   return context.__exports;
