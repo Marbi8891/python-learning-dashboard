@@ -6,7 +6,7 @@
  */
 import { readdir, readFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import { pathToFileURL } from "node:url";
+import vm from "node:vm";
 
 const root = process.cwd();
 const readJson = async (path) => JSON.parse(await readFile(resolve(root, path), "utf8"));
@@ -105,19 +105,28 @@ reports.push(makeReport("cybersecurity", cyber.title, cyberLessons,
 
 const programming = await readJson("frontend/data/academia/programming.json");
 for (const module of arr(programming.modules)) {
+  const projectEvidence = arr(module.projects).map((project) =>
+    [project.title, project.summary, ...arr(project.requirements).map((item) => item.text)].filter(nonEmpty).join(" "));
   const lessons = arr(module.lessons).map((lesson) => ({
-    title: lesson.title, content: [lesson.content, lesson.theory, lesson.summary].map(textOf).filter(nonEmpty).join("\\n"),
-    objectives: arr(lesson.objectives), practice: textOf(lesson.exercise) || textOf(lesson.practice),
+    title: lesson.title,
+    content: [textOf(lesson.content), textOf(lesson.theory), ...arr(lesson.summary)].filter(nonEmpty).join("\n"),
+    objectives: arr(lesson.objectives),
+    practice: textOf(lesson.exercise) || textOf(lesson.practice) || projectEvidence.join("\n"),
   }));
   reports.push(makeReport(`programming:${module.id}`, module.title, lessons,
     { questions: arr(module.test?.questions).length, passScore: Number(module.test?.pass) },
     null, null));
 }
 
-const aiDataUrl = pathToFileURL(resolve(root, "frontend/js/ai-academy-data.js")).href;
-const aiLessonsUrl = pathToFileURL(resolve(root, "frontend/js/ai-academy-lessons.js")).href;
-const { AI_ACADEMY_COURSES } = await import(aiDataUrl);
-const { AI_LESSONS } = await import(aiLessonsUrl);
+const loadPlainJsExports = async (path, names) => {
+  let source = await readFile(resolve(root, path), "utf8");
+  for (const name of names) source = source.replace("export const " + name + " =", "const " + name + " =");
+  const context = {};
+  vm.runInNewContext(source + "\n;globalThis.__exports = { " + names.join(", ") + " };", context, { timeout: 1000 });
+  return context.__exports;
+};
+const { AI_ACADEMY_COURSES } = await loadPlainJsExports("frontend/js/ai-academy-data.js", ["AI_ACADEMY_COURSES"]);
+const { AI_LESSONS } = await loadPlainJsExports("frontend/js/ai-academy-lessons.js", ["AI_LESSONS"]);
 for (const course of AI_ACADEMY_COURSES) {
   const lessons = Object.values(AI_LESSONS).filter((lesson) => lesson.courseId === course.id).map((lesson) => ({
     title: lesson.title,
