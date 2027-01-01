@@ -16,6 +16,7 @@ import { courseState, dueQuestionIds, recordCourseAnswer, saveCourse } from "../
 import { completeLesson, visitLesson } from "../lesson-progress.js";
 import { escapeHtml, renderInline, renderMarkdown, safeUrl } from "../markdown.js";
 import { notFoundHtml } from "../not-found.js";
+import { releaseStatusMarkup } from "../course-release.js";
 import { decodePart } from "../route-parts.js";
 import { courseSummary, TEST_KINDS, unitQuestions, unitStatus } from "./progress.js";
 import { formatCell, gridHtml, mountFormulaExercise, mountResultExercise } from "./views.js";
@@ -165,6 +166,7 @@ function renderPanel(course) {
   return `
     <header class="course-hero">
       <p class="eyebrow">Academia · ${escapeHtml(info.subtitle)}</p>
+      ${releaseStatusMarkup(info.releaseStatus)}
       <h1 class="course-hero__title" id="xl-title" tabindex="-1">${escapeHtml(info.title)}</h1>
       <p class="course-hero__lead">Excel desde cero con ejercicios que se corrigen calculando, como Excel en español.
         Ya están ${modulesLabel(course.modules)}: ${summary.units} unidades, ${summary.questions} ejercicios y unas ${hours(totalHours)} de dedicación estimada.
