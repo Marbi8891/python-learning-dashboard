@@ -9,6 +9,7 @@ import { notFoundHtml } from "./not-found.js";
 import { blockStats, dueIds, enoughEvidence, isoDay, MIN_EVIDENCE, pcap, readiness, recordAnswer, review, savePcap } from "./pcap-store.js";
 import { state as progress } from "./store.js";
 import { canVerify, refreshVerified, startVerifiedExam, submitVerifiedExam, verifiedLine, verifiedSummary } from "./verified.js";
+import { releaseStatusMarkup } from "./course-release.js";
 
 const DATA_URL = "data/pcap.json";
 const PRACTICE_SIZE = 10;
@@ -205,6 +206,7 @@ function renderPanel() {
   return `
     <header class="course-hero">
       <p class="eyebrow">Examen ${data.exam.code} · Python Institute</p>
+      ${releaseStatusMarkup("in_development")}
       <h1 class="course-hero__title" id="pcap-title" tabindex="-1">Prepara el <em>examen PCAP</em></h1>
       <p class="course-hero__lead">${data.exam.questions} preguntas · ${data.exam.minutes} minutos · ${data.exam.pass} % para aprobar.
         ${data.questions.length} preguntas originales de práctica con el mismo formato y reparto del temario que el examen oficial.</p>

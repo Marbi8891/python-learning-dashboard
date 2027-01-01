@@ -47,7 +47,7 @@ export const DAW_COURSES = [
 export const ACADEMY_COURSES = [
   {
     id: "excel", family: "academia", title: "Excel profesional", subtitle: "Excel de Microsoft 365 en español",
-    lang: "excel", route: "#/academia/excel", hours: 120, status: "active",
+    lang: "excel", route: "#/academia/excel", hours: 120, status: "active", releaseStatus: "in_development",
     structure: "Itinerario propio de la plataforma. No sigue ningún temario oficial ni de Microsoft.",
   },
 ];
