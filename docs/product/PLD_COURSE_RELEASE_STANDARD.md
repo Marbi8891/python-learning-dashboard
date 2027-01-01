@@ -104,7 +104,13 @@ F2.2 no se considera terminada hasta que existan pruebas de que:
 - No anunciar funciones como verificadas hasta que haya pruebas.
 - La aprobación editorial no implica que evaluación, certificados o progreso estén verificados por el servidor. Describir cada capacidad según su implementación real.
 
-## 7. Secuencia de trabajo
+## 7. Estado de integración actual
+
+La primera integración añade el evaluador común `frontend/js/course-release.js`, pruebas unitarias y etiquetas visibles de «En desarrollo» en los catálogos principales. Estas etiquetas son conservadoras: no declaran cursos disponibles ni sustituyen la auditoría de cada formato. El acceso a las unidades parciales existentes se conserva durante esta fase para no romper el progreso del alumnado; el cierre o apertura de matrículas completas queda pendiente de una migración explícita y pruebas de regresión.
+
+El evaluador común recibe un objeto normalizado. Los adaptadores de cada formato y la auditoría automática de los cursos existentes siguen siendo trabajo pendiente de F2.2.
+
+## 8. Secuencia de trabajo
 
 1. Auditar formatos y generador actuales.
 2. Definir un contrato común de metadatos y evidencias sin romper formatos existentes.
