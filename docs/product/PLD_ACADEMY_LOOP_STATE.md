@@ -33,6 +33,8 @@ Punto exacto de continuación. Se actualiza al terminar cada iteración. Lo hech
 Integración local y desechable de #270 con los siete PR, sin conflictos: 1009 pruebas de backend con cobertura del 100 %, 637 unitarias de
 frontend y 323 E2E con axe 4.14.1. No se ha ejecutado WebKit en local.
 
+Comprobación local de F2.2 (01/01/2027): 8 pruebas del evaluador común ejecutadas con Node 22; 8 pasan. El conjunto completo de CI del PR #300 aún no tiene resultados.
+
 ## Errores pendientes
 
 Ninguno conocido en las ramas. Los abiertos de `main` están en la auditoría (§4 y §7).
