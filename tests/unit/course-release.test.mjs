@@ -41,6 +41,13 @@ test("una evaluación sin nota mínima bloquea la disponibilidad", () => {
   assert.ok(result.blockers.some((item) => item.includes("evaluación puntuable")));
 });
 
+test("una evaluación final puntuable cubre las lecciones sin evaluación individual", () => {
+  const course = readyCourse();
+  course.lessons[0].assessment = null;
+  course.assessment = { questions: 20, passScore: 0.7 };
+  assert.deepEqual(evaluateCourseRelease(course), { status: "available", blockers: [] });
+});
+
 test("el desglose de horas debe sumar el total declarado", () => {
   const course = readyCourse();
   course.hours.total = 8;
