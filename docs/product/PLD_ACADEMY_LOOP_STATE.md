@@ -11,8 +11,8 @@ Punto exacto de continuación. Se actualiza al terminar cada iteración. Lo hech
 | Base | `main` en `2764cab` |
 | Rama activa | `docs/course-release-standard-d5` |
 | Última tarea completada | F2.1 Rutas de aprendizaje (#278); primer bloque de F2.2 integrado en #300 |
-| Tarea actual | Evaluador común, pruebas unitarias y etiquetas conservadoras de estado integradas en la rama del PR #300 |
-| Próxima tarea | Completar adaptadores de datos y auditoría automática por formato; añadir validación a CI y corregir estados por evidencias |
+| Tarea actual | Auditoría D5 de datos reales y ejecución automática en CI añadidas al PR #300; falta validar el primer resultado y corregir adaptadores |
+| Próxima tarea | Revisar el artefacto `course-release-audit` de CI, corregir falsos positivos/negativos y completar evidencias de horas y revisión humana |
 | Fase | 2, Academia (F2.2 en curso) |
 
 ## Pull requests de la sesión (todos en borrador, base `main`)
@@ -33,7 +33,7 @@ Punto exacto de continuación. Se actualiza al terminar cada iteración. Lo hech
 Integración local y desechable de #270 con los siete PR, sin conflictos: 1009 pruebas de backend con cobertura del 100 %, 637 unitarias de
 frontend y 323 E2E con axe 4.14.1. No se ha ejecutado WebKit en local.
 
-Comprobación local de F2.2 (01/01/2027): 8 pruebas del evaluador común ejecutadas con Node 22; 8 pasan. El conjunto completo de CI del PR #300 aún no tiene resultados.
+Comprobación local de F2.2 (01/01/2027): 8 pruebas del evaluador común ejecutadas con Node 22; 8 pasan. Se añadió `scripts/courses/release-audit.mjs` para revisar DAW, Python/PCAP, Excel, Ciberseguridad, Academia de programación y AI Academy. La auditoría es de solo lectura y no asigna disponibilidad sin horas justificadas y revisión humana. Se añadió su ejecución al workflow `Deployment check` y la publicación del JSON como artefacto `course-release-audit`; resultado pendiente.
 
 ## Errores pendientes
 
