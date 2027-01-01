@@ -7,7 +7,7 @@ Punto exacto de continuación. Se actualiza al terminar cada iteración. Lo hech
 |---|---|
 | Sesión | 1 |
 | Iteraciones hechas | 8 de 20 |
-| Fecha | 30/12/2026 |
+| Fecha | 01/01/2027 |
 | Base | `main` en `41d2a3e` |
 | Rama activa | `docs/pld-academy` |
 | Última tarea completada | F2.1 Rutas de aprendizaje (#278) |
@@ -40,7 +40,7 @@ Ninguno conocido en las ramas. Los abiertos de `main` están en la auditoría (�
 
 | Bloqueo | Qué lo desbloquea |
 |---|---|
-| Estándar y catálogo (F2.2) | Implementar y probar `PLD_COURSE_RELEASE_STANDARD.md`; D5 ya aprobada |
+| Estándar y catálogo (F2.2) | Adaptadores por formato, auditoría automática de datos y validación en CI |
 | Completar lecciones con evidencia (F2.4) | Decisión D3 |
 | Refactores de `app.js` y de los almacenes (F1.10, F1.11) | Fusionar antes #270, #272, #274 y #278: tocan los mismos archivos |
 | Institucional | Decisiones D1 y D7 |
