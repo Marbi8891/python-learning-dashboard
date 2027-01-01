@@ -103,7 +103,7 @@ servidor, `state_documents.py` guarda el documento entero con `UPDATE … WHERE 
 El backend **no interpreta** los documentos de progreso: los guarda como JSON opaco de hasta 200 KB
 (`schemas.py:184`) y todo el cálculo de dominio se hace en el navegador.
 
-**Agentes de Claude Code** (`.claude/agents/`): `revisor-daw` (revisión con evidencias),
+**Agentes de IA del repositorio**: `revisor-daw` (revisión con evidencias),
 `buscador-mejoras` (propuestas priorizadas), `red-teamer` (seguridad, solo lectura), `mejorador-web`
 (una mejora pequeña de frontend por rama). [P] **No hace falta ningún agente nuevo para F1**: la
 revisión del motor la cubre `revisor-daw` y la seguridad, `red-teamer`. Un agente de QA o de IA
@@ -358,9 +358,9 @@ Total orientativo: 4 S + 4 M + 1 L ≈ **10-15 días de trabajo**. Orden: F1.0 �
 F1.5 → F1.6 → F1.7 → F1.8, con F1.4 en paralelo (solo toca `scripts/learning/`) y F1.9 al final.
 Un PR por tarea.
 
-### 13.4 Reparto Claude Code / Cursor [P]
+### 13.4 Reparto asistente de IA / Cursor [P]
 
-- Claude Code: contratos (firmas de `srs.js`, `conceptStats` v2, `planner`), criterios de aceptación,
+- Asistente de IA: contratos (firmas de `srs.js`, `conceptStats` v2, `planner`), criterios de aceptación,
   revisión con `revisor-daw`, coordinación de pruebas.
 - Cursor: implementa una tarea cada vez en su rama.
 - Regla de archivos: `mastery.js` lo tocan F1.0, F1.1, F1.5 y F1.6 **en serie**; F1.4 (`scripts/learning/*`)

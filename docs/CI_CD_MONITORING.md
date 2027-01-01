@@ -3,10 +3,10 @@
 Cada subida a GitHub queda vigilada hasta que GitHub Actions termina. Hay tres piezas, y cada una
 cubre un hueco de las otras:
 
-| Pieza | Dónde corre | Qué hace | Sigue funcionando sin Claude Code |
+| Pieza | Dónde corre | Qué hace | Sigue funcionando sin el asistente de IA |
 |---|---|---|---|
 | `ci-monitor.yml` + `scripts/ci-monitor/ci_monitor.py` | GitHub Actions | Diagnostica cada ejecución de «CI» y avisa con una incidencia | Sí |
-| Sesión de Claude Code suscrita al PR | La nube de Claude | Lee el fallo, lo corrige, prueba en local y sube el arreglo | Mientras la sesión exista |
+| Sesión del asistente de IA suscrita al PR | La nube del asistente | Lee el fallo, lo corrige, prueba en local y sube el arreglo | Mientras la sesión exista |
 | `scripts/ci-monitor/monitor.sh` | Tu equipo | Espera a las ejecuciones de un commit y muestra el diagnóstico | Sí (a mano) |
 
 ```mermaid
@@ -16,8 +16,8 @@ flowchart LR
   mon -->|fallo nuevo| issue[Incidencia ci-monitor]
   mon -->|recurrente| comment[Comentario con intento N]
   mon -->|verde| close[Cierra la incidencia]
-  ci -- evento del PR --> claude[Sesión de Claude Code]
-  claude -->|arreglo + pruebas locales| push
+  ci -- evento del PR --> asistente[Sesión del asistente de IA]
+  asistente -->|arreglo + pruebas locales| push
 ```
 
 ## 1. Cómo detecta las subidas
@@ -64,7 +64,7 @@ El resumen se ve también en la pestaña *Summary* de la ejecución de «CI moni
 El workflow **no cambia código**: solo diagnostica y avisa. Corregir código desde Actions con un
 modelo de IA necesitaría una clave de API de pago, y el proyecto solo usa herramientas gratuitas.
 
-Las correcciones las hace Claude Code, con las reglas de la sección «CI» de `CLAUDE.md`:
+Las correcciones las hace un asistente de IA, con la sección «CI» de las reglas del repositorio:
 
 1. Cada sesión que abre o actualiza un PR se suscribe a su actividad: los fallos de CI la despiertan.
 2. Lee el log del job fallido, reproduce el fallo en local, corrige la causa con el cambio mínimo y
@@ -83,7 +83,7 @@ Si la sesión ya no existe, la incidencia queda abierta: abre una sesión nueva 
 - **Incidencias de GitHub** con la etiqueta `ci-monitor` (una por rama): GitHub te avisa por email y
   en la campana de cada incidencia y comentario. Ver todas:
   `https://github.com/Marbi8891/python-learning-dashboard/issues?q=label%3Aci-monitor`.
-- **En el hilo del proyecto**, la sesión de Claude Code cuenta cada paso: subida detectada, error,
+- **En el hilo del proyecto**, la sesión del asistente de IA cuenta cada paso: subida detectada, error,
   corrección aplicada y resultado final, solo con lo que ha comprobado.
 - **En tu terminal**, `monitor.sh` imprime lo mismo para un commit.
 
@@ -100,7 +100,7 @@ python scripts/ci-monitor/ci_monitor.py report --run-id <id> --dry-run   # qué 
 
 ## 7. Límites de autonomía
 
-El monitor y las sesiones de Claude Code **no** pueden, sin que lo pidas: tocar secretos ni
+El monitor y las sesiones del asistente de IA **no** pueden, sin que lo pidas: tocar secretos ni
 variables de Render, cambiar permisos o protecciones de ramas, borrar workflows, hacer merge a
 `main` (eso publica la web), borrar datos ni ejecutar migraciones destructivas. Tampoco saltan,
 desactivan o debilitan tests, ni ocultan fallos con reintentos: en CI una prueba que solo pasa al
@@ -123,7 +123,7 @@ reintentar hace fallar el job (`failOnFlakyTests`).
 - Una incidencia por nombre de rama: dos forks con ramas del mismo nombre compartirían incidencia.
 - La clasificación es por patrones: un error nuevo raro puede salir como «código». La firma y el
   extracto del log siguen siendo correctos.
-- La autocorrección depende de que haya una sesión de Claude Code suscrita al PR.
+- La autocorrección depende de que haya una sesión del asistente de IA suscrita al PR.
 
 ## Pruebas
 

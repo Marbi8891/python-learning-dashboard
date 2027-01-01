@@ -1,6 +1,6 @@
 # Informe de consolidación de los PR #71 y #69
 
-Fecha: 2 de noviembre de 2026 · Rama de trabajo: `claude/project-thread-g2kykr`
+Fecha: 2 de noviembre de 2026 · Rama de trabajo: `project-thread-g2kykr`
 
 Este informe distingue tres estados:
 
@@ -14,8 +14,8 @@ Este informe distingue tres estados:
 
 | PR | Rama | Base | Head | Estado | CI |
 |---|---|---|---|---|---|
-| #71 `fix(sync)` AUD-001 | `claude/project-thread-agb5v1` | `main` @ `9f2afc2` (al día) | `239e2e6` | Abierto, sin conflictos | Verde |
-| #69 `feat(agentes)` mejorador-web | `claude/project-thread-crudrw` | `main` @ `f6a475b` (desfasada 2 merges) | `f391fcc` | Abierto, sin conflictos | Verde (sobre la base antigua) |
+| #71 `fix(sync)` AUD-001 | `project-thread-agb5v1` | `main` @ `9f2afc2` (al día) | `239e2e6` | Abierto, sin conflictos | Verde |
+| #69 `feat(agentes)` mejorador-web | `project-thread-crudrw` | `main` @ `f6a475b` (desfasada 2 merges) | `f391fcc` | Abierto, sin conflictos | Verde (sobre la base antigua) |
 
 ## 2. Auditoría del PR #71
 
@@ -143,9 +143,9 @@ accesible «Concepto». Pasan `learn.spec.js`, `a11y.spec.js` y `ux.spec.js` (41
 
 | Rama | Estado |
 |---|---|
-| `claude/project-thread-agb5v1` (#71) | PR cerrado sin fusionar. Su commit está en `main` a través del #72 |
-| `claude/project-thread-crudrw` (#69) | Fusionada por squash. La rama sigue en GitHub y se puede borrar |
-| `claude/project-thread-g2kykr` | #72 fusionado. Rehecha desde `main` con MW-001 y este informe (PR nuevo, **preparado**) |
+| `project-thread-agb5v1` (#71) | PR cerrado sin fusionar. Su commit está en `main` a través del #72 |
+| `project-thread-crudrw` (#69) | Fusionada por squash. La rama sigue en GitHub y se puede borrar |
+| `project-thread-g2kykr` | #72 fusionado. Rehecha desde `main` con MW-001 y este informe (PR nuevo, **preparado**) |
 
 ## 10. Estado de `main`
 
@@ -154,11 +154,11 @@ agente mejorador-web, que no afecta a la web. MW-001 **todavía no** está en `m
 
 ## 11. Primeras mejoras detectadas por el agente
 
-Ejecuté `/mejorar-web` **en modo inspección**, con `claude -p --agent mejorador-web` sobre `main` + #69.
+Ejecuté `/mejorar-web` **en modo inspección**, con el agente `mejorador-web`, sobre `main` + #69.
 El agente lanzó el inspector completo, miró las capturas de móvil y escritorio y revisó el tema oscuro en
 `#/aprender`, `#/teoria`, `#/practicar`, `#/pcap` y `#/portada`. **No cambió ningún archivo** (`git status`
 limpio). El inventario completo, con todos los campos de cada mejora, y las capturas están en la carpeta del
-proyecto `mejorador-web/inventario-2026-11-02/`, porque `.claude/informes/` no se sube a Git.
+proyecto `mejorador-web/inventario-2026-11-02/`, porque los informes locales del agente no se suben a Git.
 
 Resultado general: 0 infracciones axe y 0 errores de consola en 18 páginas. El único desborde es MW-001, ya
 corregido. En el tema oscuro no apareció nada propio. **Sin medir:** las vistas con sesión (no había backend) y

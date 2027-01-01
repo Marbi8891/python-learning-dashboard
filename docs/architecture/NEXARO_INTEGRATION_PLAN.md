@@ -4,7 +4,7 @@ Estado: **propuesta de la Fase 0**. Cada fase empieza solo cuando el autor la ap
 [`NEXARO_INTEGRATION_CONTRACT.md`](NEXARO_INTEGRATION_CONTRACT.md) y riesgos y decisiones en
 [`NEXARO_INTEGRATION_AUDIT.md`](NEXARO_INTEGRATION_AUDIT.md) (§9 y §11).
 
-Reglas comunes (de `CLAUDE.md`): rama `feat/nexaro-ai-integration` (o derivadas `feat/nexaro-ai-*`), cambios pequeños con `git diff` revisado, sin push a `main`, sin merge, sin `deploy.ps1`, sin servicios de pago y con 100 % de cobertura en el backend. Ninguna fase cambia el login, la sesión, Pyodide, el PCAP, DAW ni la PWA.
+Reglas comunes (las del repositorio): rama `feat/nexaro-ai-integration` (o derivadas `feat/nexaro-ai-*`), cambios pequeños con `git diff` revisado, sin push a `main`, sin merge, sin `deploy.ps1`, sin servicios de pago y con 100 % de cobertura en el backend. Ninguna fase cambia el login, la sesión, Pyodide, el PCAP, DAW ni la PWA.
 
 ## Fase 0: auditoría (esta)
 

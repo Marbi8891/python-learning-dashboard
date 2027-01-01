@@ -112,7 +112,7 @@ Cada bloque necesita su propia autorización. Orden recomendado por dependencias
 | Aceptación | Web publicada con el curso; sin regresiones; el propietario lo confirma |
 | Para avanzar | — |
 | Esfuerzo | **[Hip]** 4-8 h |
-| Quién publica | El propietario (fusionar a `main` publica la web, CLAUDE.md) |
+| Quién publica | El propietario (fusionar a `main` publica la web; reglas del repositorio) |
 
 ## 3. Viabilidad
 

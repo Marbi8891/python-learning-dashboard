@@ -16,7 +16,7 @@ estado real del repositorio (`git log`, PR abiertos). La arquitectura está en
 
 ## Agentes
 
-Los agentes `career-*` que pide el prompt **no existen** en `.claude/agents/` (04/11/2026). Existen
+Los agentes `career-*` que pide el prompt **no existen** en el repositorio (04/11/2026). Existen
 `revisor-daw`, `buscador-mejoras`, `mejorador-web` y `red-teamer`. La auditoría del Sprint 0 la hizo la
 sesión principal. Qué hacer con ellos: decisión D4.
 

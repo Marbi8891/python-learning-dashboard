@@ -29,7 +29,7 @@ Fuente: doc original 09, actualizado con el estado real tras P0 y con los identi
 | REG-06 | Backend completo con cobertura 100 % | CI, job backend | **[H]** existe |
 | REG-07 | El panel por módulo de DAW no cuenta Excel | e2e de panel | **[R]** añadir en P2, cuando Excel tenga progreso real |
 
-Ninguna fase se da por terminada sin REG-01 a REG-06 en verde (CLAUDE.md: «Prohibido saltar o debilitar un test para que pase»).
+Ninguna fase se da por terminada sin REG-01 a REG-06 en verde (reglas del repositorio: «Prohibido saltar o debilitar un test para que pase»).
 
 ## 3. Pruebas por fase
 

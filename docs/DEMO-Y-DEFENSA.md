@@ -31,7 +31,7 @@ Duración orientativa: 10-12 minutos de exposición. **[VERIFY: ajusta al tiempo
 - **¿Qué falla o falta?** La revisión manual de accesibilidad y el arranque lento del backend gratuito. Dilo tú antes de que lo pregunten.
 - **¿Qué harías distinto?** [VERIFY: respuesta personal. Un tribunal valora más una reflexión honesta que la perfección.] Un dato que puedes usar: hiciste una app Android y un tutor con IA y los retiraste el 26/10 para simplificar (memoria, 9.1).
 - **¿Cuánto tiempo te llevó y cómo lo planificaste?** Según Git, del 25/09/2026 al 26/10/2026, con commits en 16 días (fases en la memoria, 9.1). [VERIFY: añade las horas reales y si hubo trabajo antes del 25/09.]
-- **¿Qué parte has escrito tú y qué parte con ayuda de IA?** 63 de los 93 commits llevan `Co-Authored-By: Claude` (memoria, 9.3). [VERIFY: prepara una respuesta clara y honesta sobre qué decidiste, revisaste y probaste tú. Es una pregunta probable y conviene que la memoria y tú digáis lo mismo.]
+- **¿Qué parte has escrito tú y qué parte con ayuda de IA?** 63 de los 93 commits llevan una línea de coautoría de un asistente de IA (memoria, 9.3). [VERIFY: prepara una respuesta clara y honesta sobre qué decidiste, revisaste y probaste tú. Es una pregunta probable y conviene que la memoria y tú digáis lo mismo.]
 
 ## Checklist final
 

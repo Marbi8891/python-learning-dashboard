@@ -8,7 +8,7 @@ Este documento no es asesoramiento jurídico. La revisión de licencias se ha he
 
 - Rama: `main`. Cambios sin commit: archivos borrados, modificados y nuevos (ver el informe final).
 - No hay stash ni commits locales sin subir.
-- **Recomendación:** antes de seguir, pasar los cambios a una rama. `git switch -c chore/recorte-proyecto` crea la rama y se lleva los cambios sin commit, sin perder nada. Después se puede hacer commit en esa rama y abrir un pull request. `CLAUDE.md` pide no trabajar directamente en `main`.
+- **Recomendación:** antes de seguir, pasar los cambios a una rama. `git switch -c chore/recorte-proyecto` crea la rama y se lleva los cambios sin commit, sin perder nada. Después se puede hacer commit en esa rama y abrir un pull request. Las reglas del repositorio piden no trabajar directamente en `main`.
 
 ## 2. Verificación del estado actual
 

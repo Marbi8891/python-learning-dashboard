@@ -1,7 +1,7 @@
 # Especificación maestra · Excel profesional (proyecto «Excel Academy»)
 
 **Versión:** 1.3 · **Fecha:** 17/11/2026 · **Estado:** el 17/11/2026 el propietario autorizó P1, la fusión del PR #159, la incorporación de estos documentos al repositorio y las 16 resoluciones de §4; P1 se fusionó (PR #164); autorizó P2 y fijó DA-22 a DA-27; P2 se fusionó (PR #172) y después pidió seguir con las lecciones (DA-28: P4.1, M03-M05). El resto de las decisiones pendientes de §7 siguen abiertas.
-**Base comprobada:** `main` en `3b2dd8b`; rama `claude/project-thread-tr7z7w` en `ebda151` (PR #159, borrador, CI 7/7 en verde). Esta fase no ha modificado el repositorio, ninguna rama ni el PR.
+**Base comprobada:** `main` en `3b2dd8b`; rama `project-thread-tr7z7w` en `ebda151` (PR #159, borrador, CI 7/7 en verde). Esta fase no ha modificado el repositorio, ninguna rama ni el PR.
 Leyenda: **[H]** hecho comprobado · **[R]** recomendación · **[Hip]** hipótesis · **[D]** decisión pendiente.
 
 Este documento es el **índice y la fuente principal de decisiones**. Si un anexo o un documento original lo contradice, manda este documento, y la contradicción se corrige en el anexo.

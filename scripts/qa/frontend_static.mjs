@@ -160,7 +160,7 @@ export async function checkFrontend(root = path.join(REPO, "frontend")) {
         Number(/line (\d+)/.exec(e.message)?.[1] ?? 1),
         `JSON no válido: ${e.message}`,
         "Un JSON roto hace fallar la carga de la página o del curso que lo usa.",
-        "Si es un JSON generado, regenéralo con su script (CLAUDE.md); si no, corrige la sintaxis.",
+        "Si es un JSON generado, regenéralo con su script; si no, corrige la sintaxis.",
       );
       continue;
     }

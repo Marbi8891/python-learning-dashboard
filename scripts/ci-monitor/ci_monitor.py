@@ -234,9 +234,9 @@ def render(run: dict, decision: str, diagnoses: list[Diagnosis], attempt: int = 
     if decision in {"nuevo", "recurrente"}:
         out += [
             "",
-            "Para corregirlo con Claude Code: abre una sesión en esta rama y pídele «arregla la CI"
-            " de esta incidencia». Sigue la sección «CI» de CLAUDE.md (máximo 3 ciclos por"
-            " incidencia y sin saltar ni debilitar tests).",
+            "Para corregirlo con el asistente de IA: abre una sesión en esta rama y pídele"
+            " «arregla la CI de esta incidencia». Sigue la sección «CI» de las reglas del"
+            " repositorio (máximo 3 ciclos por incidencia y sin saltar ni debilitar tests).",
         ]
     return "\n".join(out)
 

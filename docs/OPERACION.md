@@ -142,4 +142,4 @@ Con migraciones, cuidado:
   2. Después, haz el rollback de Render.
 - No ejecutes `alembic downgrade` sobre producción sin una copia reciente: algunas bajadas borran columnas y sus datos.
 
-Después de volver atrás, arregla el fallo en una rama nueva con su prueba de regresión, como pide `CLAUDE.md`.
+Después de volver atrás, arregla el fallo en una rama nueva con su prueba de regresión, como piden las reglas del repositorio.

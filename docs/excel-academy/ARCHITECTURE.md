@@ -1,7 +1,7 @@
 # Arquitectura · Excel profesional
 
 **Anexo 2 de la [especificación maestra](MASTER_SPECIFICATION.md)** · Versión 1.1 · 17/11/2026 · Estado: P0, P1 y P2 implementadas. La v1.1 recoge DT-05 y DT-06 (especificación maestra §6): vista propia `excel/course.js` y datos en `data/academia/excel/`.
-Base: `main` en `3b2dd8b` y rama `claude/project-thread-tr7z7w` en `ebda151` (PR #159). Todo lo marcado **[H]** está comprobado en el código de esa rama; lo demás es diseño.
+Base: `main` en `3b2dd8b` y rama `project-thread-tr7z7w` en `ebda151` (PR #159). Todo lo marcado **[H]** está comprobado en el código de esa rama; lo demás es diseño.
 
 ## 1. Principios
 

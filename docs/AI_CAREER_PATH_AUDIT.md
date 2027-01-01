@@ -54,8 +54,8 @@ depender de ello), **NEEDS_HUMAN** (decisión tuya).
 | IA | En `main`: ninguna. En `feature/tutor-nexaro` (WIP): `/api/v1/tutor` → NEXARO → Ollama, desactivado sin `NEXARO_URL`/`NEXARO_API_KEY`, enunciado leído de la BD, conversación firmada con HMAC (DEC-011) | `routers/tutor.py`, `docs/TUTOR.md` |
 | PWA | `sw.js` + `precache.js` generado (119 archivos); todo archivo nuevo debe entrar | `scripts/web/build_precache.mjs` |
 | Pruebas | Backend con cobertura 100 % obligatoria, ruff, pip-audit; 22 archivos unitarios de frontend; 25 e2e Playwright con axe WCAG 2.2 AA | `docs/TESTING.md`, `.github/workflows/ci.yml` |
-| Agentes | `revisor-daw`, `buscador-mejoras`, `mejorador-web`, `red-teamer` | `.claude/agents/` |
-| Reglas | Merge a `main` = publicar (lo hace el autor); ramas `tipo/descripcion`; sin servicios de pago; nada de secretos | `CLAUDE.md` |
+| Agentes | `revisor-daw`, `buscador-mejoras`, `mejorador-web`, `red-teamer` | Configuración de agentes del repositorio |
+| Reglas | Merge a `main` = publicar (lo hace el autor); ramas `tipo/descripcion`; sin servicios de pago; nada de secretos | Reglas del repositorio |
 
 ### Línea base de pruebas (ejecutadas hoy en una VM Linux, sin tocar el repo)
 
@@ -85,7 +85,7 @@ lo que se ejecutó. No hay fallos en la línea base.
 | C7 | Registrar salario e ingresos | Datos financieros personales; `REGISTRO_TRATAMIENTOS.md` no los contempla | Solo en el navegador por defecto (§4.4) |
 | C8 | Horas de estudio | No hay medición de tiempo de estudio fiable. **VERIFY**: aparecen «minutos» en `planner`/`dashboard`, que parecen presupuestos, no tiempo real | Registro de sesiones manual y corto (fecha, minutos, módulo), no un cronómetro en segundo plano |
 | C9 | «Terminar DAW es la prioridad» | El planificador ya tiene exámenes y entregas | Regla dura: las entregas/exámenes de DAW consumen primero el presupuesto diario; la ruta de IA usa lo que queda |
-| C10 | Fase F «despliegue» | `CLAUDE.md`: merge = publicar, lo haces tú; despliegue Hetzner en otra rama | La Fase F deja el PR listo; no hay merge ni despliegue por mi parte |
+| C10 | Fase F «despliegue» | Reglas del repositorio: merge = publicar, lo haces tú; despliegue Hetzner en otra rama | La Fase F deja el PR listo; no hay merge ni despliegue por mi parte |
 
 ---
 

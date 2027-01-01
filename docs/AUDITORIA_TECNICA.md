@@ -2,7 +2,7 @@
 
 **Fecha:** 2 de noviembre de 2026 · **Commit auditado:** `f6a475b` (`main`, merge del PR #67) · **Fase:** 1 de 6 (solo diagnóstico, sin cambios de código)
 
-Esta auditoría parte de las de la semana pasada (auditoría integral y red team del 29/10/2026, sobre `5996380`) y las comprueba contra el código actual. Entre `5996380` y `f6a475b` solo cambió `.claude/agents/red-teamer.md`, así que el código de la web y de la API es el mismo. Aun así, cada hallazgo de este documento se ha vuelto a mirar en el código, y los nuevos se han reproducido cuando ha sido posible.
+Esta auditoría parte de las de la semana pasada (auditoría integral y red team del 29/10/2026, sobre `5996380`) y las comprueba contra el código actual. Entre `5996380` y `f6a475b` solo cambió la configuración del agente `red-teamer`, así que el código de la web y de la API es el mismo. Aun así, cada hallazgo de este documento se ha vuelto a mirar en el código, y los nuevos se han reproducido cuando ha sido posible.
 
 Etiquetas de evidencia:
 
@@ -280,7 +280,7 @@ Antes de empezar convendría decidir qué hacer con el PR #61 (recomendado: cerr
 
 ## 11. Actualización del 3 de noviembre de 2026: protección del progreso (Fase B)
 
-Auditoría sobre `2bae4e1` y correcciones en la rama `claude/project-thread-0deakf`. El informe inicial
+Auditoría sobre `2bae4e1` y correcciones en la rama `project-thread-0deakf`. El informe inicial
 completo (matriz de hallazgos, estado de los PR y de las pruebas) está fuera del repositorio, en los
 archivos del proyecto (`auditoria-plataforma/INFORME_INICIAL_FASE_A.md`).
 

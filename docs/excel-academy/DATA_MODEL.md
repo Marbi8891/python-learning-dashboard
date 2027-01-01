@@ -1,7 +1,7 @@
 # Modelo de datos · Excel profesional
 
 **Anexo 5 de la [especificación maestra](MASTER_SPECIFICATION.md)** · Versión 1.0 · 16/11/2026 · Estado: pendiente de revisión.
-Fuente: doc original 03 §3, contrastado con el código de la rama `claude/project-thread-tr7z7w` (commit `ebda151`).
+Fuente: doc original 03 §3, contrastado con el código de la rama `project-thread-tr7z7w` (commit `ebda151`).
 
 **Regla del proyecto:** sin tablas ni migraciones (DA-09). Todo el progreso vive en el JSON de `course_states.data` que ya existe para los cursos de DAW.
 
@@ -53,7 +53,7 @@ Las familias «certificación» e «independiente» del doc original 03 son solo
 
 ## 3. Contenido generado (diseño, P2)
 
-Lo genera `scripts/courses/excel/build.py` con `course_builder.py`. Nadie lo edita a mano (CLAUDE.md).
+Lo genera `scripts/courses/excel/build.py` con `course_builder.py`. Nadie lo edita a mano (reglas del repositorio).
 
 ### 3.1 `lessons.json`
 

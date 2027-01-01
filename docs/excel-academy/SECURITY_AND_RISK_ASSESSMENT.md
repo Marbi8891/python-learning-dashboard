@@ -67,4 +67,4 @@ Fuente: docs originales 05 (límites del lector), 06 §1 (límite de la correcci
 
 ## 5. Normas del proyecto que se respetan
 
-Sin secretos ni `.env` leídos; sin servicios de pago; sin dependencias nuevas; ningún JSON generado editado a mano; sin pruebas saltadas o debilitadas; ningún push a `main` ni fusión por parte de Claude; esta fase no modifica el repositorio.
+Sin secretos ni `.env` leídos; sin servicios de pago; sin dependencias nuevas; ningún JSON generado editado a mano; sin pruebas saltadas o debilitadas; ningún push a `main` ni fusión por parte del asistente de IA; esta fase no modifica el repositorio.

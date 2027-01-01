@@ -295,7 +295,7 @@ El plan gratuito de Render apaga el servidor tras 15 minutos sin tráfico, y la 
 ## 9.3 Herramientas utilizadas
 
 - **Git y GitHub:** control de versiones, pull requests, GitHub Actions (CI) y GitHub Pages.
-- **Claude Code (asistente de IA):** 63 de los 93 commits del historial llevan la línea `Co-Authored-By: Claude`, es decir, se hicieron con su ayuda.
+- **Asistente de IA para programar:** 63 de los 93 commits del historial llevan una línea que lo declara coautor, es decir, se hicieron con su ayuda.
 - [VERIFY: completa el editor o IDE que has usado (por ejemplo, PyCharm) y explica con tus palabras para qué partes usaste la IA y qué hiciste tú: decidir qué construir, revisar, probar y aprobar cada cambio. Sigue lo que pida tu centro sobre el uso de IA.]
 
 # 10. Conclusiones

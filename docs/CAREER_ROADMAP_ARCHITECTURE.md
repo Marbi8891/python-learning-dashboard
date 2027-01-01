@@ -114,7 +114,7 @@ Sincronizado como documento `game`. Ya cumple la regla del prompt de premiar res
   axe-core WCAG 2.2 AA, WebKit para navegación.
 - Generadores: `build_learning.py --check`, `build_curriculum.py --check`, `<curso>_course.py --check`.
 
-### 1.8 Agentes de Claude Code (`.claude/agents/`)
+### 1.8 Agentes de IA del repositorio
 
 | Pedido en el prompt | ¿Existe? |
 |---|---|
@@ -136,7 +136,7 @@ Esta auditoría la ha hecho la sesión principal, no un `career-architect`. Ver 
 | Sprint 7, «IA cloud» | El autor **no quiere gastar en APIs de pago** (06/10 y siguientes); la IA se retiró en #62 | Posponer o limitar a modelo simulado y Ollama local (D2) |
 | Contenidos de Django, Redis, PyTorch, Transformers, Nmap… | Regla «no inventar datos» y volumen de contenido | Itinerarios B-D como **esqueleto** con recursos externos con licencia; solo A se rellena con contenido propio |
 | Nombres en inglés (Overview, Skills Matrix…) | La web es en español con i18n | Textos en español con traducción al inglés vía `i18n` |
-| `feature/career-roadmap` | `CLAUDE.md`: ramas `tipo/descripcion` | Vale: `feature/career-roadmap` cumple el formato |
+| `feature/career-roadmap` | Reglas del repositorio: ramas `tipo/descripcion` | Vale: `feature/career-roadmap` cumple el formato |
 | PR #95 (memoria intermodular) y #96 (Bases de datos, 14 lecciones) abiertos | Fase 3 del roadmap usa el curso de SQL | Fusionar #96 antes del Sprint 3 evita tocar `sql/lessons.json` en paralelo. #95 no choca |
 
 ## 3. Componentes reutilizables

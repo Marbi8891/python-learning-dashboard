@@ -169,7 +169,7 @@ Orden recomendado: A → B → C → D → E. La fase F depende de que alguien r
 
 ### 4.4 Fuera de alcance (y por qué)
 
-- **Tutor con IA:** descartado por el autor. Además necesitaría un proveedor de pago o Ollama, y `CLAUDE.md` prohíbe los servicios de pago.
+- **Tutor con IA:** descartado por el autor. Además necesitaría un proveedor de pago o Ollama, y las reglas del repositorio prohíben los servicios de pago.
 - **Panel de administración con subida de documentos y roles:** exigiría roles, almacenamiento de archivos, análisis de PDF, un flujo de revisión y nuevas superficies de ataque. Con Git y pull requests se consiguen el versionado, la revisión y el origen de los datos sin nada de eso.
 - **Generar preguntas nuevas automáticamente:** sin IA, las preguntas nuevas se escriben en los scripts y se comprueban al generar el temario, como hasta ahora.
 - **Contenido de los 12 módulos sin material:** es trabajo de contenido, no técnico. El catálogo los muestra con sus RA aunque todavía no tengan ejercicios.

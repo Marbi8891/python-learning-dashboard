@@ -31,7 +31,7 @@
 
 ## 1. Método y leyenda
 
-1. Se leyó el repositorio: README, `docs/`, `CLAUDE.md`, `SECURITY.md`, el frontend (`frontend/`), el
+1. Se leyó el repositorio: README, `docs/`, las reglas del repositorio, `SECURITY.md`, el frontend (`frontend/`), el
    backend (`backend/app/`), la configuración de despliegue (`render.yaml`, `backend/Dockerfile`,
    `.github/workflows/pages.yml`) y las auditorías anteriores.
 2. Se buscó en el código todo lo que recoge, guarda o envía datos: formularios, `localStorage`,
@@ -202,7 +202,7 @@ del titular. Otro proyecto suyo publicado en ese origen podría leer este `local
 | **GitHub Pages** (GitHub, Inc., EE. UU.) | Sirve la web; registra IP en sus logs | Lo razonable es tratarlo como encargado o proveedor de alojamiento según sus condiciones. **Pendiente de determinar** | Global | GitHub Privacy Statement / DPA de GitHub (no consultados) | Mencionado en la política |
 | **jsDelivr** | Sirve Pyodide la primera vez | Proveedor de CDN que recibe la IP | Global | No hay relación contractual | Mencionado en la política |
 | GitHub Actions, Dependabot | Integración continua | No trata datos de usuarios | — | — | No aplica |
-| Claude Code (Anthropic) | Herramienta de desarrollo del titular | No trata datos de usuarios del producto | — | — | No aplica al producto (§7.H) |
+| Asistente de IA para programar | Herramienta de desarrollo del titular | No trata datos de usuarios del producto | — | — | No aplica al producto (§7.H) |
 
 **Transferencias internacionales.** Render, Neon y GitHub tienen matriz en EE. UU. Aunque los datos
 estén en Frankfurt, el acceso desde EE. UU. es posible. El Marco de Privacidad UE-EE. UU. sigue vigente
@@ -414,7 +414,7 @@ configuración, sin pruebas activas contra producción.
   (`assistant.js:1-2`). El tutor con IA se retiró en el PR #62. No hay generación automática de
   ejercicios en la web (los genera el titular con scripts deterministas) ni evaluación con IA: la
   corrección ejecuta el código y compara la salida (`frontend/py/runner.py`).
-- **Uso de Claude Code por el desarrollador** y los agentes de `.claude/agents/`: son herramientas de
+- **Uso de un asistente de IA por el desarrollador** y los agentes del repositorio: son herramientas de
   desarrollo. No convierten el producto en un sistema de IA y **no se le atribuyen sus obligaciones**.
   La obligación de alfabetización en IA (art. 4, reformado por el Reglamento 2026/1744, que ahora pide
   «tomar medidas para apoyar» esa alfabetización y aclara que no exige garantizar un nivel) recae en
@@ -503,7 +503,7 @@ PD = pendiente de determinar; Dem. = demostrado; Sosp. = sospecha; Info = pendie
 | LEG-039 | TRLPI | 13 | Obl. | Uso de textos oficiales del currículo | `data/curriculum/daw-cyl.json` reproduce RD 405/2023 | Cumple (interp.) | Bajo | Citar la fuente oficial (ya se hace) | P3 | F-14 | 02/11/2026 |
 | LEG-040 | TRLPI | — | Obl. | Originalidad del temario | Declarada en el aviso legal; no comparada con fuentes | No verificado | Bajo | Muestreo de originalidad antes de vender | P3 | F-14 | 02/11/2026 |
 | LEG-041 | Marcas (Ley 17/2001) | — | Obl. | Uso descriptivo de «Python» y «PCAP» | Aviso legal y certificado con descargo | Parcial | Bajo | Revisar política de marcas de la PSF | P3 | — | 02/11/2026 |
-| LEG-042 | RIA | 4 (mod. por Rgto. 2026/1744) | Cond. | Alfabetización en IA del personal | Uso de Claude Code como herramienta de desarrollo | Pendiente (Info) | Bajo | Reevaluar si es actividad profesional | P3 | F-11, F-12 | 02/11/2026 |
+| LEG-042 | RIA | 4 (mod. por Rgto. 2026/1744) | Cond. | Alfabetización en IA del personal | Uso de un asistente de IA como herramienta de desarrollo | Pendiente (Info) | Bajo | Reevaluar si es actividad profesional | P3 | F-11, F-12 | 02/11/2026 |
 | LEG-043 | RIA | 50.1 | N/A hoy | Informar de que se interactúa con una IA | Sin IA en el producto (`assistant.js:1-2`); PR #65 la reintroduciría | No aplicable hoy | Medio si se fusiona #65 | Revisar antes del merge de #65 | P2 | F-11, F-13 | 02/11/2026 |
 | LEG-044 | RGPD | 32 | Obl. | Dependencias sin vulnerabilidades conocidas | npm audit y pip-audit: 0 (§9); requisitos sin fijar ni hashes | Parcial (Dem.) | Bajo | Fijar versiones con hashes (PLD-SEC-005) | P3 | F-01 | 02/11/2026 |
 | LEG-045 | RGPD | 32 | Obl. | Integridad de código de terceros | Pyodide de jsDelivr sin SRI | Parcial (Dem.) | Bajo | SRI o alojar Pyodide | P3 | F-01 | 02/11/2026 |
