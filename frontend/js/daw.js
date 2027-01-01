@@ -170,7 +170,7 @@ function renderCatalog() {
         <div>
           <h2 class="daw-card__title"><a href="#/daw/${course.id}">${escapeHtml(course.title)}</a></h2>
           <p class="daw-card__subtitle">${escapeHtml(course.subtitle)}</p>
-          ${releaseStatusMarkup(course.releaseStatus)}
+          ${releaseStatusMarkup("in_development")}
         </div>
         <p class="daw-card__lang">${LANG_LABEL[course.lang] ?? escapeHtml(course.lang)}</p>
         <p class="daw-card__progress">${progress}</p>
