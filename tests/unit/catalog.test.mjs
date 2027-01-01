@@ -59,7 +59,10 @@ const DAW_BEFORE = [
 
 test("DAW_COURSES es idéntico al de antes: mismos cursos, orden y campos", () => {
   assert.deepEqual(DAW_COURSES, DAW_BEFORE);
-  for (const course of DAW_COURSES) assert.equal("family" in course, false, `${course.id} no cambia de forma`);
+  for (const course of DAW_COURSES) {
+    assert.equal("family" in course, false, `${course.id} no cambia de forma`);
+    assert.equal("releaseStatus" in course, false, `${course.id} conserva su contrato histórico`);
+  }
 });
 
 test("course-store.js sigue exportando DAW_COURSES, ahora desde el catálogo", () => {
@@ -75,7 +78,8 @@ test("Excel profesional es de la familia academia y no está entre los cursos de
   const [excel] = ACADEMY_COURSES;
   assert.equal(excel.title, "Excel profesional");
   assert.equal(excel.route, "#/academia/excel");
-  assert.equal(excel.status, "active"); // fase P2: con contenido y en el menú
+  assert.equal(excel.status, "active"); // ruta con contenido parcial en el menú
+  assert.equal(excel.releaseStatus, "in_development"); // D5: faltan M06-M25 y la revisión global
   assert.equal("module" in excel, false, "una academia no tiene módulo oficial de DAW");
   assert.equal(DAW_COURSES.some((c) => c.id === "excel"), false);
   assert.equal(familyOf("excel"), "academia");
