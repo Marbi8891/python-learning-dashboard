@@ -11,9 +11,9 @@ Punto exacto de continuación. Se actualiza al terminar cada iteración. Lo hech
 | Base | `main` en `41d2a3e` |
 | Rama activa | `docs/pld-academy` |
 | Última tarea completada | F2.1 Rutas de aprendizaje (#278) |
-| Tarea actual | D5 aprobada; especificación documental del estándar de publicación creada |
-| Próxima tarea | F2.2: implementar el estándar y los estados de publicación en catálogo, generador y validaciones; después F2.3 |
-| Fase | 2, Academia (D5 desbloqueada) |
+| Tarea actual | Evaluador común, pruebas unitarias y etiquetas conservadoras de estado integradas en la rama del PR #300 |
+| Próxima tarea | Completar adaptadores de datos y auditoría automática por formato; añadir validación a CI y corregir estados por evidencias |
+| Fase | 2, Academia (F2.2 en curso) |
 
 ## Pull requests de la sesión (todos en borrador, base `main`)
 
