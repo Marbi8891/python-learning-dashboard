@@ -267,6 +267,7 @@ function renderPanel(course) {
     <p class="daw-crumb"><a href="#/daw">Preparación DAW</a> › <a href="#/daw/cursos">Cursos de DAW</a></p>
     <header class="course-hero">
       <p class="eyebrow">${escapeHtml(course.info.subtitle)}</p>
+      ${releaseStatusMarkup("in_development")}
       <h1 class="course-hero__title" id="daw-title" tabindex="-1">${escapeHtml(course.info.title)}</h1>
       <p class="course-hero__lead">${course.order.length} lecciones · ${bank.questions.length} preguntas, con las respuestas de código
         comprobadas ejecutando el código.</p>
