@@ -23,6 +23,7 @@ const isDate = (value) => typeof value === "string" && !Number.isNaN(Date.parse(
  *   lessons: [{ id, title, objectives: string[], content: string,
  *     practice: { prompt: string, criteria: string[] },
  *     assessment: { questions: number, passScore: number } }],
+ *   assessment?: { questions: number, passScore: number }, // evaluación final del curso
  *   hours: { lessons, practice, assessment, project, total },
  *   review: { technical: true, pedagogical: true, reviewedAt: ISO, version: string }
  * }
@@ -43,6 +44,10 @@ export function evaluateCourseRelease(course) {
     blockers.push("No hay lecciones desarrolladas.");
     return { status: "upcoming", blockers };
   }
+  const validAssessment = (assessment) => Number.isInteger(assessment?.questions) && assessment.questions > 0 &&
+    Number.isFinite(assessment?.passScore) && assessment.passScore > 0 && assessment.passScore <= 1;
+  const courseAssessmentValid = validAssessment(course.assessment);
+
   for (const [index, lesson] of lessons.entries()) {
     const where = `Lección ${lesson?.id || index + 1}`;
     if (!filled(lesson?.id) || !filled(lesson?.title)) blockers.push(`${where}: falta ID o título.`);
@@ -54,10 +59,8 @@ export function evaluateCourseRelease(course) {
         !lesson.practice.criteria.length || !lesson.practice.criteria.every(filled)) {
       blockers.push(`${where}: falta una práctica con criterios de corrección.`);
     }
-    const assessment = lesson?.assessment;
-    if (!Number.isInteger(assessment?.questions) || assessment.questions < 1 ||
-        !Number.isFinite(assessment?.passScore) || assessment.passScore <= 0 || assessment.passScore > 1) {
-      blockers.push(`${where}: falta una evaluación puntuable con nota mínima.`);
+    if (!courseAssessmentValid && !validAssessment(lesson?.assessment)) {
+      blockers.push(`${where}: falta una evaluación puntuable con nota mínima (de unidad o final).`);
     }
   }
 
