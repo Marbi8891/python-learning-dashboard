@@ -34,4 +34,4 @@ from app.seed import seed  # noqa: E402
 alembic(["upgrade", "head"])
 with SessionLocal() as session:
     seed(session)
-uvicorn.run("app.main:app", host="127.0.0.1", port=8000, log_level="warning")
+uvicorn.run("app.main:app", host="127.0.0.1", port=8012, log_level="warning")

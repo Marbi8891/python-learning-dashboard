@@ -1,6 +1,8 @@
 """Fixtures compartidas. Cada test usa una base de datos SQLite en memoria nueva."""
 
 import os
+import time
+from types import SimpleNamespace
 
 # Debe definirse antes de importar la app (la configuración se lee una sola vez)
 os.environ.setdefault("JWT_SECRET", "secreto-solo-para-tests-" + "x" * 32)
@@ -26,7 +28,19 @@ PASSWORD = "contraseña-segura-123"
 
 
 @pytest.fixture
-def client():
+def limits_clock(monkeypatch):
+    """Reloj parado, solo para los límites de intentos. Cuentan por ventanas fijas (1 y 15 min): si
+    el minuto real cambiaba a mitad de un test, cabía un intento más y fallaba sin motivo. El paso
+    del tiempo se prueba en test_shared_rate_limit.py con su propio reloj."""
+    window = 15 * 60  # la ventana más larga; es múltiplo de la de 1 minuto
+    fixed = time.time() // window * window + 10
+    clock = SimpleNamespace(time=lambda: fixed, monotonic=time.monotonic)
+    monkeypatch.setattr("app.rate_limit.time", clock)
+    return clock
+
+
+@pytest.fixture
+def client(limits_clock):
     engine = create_engine(
         "sqlite://",
         connect_args={"check_same_thread": False},

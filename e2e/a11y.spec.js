@@ -225,9 +225,26 @@ test("la confirmación de terminar el simulacro devuelve el foco y se cierra con
   await expect(opener).toBeFocused();
 });
 
+for (const colorScheme of ["light", "dark"]) {
+  test(`AI Academy (catálogo, temario y lección con el quiz corregido) sin infracciones en modo ${colorScheme}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme });
+    await page.goto("/#/ai-academy");
+    await expect(page.locator(".ai-course-card").first()).toBeVisible();
+    await audit(page);
+    await page.goto("/#/ai-academy/curso/ai-02");
+    await page.locator("[data-ai-lesson]").first().check();
+    await audit(page);
+    await page.goto("/#/ai-academy/leccion/ai-01-l1");
+    await page.locator("#ai-answer-0").check();
+    await page.getByRole("button", { name: "Comprobar respuesta" }).click();
+    await expect(page.locator("#ai-quiz-feedback")).not.toBeEmpty();
+    await audit(page);
+  });
+}
+
 test.describe("letra al 200 % (WCAG 1.4.4)", () => {
   test.use({ viewport: { width: 768, height: 900 } });
-  for (const route of ["portada", "aprender", "pcap", "daw", "leccion/funciones"]) {
+  for (const route of ["portada", "aprender", "pcap", "daw", "ai-academy", "leccion/funciones"]) {
     test(`#/${route} no se sale por la derecha`, async ({ page }) => {
       await page.goto(`/#/${route}`);
       await page.waitForLoadState("networkidle");

@@ -57,7 +57,7 @@ const lessonsUploader = createUploader({
   },
   push: async () => {
     if (!state.user) return false;
-    await request("POST", "/api/progress/import", { json: { lesson_slugs: [...state.completed] } });
+    await syncProgress();
     return true;
   },
 });
@@ -68,8 +68,12 @@ export async function flushLessonsSync() {
   return lessonsUploader.flush();
 }
 
+// Lecciones cambiadas mientras la cuenta responde a syncProgress: su respuesta aún no las conoce
+const changedMeanwhile = new Map(); // slug -> completada (true) o pendiente (false)
+
 /** Marca o desmarca una lección. Con sesión iniciada, también en el servidor. */
 export async function setCompleted(slug, done) {
+  changedMeanwhile.set(slug, done);
   if (done) state.completed.add(slug);
   else state.completed.delete(slug);
   saveLocal();
@@ -94,12 +98,20 @@ export async function recordAttempt(slug, code, passed) {
   }
 }
 
-/** Tras iniciar sesión: sube el progreso local y adopta la lista fusionada del servidor. */
+/** Sube el progreso local y adopta la lista fusionada del servidor, con lo que el alumno haya cambiado
+    mientras llegaba la respuesta (cada cambio ya se envía por su lado en setCompleted). */
 async function syncProgress() {
+  const userId = state.user?.id;
+  changedMeanwhile.clear();
   const merged = await request("POST", "/api/progress/import", {
     json: { lesson_slugs: [...state.completed] },
   });
+  if (state.user?.id !== userId) return; // la sesión cambió: esa lista ya no es de quien está
   state.completed = new Set(merged.map((item) => item.lesson_slug));
+  for (const [slug, done] of changedMeanwhile) {
+    if (done) state.completed.add(slug);
+    else state.completed.delete(slug);
+  }
   saveLocal();
   emit({ type: "progress" });
 }
@@ -125,12 +137,19 @@ function hadSession() {
 export async function startSession(token = null) {
   setToken(token);
   const user = await request("GET", "/api/users/me");
-  rememberSession(!token);
   // Se recarga con el progreso de esta cuenta: la promesa no termina para que nadie siga con la sesión
-  if (claimOwnProgress(user, token)) return new Promise(() => {});
+  if (await claimOwnProgress(user, token)) return new Promise(() => {});
+  rememberSession(!token);
   state.user = user;
   emit({ type: "user" });
-  await syncProgress();
+  try {
+    await syncProgress();
+  } catch (error) {
+    if (error?.status === 401) throw error; // la sesión ya no vale: lo resuelve quien la inicia
+    // La sesión está abierta aunque esto falle: se reintenta con espera, como los demás almacenes
+    console.warn("No se pudieron sincronizar las lecciones:", error?.message ?? error);
+    lessonsUploader.changed();
+  }
 }
 
 /** Al cargar la página: recupera la sesión de la cookie, si sigue siendo válida. */
@@ -144,16 +163,38 @@ export async function restoreSession() {
   }
 }
 
+const CANNOT_SET_ASIDE =
+  "En este navegador hay progreso de otra cuenta y no hay espacio para apartarlo, así que no hemos iniciado " +
+  "la sesión para no mezclarlo con el tuyo. Entra con la otra cuenta y ciérrala, o usa otro navegador.";
+
+/** localStorage, o null si el navegador lo bloquea. */
+function getBrowserLocalStorage() {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
 /** El progreso de este navegador era de otra cuenta (o esta tenía algo apartado): se cambia y se
-    recarga, para que la app no mezcle cuentas (AUTH-02). Devuelve true si se va a recargar. */
-function claimOwnProgress(user, token) {
+    recarga, para que la app no mezcle cuentas (AUTH-02). Devuelve true si se va a recargar. Si no se
+    puede apartar, cierra la sesión recién abierta y lanza el motivo: seguir subiría a esta cuenta el
+    progreso de la otra. */
+async function claimOwnProgress(user, token) {
+  const local = getBrowserLocalStorage();
+  if (!local) return false; // sin almacenamiento no hay progreso de nadie que mezclar
   let swapped = false;
   try {
-    swapped = claimLocalProgress(user.id, localStorage).swapped;
-  } catch {
-    return false; // sin almacenamiento no hay progreso de nadie que mezclar
+    swapped = claimLocalProgress(user.id, local).swapped;
+  } catch (error) {
+    console.warn("No se pudo apartar el progreso de otra cuenta:", error?.message ?? error);
+    setToken(null);
+    rememberSession(false);
+    await request("POST", "/api/auth/logout", { auth: false }).catch(() => {}); // borra la cookie
+    throw new Error(CANNOT_SET_ASIDE);
   }
   if (!swapped) return false;
+  rememberSession(!token);
   try {
     sessionStorage.setItem(
       "pld:flash",

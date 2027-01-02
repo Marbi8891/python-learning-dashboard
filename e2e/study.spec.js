@@ -88,7 +88,7 @@ test("la preparación del PCAP se guarda en la cuenta y llega a otro dispositivo
 
 test("la web conserva el progreso guardado en la cuenta desde otro dispositivo", async ({ page, request }) => {
   // Otro cliente guarda su XP, racha y ruta en el objeto «app»; la web no debe borrarlo al guardar
-  const api = "http://127.0.0.1:8000";
+  const api = "http://127.0.0.1:8012";
   const email = uniqueEmail();
   const password = "contraseña-e2e-123";
   await request.post(`${api}/api/v1/auth/register`, {
@@ -127,6 +127,10 @@ test("certificado: requisitos y certificado imprimible", async ({ page, request 
   await page.getByRole("button", { name: "Actualizar" }).click();
   await expect(page.locator(".certificate__name")).toHaveText("Ana López");
   await expect(page.locator(".certificate")).toContainText("80 %");
+  // Las lecciones se pueden marcar a mano: el certificado no afirma que se corrigieran sus ejercicios
+  await expect(page.locator(".certificate__text")).toContainText("lecciones completadas del temario");
+  await expect(page.locator(".certificate__text")).not.toContainText("corregidos");
+  await expect(page.locator(".certificate__date")).toContainText("Generado el");
   await expect(page.locator(".certificate__disclaimer")).toContainText("No es una certificación oficial");
   await page.emulateMedia({ media: "print" });
   await expect(page.locator(".certificate")).toBeVisible();

@@ -6,7 +6,7 @@ import { isDemo } from "./demo/demo-mode.js";
 const config = window.PLD_CONFIG ?? {};
 const isLocalhost = ["localhost", "127.0.0.1"].includes(location.hostname);
 
-export const API_URL = (config.apiUrl || (isLocalhost ? "http://127.0.0.1:8000" : "")).replace(/\/+$/, "");
+export const API_URL = (config.apiUrl || (isLocalhost ? "http://127.0.0.1:8012" : "")).replace(/\/+$/, "");
 export const apiEnabled = Boolean(API_URL) && !isDemo;
 export const API_V1_PREFIX = "/api/v1";
 

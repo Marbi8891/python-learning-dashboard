@@ -3,7 +3,7 @@
 // La pantalla «Mi Carrera en IA» llega en la Fase C: aquí se prueba el almacén desde la propia página.
 const { test, expect, uniqueEmail } = require("./fixtures");
 
-const API = "http://127.0.0.1:8000";
+const API = "http://127.0.0.1:8012";
 const PASSWORD = "contraseña-segura";
 const RID = "applied-ai-engineer";
 const AT = "2026-11-18T10:00:00.000Z";

@@ -1,6 +1,7 @@
 """Estado de los cursos de DAW: /api/course-state/{curso}."""
 
 from app.schemas import MAX_PCAP_STATE_BYTES
+from tests.conftest import login, register
 
 
 def test_requires_login(client):
@@ -30,7 +31,9 @@ def test_each_course_is_a_separate_document(client, auth_headers):
     client.put("/api/v1/course-state/sql", json={"data": {"answers": {}}}, headers=auth_headers)
 
     java["answers"]["java-02"] = [True]
-    client.put("/api/v1/course-state/java", json={"data": java}, headers=auth_headers)
+    body = {"data": java, "version": saved.json()["version"]}
+    again = client.put("/api/v1/course-state/java", json=body, headers=auth_headers)
+    assert again.status_code == 200
     got = client.get("/api/v1/course-state/java", headers=auth_headers).json()["data"]
     assert got["answers"] == {"java-01": [False, True], "java-02": [True]}
     assert client.get("/api/v1/course-state/sql", headers=auth_headers).json()["data"] == {
@@ -153,3 +156,47 @@ def test_cybersecurity_document_is_saved_per_user_with_versions(client, auth_hea
     assert client.get(path, headers=auth_headers).json()["data"] == cyber
     exported = client.get("/api/v1/users/me/export", headers=auth_headers).json()
     assert exported["courses"]["cybersecurity"] == cyber
+
+
+def test_academy_document_is_saved_per_user_with_versions(client, auth_headers):
+    """Academia de programación (DEC-022): un documento para todas sus rutas, sin tablas nuevas."""
+    academy = {
+        "v": 1,
+        "roadmaps": {"active": ["full-stack"], "at": "2026-12-06T10:00:00.000Z"},
+        "lessons": {
+            "fs1-web": {"done": "2026-12-06T10:05:00.000Z", "at": "2026-12-06T10:05:00.000Z"}
+        },
+        "notes": {"fs1-web": {"text": "Frontend = navegador", "at": "2026-12-06T10:06:00.000Z"}},
+        "quizzes": {"fs1-web": [{"score": 0.75, "at": "2026-12-06T10:07:00.000Z"}]},
+    }
+    path = "/api/v1/course-state/academy"
+    first = client.put(path, json={"data": academy, "version": 0}, headers=auth_headers)
+    assert first.status_code == 200 and first.json()["version"] == 1
+    assert (
+        client.put(path, json={"data": {}, "version": 0}, headers=auth_headers).status_code == 409
+    )
+    assert client.get(path, headers=auth_headers).json()["data"] == academy
+    # Cada alumno ve solo su documento
+    register(client, email="luis@example.com", name="Luis")
+    other = {
+        "Authorization": f"Bearer {login(client, email='luis@example.com').json()['access_token']}"
+    }
+    assert client.get(path, headers=other).json() == {"data": {}, "updated_at": None, "version": 0}
+    assert client.get(path).status_code == 401
+    exported = client.get("/api/v1/users/me/export", headers=auth_headers).json()
+    assert exported["courses"]["academy"] == academy
+
+
+def test_learning_paths_document_is_saved_with_versions_and_exported(client, auth_headers):
+    """Rutas de aprendizaje (DEC-023): qué rutas sigue el alumno, sin tablas nuevas."""
+    paths = {
+        "v": 1,
+        "paths": {"web-developer": {"active": True, "at": "2026-12-30T10:00:00.000Z"}},
+    }
+    path = "/api/v1/course-state/paths"
+    first = client.put(path, json={"data": paths, "version": 0}, headers=auth_headers)
+    assert first.status_code == 200 and first.json()["version"] == 1
+    stale = client.put(path, json={"data": {}, "version": 0}, headers=auth_headers)
+    assert stale.status_code == 409
+    exported = client.get("/api/v1/users/me/export", headers=auth_headers).json()
+    assert exported["courses"]["paths"] == paths

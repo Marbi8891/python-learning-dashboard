@@ -3,7 +3,7 @@
 const AxeBuilder = require("@axe-core/playwright").default;
 const { test, expect, uniqueEmail } = require("./fixtures");
 
-const API = "http://127.0.0.1:8000";
+const API = "http://127.0.0.1:8012";
 
 test("el catálogo muestra los seis cursos y se entra en uno", async ({ page }) => {
   // #/daw es la Preparación DAW; el catálogo de cursos sigue en #/daw/cursos
@@ -13,7 +13,7 @@ test("el catálogo muestra los seis cursos y se entra en uno", async ({ page }) 
   await expect(page.locator("#daw-title")).toContainText("Cursos de DAW");
   await expect(page.getByRole("navigation", { name: "Secciones" }).getByRole("link", { name: "DAW", exact: true })).toHaveAttribute("aria-current", "page");
   await expect(page.locator(".daw-card")).toHaveCount(6);
-  await page.getByRole("link", { name: "Programación" }).click();
+  await page.getByRole("link", { name: "Programación", exact: true }).click();
   await expect(page.locator("#daw-title")).toHaveText("Programación");
   await expect(page.locator(".block-row")).toHaveCount(9);
 });

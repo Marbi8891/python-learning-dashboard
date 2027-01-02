@@ -23,9 +23,9 @@ async function register(page, email, name = "Ana") {
 /** Consulta la API como el usuario. El token de la web va en una cookie HttpOnly (no se puede
     leer desde la página), así que el test inicia sesión por su cuenta. */
 async function apiAs(page, path, email) {
-  const login = await page.request.post("http://127.0.0.1:8000/api/v1/auth/login", { form: { username: email, password: PASSWORD } });
+  const login = await page.request.post("http://127.0.0.1:8012/api/v1/auth/login", { form: { username: email, password: PASSWORD } });
   const { access_token: token } = await login.json();
-  const response = await page.request.get(`http://127.0.0.1:8000${path}`, { headers: { Authorization: `Bearer ${token}` } });
+  const response = await page.request.get(`http://127.0.0.1:8012${path}`, { headers: { Authorization: `Bearer ${token}` } });
   return response.json();
 }
 
@@ -126,7 +126,7 @@ test("si el navegador bloquea la cookie, se entra igual con el token solo en mem
   // Como Safari con las cookies de terceros: la respuesta del login llega sin Set-Cookie
   // La petición sale desde un contexto aparte: route.fetch() guardaría la cookie en el del navegador
   const outside = await playwrightRequest.newContext();
-  await page.route("http://127.0.0.1:8000/api/v1/auth/login", async (route) => {
+  await page.route("http://127.0.0.1:8012/api/v1/auth/login", async (route) => {
     const response = await outside.fetch(route.request());
     const headers = { ...response.headers() };
     delete headers["set-cookie"];
@@ -223,7 +223,7 @@ test("recuperar contraseña: las dos contraseñas deben coincidir", async ({ pag
     Devuelve el código HTTP. */
 const meWithCookie = (page) =>
   page.evaluate(async () => {
-    const response = await fetch("http://127.0.0.1:8000/api/v1/users/me", { credentials: "include", headers: { "X-PLD-Session": "cookie" } });
+    const response = await fetch("http://127.0.0.1:8012/api/v1/users/me", { credentials: "include", headers: { "X-PLD-Session": "cookie" } });
     return response.status;
   });
 
@@ -441,7 +441,7 @@ test("una cuenta de Google se puede borrar confirmando con Google (RGPD)", async
 test("entrar con Google simulado exige la privacidad y abre la sesión", async ({ page }) => {
   await withGoogle(page);
   const email = uniqueEmail();
-  const api = "http://127.0.0.1:8000/api/v1";
+  const api = "http://127.0.0.1:8012/api/v1";
   await page.request.post(`${api}/auth/register`, {
     data: { email, password: PASSWORD, display_name: "Gala", accept_privacy: true },
   });

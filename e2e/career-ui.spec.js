@@ -4,7 +4,7 @@
 const AxeBuilder = require("@axe-core/playwright").default;
 const { test, expect, uniqueEmail } = require("./fixtures");
 
-const API = "http://127.0.0.1:8000";
+const API = "http://127.0.0.1:8012";
 const PASSWORD = "contraseña-segura";
 const FINANCE_KEY = "pld:career-finance";
 const SECTIONS = ["resumen", "ruta", "competencias", "proyectos", "plan", "objetivo", "preparacion"];
@@ -95,7 +95,10 @@ test("marcar una unidad la cuenta como estudiada, pero no sube ninguna competenc
 
 test("con un examen de DAW en menos de una semana, la ruta no propone nada", async ({ page }) => {
   await page.addInitScript(() => {
-    const soon = new Date(Date.now() + 3 * 86_400_000).toISOString().slice(0, 10);
+    // Día local, como el planificador: con toISOString() (UTC) fallaba de 0:00 a 1:00 en España
+    const day = new Date();
+    day.setDate(day.getDate() + 3);
+    const soon = [day.getFullYear(), String(day.getMonth() + 1).padStart(2, "0"), String(day.getDate()).padStart(2, "0")].join("-");
     const at = new Date().toISOString();
     localStorage.setItem("pld:planner", JSON.stringify({ v: 1, minutes: 45, minutesAt: null, days: {}, exams: [{ id: "ex-1", title: "Examen de Programación", module: null, date: soon, kind: "examen", at }] }));
   });

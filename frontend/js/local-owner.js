@@ -37,41 +37,86 @@ const keysOf = (storage) => {
   return keys;
 };
 
+/** Lo apartado en `key`. Si está dañado no se puede recuperar nada: cuenta como vacío. */
+function readStash(storage, key) {
+  try {
+    const saved = JSON.parse(storage.getItem(key) ?? "{}");
+    return saved !== null && typeof saved === "object" && !Array.isArray(saved) ? saved : {};
+  } catch {
+    return {};
+  }
+}
+
+/** Escribe una clave que ocupa lo mismo que lo que se va a quitar: si no cabe con las dos copias a la
+    vez, quita primero las claves de `sources` (sus valores ya están dentro de `value`). */
+function moveInto(storage, key, value, sources) {
+  try {
+    storage.setItem(key, value);
+    for (const source of sources) storage.removeItem(source);
+  } catch {
+    for (const source of sources) storage.removeItem(source);
+    storage.setItem(key, value);
+  }
+}
+
+/** Deja las claves pld: como estaban en `before`. */
+function rollback(storage, before) {
+  for (const key of keysOf(storage)) if (key.startsWith("pld:") && !before.has(key)) storage.removeItem(key);
+  // Primero lo que ocupa menos que ahora: libera el espacio que necesita el resto
+  const shrinks = ([key, value]) => (storage.getItem(key)?.length ?? 0) - value.length;
+  for (const [key, value] of [...before].sort((a, b) => shrinks(b) - shrinks(a))) {
+    if (storage.getItem(key) !== value) storage.setItem(key, value);
+  }
+}
+
 /**
- * Prepara el progreso local para la cuenta `userId` que acaba de entrar.
+ * Prepara el progreso local para la cuenta `userId` que acaba de entrar. O sale entero o no cambia
+ * nada: si algo falla (almacenamiento lleno), deja todo como estaba, dueño incluido, y lanza el
+ * error. Quien llama NO debe seguir con la sesión: fusionaría el progreso de otra cuenta con esta.
  * @returns {{swapped: boolean}} swapped = se apartó o recuperó progreso: hay que recargar la página
  *   para que la app lea el progreso que ahora corresponde.
  */
 export function claimLocalProgress(userId, storage) {
-  const me = String(userId);
+  const before = new Map(keysOf(storage).filter((key) => key.startsWith("pld:")).map((key) => [key, storage.getItem(key)]));
+  try {
+    return claim(String(userId), storage);
+  } catch (error) {
+    rollback(storage, before);
+    throw error;
+  }
+}
+
+function claim(me, storage) {
   const owner = storage.getItem(OWNER_KEY);
   const progress = keysOf(storage).filter(isProgressKey);
-  const stashed = storage.getItem(STASH_PREFIX + me);
+  const hasStash = storage.getItem(STASH_PREFIX + me) !== null;
   const foreign = owner !== null && owner !== me && progress.length > 0;
-  storage.setItem(OWNER_KEY, me);
-  if (!foreign && stashed === null) return { swapped: false };
   let swapped = foreign;
 
   if (foreign) {
     // Lo de la otra cuenta se aparta entero (sumado a lo que ya tuviera apartado) y se quita de aquí
-    const previous = JSON.parse(storage.getItem(STASH_PREFIX + owner) ?? "{}");
+    const previous = readStash(storage, STASH_PREFIX + owner);
     const saved = Object.fromEntries(progress.map((key) => [key, storage.getItem(key)]));
-    storage.setItem(STASH_PREFIX + owner, JSON.stringify({ ...previous, ...saved }));
-    for (const key of progress) storage.removeItem(key);
+    moveInto(storage, STASH_PREFIX + owner, JSON.stringify({ ...previous, ...saved }), progress);
   }
-  if (stashed !== null) {
+  if (hasStash) {
     // Se recupera lo apartado de esta cuenta. Si aquí hay progreso sin cuenta en la misma clave, no se
     // pisa: esa parte sigue apartada y se recuperará la próxima vez que no choque.
+    const stashed = Object.entries(readStash(storage, STASH_PREFIX + me)).filter(([key]) => isProgressKey(key));
+    storage.removeItem(STASH_PREFIX + me); // antes de copiarlo: no hace falta espacio para las dos copias
     const left = {};
-    for (const [key, value] of Object.entries(JSON.parse(stashed))) {
-      if (!isProgressKey(key)) continue;
+    for (const [key, value] of stashed) {
       if (storage.getItem(key) === null) {
         storage.setItem(key, value);
         swapped = true;
       } else left[key] = value;
     }
     if (Object.keys(left).length) storage.setItem(STASH_PREFIX + me, JSON.stringify(left));
-    else storage.removeItem(STASH_PREFIX + me);
+  }
+  try {
+    storage.setItem(OWNER_KEY, me); // al final: el dueño solo cambia si lo demás ha salido bien
+  } catch (error) {
+    if (foreign) throw error; // sin progreso ajeno no hay nada que mezclar: la sesión puede seguir
   }
   // Solo hace falta recargar si cambió algo (si todo lo apartado choca, no se recarga en bucle)
   return { swapped };

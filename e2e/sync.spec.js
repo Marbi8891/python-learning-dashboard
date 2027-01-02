@@ -2,7 +2,7 @@
 // lo que la cuenta ya tenía (de otro dispositivo). Solo sube después de fusionar bien.
 const { test, expect, uniqueEmail } = require("./fixtures");
 
-const API = "http://127.0.0.1:8000";
+const API = "http://127.0.0.1:8012";
 const PASSWORD = "contraseña-segura";
 
 async function account(request) {
@@ -227,4 +227,40 @@ test("el progreso de otra cuenta en el mismo navegador no se mezcla y vuelve a s
   await Promise.all([page.waitForEvent("load"), login(page, ana.email).catch(() => {})]);
   await expect(page.locator("#account-label")).toHaveText("Ana");
   expect(await localKnown(page)).toBe(1);
+});
+
+// AUTH-02: si no hay sitio para apartar el progreso de la otra cuenta, no se inicia la sesión. Antes el
+// fallo se ignoraba y la fusión subía a la segunda cuenta lo de la primera.
+test("si no se puede apartar el progreso de otra cuenta, no se inicia sesión ni se mezcla nada", async ({ page, request, context }) => {
+  const ana = await account(request);
+  const otra = await account(request);
+  await page.goto("/#/pcap/fichas");
+  await login(page, ana.email);
+  await page.getByRole("button", { name: "Ver respuesta" }).click();
+  await page.getByRole("button", { name: "Lo sé →" }).click();
+  await expect.poll(() => serverKnown(request, ana.headers), { timeout: 15_000 }).toBe(1);
+
+  // La sesión de Ana caduca y el navegador ya no deja escribir el apartado
+  await context.clearCookies();
+  await page.addInitScript(() => {
+    const original = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (String(key).startsWith("pld:stash:")) throw new DOMException("lleno", "QuotaExceededError");
+      return original.call(this, key, value);
+    };
+  });
+  await page.reload();
+  await expect(page.locator("#account-label")).toHaveText("Iniciar sesión");
+
+  await page.getByRole("button", { name: "Iniciar sesión" }).click();
+  await page.locator("#login-form").getByLabel("Email").fill(otra.email);
+  await page.locator("#login-form").getByLabel("Contraseña").fill(PASSWORD);
+  await page.locator("#login-form").getByRole("button", { name: "Entrar" }).click();
+  await expect(page.locator("#account-dialog")).toContainText("hay progreso de otra cuenta");
+  await expect(page.locator("#account-label")).toHaveText("Iniciar sesión");
+  expect(await context.cookies(API)).toEqual([]); // la sesión recién abierta se cierra
+
+  await page.waitForTimeout(3_000); // margen para que una subida indebida llegara a la cuenta
+  expect(await serverKnown(request, otra.headers)).toBe(0);
+  expect(await localKnown(page)).toBe(1); // lo de Ana sigue en su sitio
 });

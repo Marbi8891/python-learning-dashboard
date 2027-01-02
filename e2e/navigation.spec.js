@@ -143,6 +143,27 @@ for (const [route, title, zone] of [
   });
 }
 
+// Un enlace cortado deja un «%» suelto: decodeURIComponent lanzaba un error y la página se quedaba en blanco
+for (const [route, title, text] of [
+  ["#/leccion/%E0", "#notfound-title", "No encontramos esta lección"],
+  ["#/daw/%E0", "#daw-title", "No encontramos este curso"],
+  ["#/daw/curriculo/%E0", "#daw-title", "No hay ningún módulo «%E0»"],
+  ["#/academia/%E0", "#pa-title", "No encontramos"],
+  ["#/academia/excel/%E0", "#xl-title", "No encontramos esta unidad"],
+  ["#/teoria/%E0", "#learn-title", "Conceptos de programación"],
+]) {
+  test(`${route}: una dirección mal codificada no deja la página en blanco ni sin arrancar`, async ({ page }) => {
+    const errors = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.addInitScript(() => localStorage.setItem("pld:session", "cookie"));
+    const session = page.waitForRequest("**/api/v1/users/me"); // el arranque llega hasta el final
+    await page.goto(`/${route}`);
+    await session;
+    await expect(page.locator(title)).toContainText(text);
+    expect(errors).toEqual([]);
+  });
+}
+
 test("la raíz sigue abriendo la portada", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveURL(/#\/portada$/);
@@ -211,13 +232,21 @@ test("copiar y «Abrir en PyCharm» muestran la guía y la descarga", async ({ p
   await page.getByRole("button", { name: "Copiar al portapapeles" }).click();
   await expect(page.locator("#toast")).toHaveText("Código copiado al portapapeles");
   expect(await clipboard.writes()).toEqual([code]);
-  if (clipboard.read) expect(await clipboard.read()).toBe(code); // lo que hay de verdad en el portapapeles
+  if (clipboard.read) {
+    const clipboardText = (await clipboard.read()).replace(/\r\n?/g, "\n");
+    const expectedText = code.replace(/\r\n?/g, "\n");
+    expect(clipboardText).toBe(expectedText);
+  }
 
   // «Abrir en PyCharm»: vuelve a copiar el ejemplo y enseña la guía con la descarga
   await page.getByRole("button", { name: "Abrir en PyCharm" }).click();
   await expect(page.locator("#pycharm-hint")).toBeVisible();
   expect(await clipboard.writes()).toEqual([code, code]);
-  if (clipboard.read) expect(await clipboard.read()).toBe(code);
+  if (clipboard.read) {
+    const clipboardText = (await clipboard.read()).replace(/\r\n?/g, "\n");
+    const expectedText = code.replace(/\r\n?/g, "\n");
+    expect(clipboardText).toBe(expectedText);
+  }
   await expect(page.locator("#toast")).not.toContainText("No se pudo copiar");
 
   const download = page.waitForEvent("download");

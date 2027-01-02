@@ -5,20 +5,20 @@
   <!-- Seguridad. GitHub Pages no permite cabeceras propias: la política va en <meta>.
        Si activas GoatCounter (config.js), añade https://gc.zgo.at a script-src y tu
        https://<código>.goatcounter.com a connect-src e img-src. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data:; font-src 'self'; connect-src 'self' https://pld-api.onrender.com https://accounts.google.com/gsi/ http://127.0.0.1:8000 http://localhost:8000; frame-src https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data:; font-src 'self'; connect-src 'self' https://pld-api.onrender.com https://accounts.google.com/gsi/ http://127.0.0.1:8012 http://localhost:8012; frame-src https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Python Learning Dashboard · Aprende programación entendiendo lo que haces</title>
   <meta name="description" content="Aprende a programar en Python paso a paso: teoría con ejemplos, ejercicios corregidos con la explicación de cada error, repaso espaciado y preparación de Programación de DAW. Gratuito y de código abierto.">
   <meta name="theme-color" content="#121417">
-  <link rel="canonical" href="https://marbi8891.github.io/python-learning-dashboard/">
+  <link rel="canonical" href="https://pythonlearningdashboard.com/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="es_ES">
   <meta property="og:site_name" content="Python Learning Dashboard">
   <meta property="og:title" content="Python Learning Dashboard · Aprende programación entendiendo lo que haces">
   <meta property="og:description" content="Teoría con ejemplos, ejercicios corregidos con la explicación de cada error, repaso espaciado y preparación de Programación de DAW.">
-  <meta property="og:url" content="https://marbi8891.github.io/python-learning-dashboard/">
-  <meta property="og:image" content="https://marbi8891.github.io/python-learning-dashboard/icons/og-image.png">
+  <meta property="og:url" content="https://pythonlearningdashboard.com/">
+  <meta property="og:image" content="https://pythonlearningdashboard.com/icons/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Python Learning Dashboard: aprende programación entendiendo lo que haces, con un ejemplo de código y su salida">
@@ -37,12 +37,15 @@
   <link rel="stylesheet" href="css/game.css">
   <link rel="stylesheet" href="css/ux.css">
   <link rel="stylesheet" href="css/academy.css">
+  <link rel="stylesheet" href="css/ai-academy.css">
   <link rel="stylesheet" href="css/pcap.css">
   <link rel="stylesheet" href="css/certificate.css">
   <link rel="stylesheet" href="css/daw.css">
   <link rel="stylesheet" href="css/excel.css">
   <link rel="stylesheet" href="css/cybersecurity.css">
   <link rel="stylesheet" href="css/career.css">
+  <link rel="stylesheet" href="css/programming.css">
+  <link rel="stylesheet" href="css/paths.css">
   <link rel="stylesheet" href="css/pro.css">
   <link rel="stylesheet" href="css/plans.css">
   <link rel="stylesheet" href="css/learn.css">
@@ -123,6 +126,10 @@
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
             <span class="site-nav__text">Progreso<span class="site-nav__hint" aria-hidden="true">Lo que ya dominas</span></span>
           </a>
+          <a href="#/rutas" data-nav="rutas">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 4a2 2 0 1 0 0 4a2 2 0 1 0 0-4M18 16a2 2 0 1 0 0 4a2 2 0 1 0 0-4M8 6h7a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span class="site-nav__text">Rutas<span class="site-nav__hint" aria-hidden="true">Itinerarios por objetivo</span></span>
+          </a>
           <a href="#/carrera" data-nav="carrera">
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 19h16M6 15l4-4l3 3l5-6M15 8h3v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
             <span class="site-nav__text">Mi Carrera en IA<span class="site-nav__hint" aria-hidden="true">Ruta AI Engineer</span></span>
@@ -136,8 +143,10 @@
             Planes y cuenta
           </a>
           <p class="site-nav__group" id="nav-more">Otros cursos</p>
+          <a href="#/academia" data-nav="academia" class="site-nav__secondary"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 9l9-5l9 5l-9 5zM7 11v5c0 1.5 2.2 3 5 3s5-1.5 5-3v-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg> Academia de programación</a>
           <a href="#/academia/excel" data-nav="excel" class="site-nav__secondary"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 4h16v16H4zM4 10h16M4 15h16M10 4v16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg> Excel profesional</a>
           <a href="#/ciberseguridad" data-nav="cyber" class="site-nav__secondary"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg> Curso de Ciberseguridad</a>
+          <a href="#/ai-academy" data-nav="ai-academy" class="site-nav__secondary"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M8 8h8v8H8zM10 4v4M14 4v4M10 16v4M14 16v4M4 10h4M4 14h4M16 10h4M16 14h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg> AI Academy</a>
           <a href="#/inicio" data-nav="pcap-curso" class="site-nav__secondary">
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 11l8-6l8 6v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
             Curso PCAP
@@ -208,11 +217,18 @@
       <!-- ============ NÚCLEO EDUCATIVO: Aprender, Teoría, Practicar, Progreso y sesiones ============ -->
       <section class="page learn" id="learn-view" aria-labelledby="learn-title" hidden></section>
 
+      <!-- ============ RUTAS DE APRENDIZAJE (#/rutas): paths-app.js ============ -->
+      <section class="page paths" id="paths-view" aria-labelledby="paths-title" hidden></section>
+
       <!-- ============ CURSO DE CIBERSEGURIDAD ============ -->
       <section class="page cyber" id="cyber-view" aria-labelledby="cyber-title" hidden></section>
 
+      <!-- ============ AI ACADEMY ============ -->
+      <section class="page ai-academy" id="ai-academy-view" aria-labelledby="ai-academy-title" hidden></section>
+
       <!-- ============ MI CARRERA EN IA (itinerario profesional, DEC-012) ============ -->
       <section class="page career" id="career-view" aria-labelledby="career-title" hidden></section>
+      <section class="page pa" id="academy-view" aria-labelledby="pa-title" hidden></section>
 
       <!-- ============ CENTRO DE APRENDIZAJE (hub/hub.js) ============ -->
       <section class="page hub-page" id="hub-view" aria-labelledby="hub-title" hidden></section>

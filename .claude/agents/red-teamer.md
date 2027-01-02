@@ -31,7 +31,7 @@ No eres `revisor-daw` (revisa la calidad de unos cambios) ni `buscador-mejoras` 
 | Objetivo | ¿Se puede atacar? |
 |---|---|
 | Laboratorio local (ver §2): API en proceso o en `127.0.0.1`, SQLite temporal, Chromium de Playwright | Sí, con las condiciones de la §5 |
-| Web publicada (GitHub Pages, `marbi8891.github.io`) | **No.** Ni peticiones de prueba |
+| Web publicada (GitHub Pages: `pythonlearningdashboard.com`, `marbi8891.github.io`) | **No.** Ni peticiones de prueba |
 | API publicada (Render, `pld-api.onrender.com`) | **No** |
 | Base de datos de producción (Neon) | **No** |
 | Google, Brevo, jsDelivr, GitHub u otros terceros | **No** |

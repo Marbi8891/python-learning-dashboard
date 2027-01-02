@@ -1,7 +1,7 @@
 """CSP de la web publicada sin los orígenes de desarrollo.
 
-`frontend/index.html` permite `http://127.0.0.1:8000` y `http://localhost:8000` en `connect-src`
-porque en desarrollo y en los e2e la web (puerto 5500) habla con la API local (puerto 8000). En
+`frontend/index.html` permite `http://127.0.0.1:8012` y `http://localhost:8012` en `connect-src`
+porque en desarrollo y en los e2e la web (puerto 5500) habla con la API local (puerto 8012). En
 GitHub Pages sobran: este script los quita de la copia que se publica, sin tocar el repositorio.
 
     python scripts/security/production_csp.py --check frontend   # solo comprueba (CI)
@@ -16,7 +16,7 @@ import re
 import sys
 from pathlib import Path
 
-DEV_ORIGINS = ("http://127.0.0.1:8000", "http://localhost:8000")
+DEV_ORIGINS = ("http://127.0.0.1:8012", "http://localhost:8012")
 CSP_META = re.compile(r'(<meta http-equiv="Content-Security-Policy" content=")([^"]*)(")')
 
 

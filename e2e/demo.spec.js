@@ -6,7 +6,7 @@ const { test, expect } = require("./fixtures");
 test.describe.configure({ timeout: 120_000 });
 
 const WCAG = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
-const API = /127\.0\.0\.1:8000|localhost:8000|onrender\.com/;
+const API = /127\.0\.0\.1:8012|localhost:8012|onrender\.com/;
 
 const settled = (page) => page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running"));
 

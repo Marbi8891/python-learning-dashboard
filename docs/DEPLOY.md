@@ -19,7 +19,7 @@ powershell -ExecutionPolicy Bypass -File .\deploy.ps1 -Message "feat: versión 0
 
 El script crea el repositorio, activa Pages (vía GitHub Actions) y sube el código. Solo hace falta la primera vez: después, cada merge a `main` que cambie `frontend/` publica la web sola con `.github/workflows/pages.yml`.
 
-URL final: `https://marbi8891.github.io/python-learning-dashboard/`
+URL final: `https://pythonlearningdashboard.com/`. Dominio, DNS, Render, Google y vuelta atrás: [deployment/CUSTOM_DOMAIN_DEPLOYMENT.md](deployment/CUSTOM_DOMAIN_DEPLOYMENT.md).
 
 ## 2. Base de datos en Neon
 
@@ -63,7 +63,7 @@ público (no es el *client secret*, que este proyecto no usa ni debe estar en ni
    `/api/health` devuelve `"google": false` y la web oculta el botón; con un valor distinto, Google
    firma tokens para otra audiencia y el login responde 401.
 3. Google Cloud Console → APIs y servicios → Credenciales → ese cliente OAuth (tipo «Aplicación web»):
-   en **Orígenes de JavaScript autorizados** debe estar `https://marbi8891.github.io` (y
+   en **Orígenes de JavaScript autorizados** debe estar `https://pythonlearningdashboard.com` (y
    `http://localhost:5500` para probar en local). No hacen falta URI de redirección.
 4. Pantalla de consentimiento de OAuth: si está en modo «Prueba», solo entran las cuentas añadidas
    como usuarios de prueba.
@@ -157,6 +157,19 @@ Qué tener en cuenta:
 - [ ] Con Google activo, la política debe nombrar a Google como proveedor de identidad (sección 4).
 - [ ] Recomendado: que alguien con conocimientos de RGPD revise la política.
 
+## IP real detrás del proxy
+
+El límite de 5 intentos por minuto en `/auth/*` va por IP. La imagen toma la **última** IP de `X-Forwarded-For` (`TRUSTED_PROXY_HOPS=1`). Si esa última IP es la de un proxy de Render y no la del visitante, todos los visitantes comparten el mismo límite.
+
+**Comprobarlo.** Entra en la web desde dos redes distintas (por ejemplo, el Wi-Fi y los datos del móvil) y compara el campo `ip` de los dos eventos `auth.login_ok` en los logs de Render. Es un seudónimo:
+
+- distinto en cada red: el límite funciona por visitante y no hay que tocar nada;
+- igual en las dos: está contando la IP del proxy.
+
+**Corregirlo.** En Render › Environment, añade `TRUST_CF_CONNECTING_IP=true`. La API usa entonces `CF-Connecting-IP`, que Cloudflare escribe con la IP del visitante. Repite la comprobación. Para volver atrás, borra la variable.
+
+No la actives en un servidor que no esté detrás de Cloudflare: cualquiera podría escribir esa cabecera y saltarse el límite.
+
 ## Alternativa: servidor propio (por ejemplo, Oracle Cloud)
 
 En cualquier máquina con Docker:
@@ -168,12 +181,12 @@ docker build -f backend/Dockerfile -t pld-api .
 docker run -d --restart unless-stopped -p 8000:8000 \
   -e DATABASE_URL=postgresql://usuario:clave@host:5432/pld \
   -e JWT_SECRET=$(python3 -c "import secrets; print(secrets.token_urlsafe(48))") \
-  -e CORS_ORIGINS='["https://marbi8891.github.io"]' \
-  -e FRONTEND_URL=https://marbi8891.github.io/python-learning-dashboard \
+  -e CORS_ORIGINS='["https://pythonlearningdashboard.com"]' \
+  -e FRONTEND_URL=https://pythonlearningdashboard.com \
   pld-api
 ```
 
-Ponle delante un proxy con HTTPS (Caddy o Nginx con Let's Encrypt). El contenedor ya arranca con `--proxy-headers`, así que el límite de intentos de login funcionará por IP real.
+Ponle delante un proxy con HTTPS (Caddy o Nginx con Let's Encrypt). La imagen usa `TRUSTED_PROXY_HOPS=1`: con un solo proxy que añada la IP del cliente al final de `X-Forwarded-For`, el límite de intentos de login funciona por IP real.
 
 ## Todo en local con Docker Compose
 

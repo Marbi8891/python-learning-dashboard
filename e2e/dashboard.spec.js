@@ -3,7 +3,7 @@ const AxeBuilder = require("@axe-core/playwright").default;
 const { test, expect, uniqueEmail, openLesson } = require("./fixtures");
 
 const PASSWORD = "contraseña-e2e-123";
-const API = "http://127.0.0.1:8000";
+const API = "http://127.0.0.1:8012";
 const dialog = (page) => page.locator("#account-dialog");
 const panel = (page) => page.locator("#private-view");
 

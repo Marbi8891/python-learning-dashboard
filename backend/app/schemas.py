@@ -190,7 +190,11 @@ MAX_PCAP_STATE_BYTES = 200_000  # ~1000 simulacros y todas las respuestas caben 
 # (tiempo disponible, fechas de exámenes y entregas, tareas hechas, pospuestas o rechazadas) y
 # "career": el itinerario profesional (unidades, evaluaciones, evidencias de proyecto y plan,
 # DEC-012; los datos económicos no se guardan aquí: solo viven en el navegador) y "cybersecurity":
-# semanas completadas y cuestionarios del curso de ciberseguridad (antes solo en el navegador).
+# semanas completadas y cuestionarios del curso de ciberseguridad (antes solo en el navegador) y
+# "academy": la Academia de programación (lecciones, notas, quizzes y proyectos de sus rutas,
+# DEC-022; el progreso va por lección, así que varias rutas activas lo comparten sin duplicarlo) y
+# "aiacademy": unidades completadas y cuestionarios de AI Academy y
+# "paths": qué rutas de aprendizaje sigue el alumno (DEC-023); el progreso es el de cada curso.
 # Lista cerrada: evita que un cliente cree documentos con nombres arbitrarios.
 COURSES = (
     "sql",
@@ -205,13 +209,17 @@ COURSES = (
     "planner",
     "career",
     "cybersecurity",
+    "academy",
+    "aiacademy",
+    "paths",
 )
 
 
 class PcapStateIn(BaseModel):
     data: dict
     # Versión que leyó la app. Si no coincide con la de la cuenta, 409 (otra pestaña guardó antes).
-    # Sin ella se guarda sin comprobar, como hacían las versiones anteriores de la app.
+    # Es opcional en /api/v1 solo para crear el documento (versión 0): si ya existe, sin ella se
+    # responde 428 en vez de sobrescribir sin comprobar (PLD-003, app/state_documents.py).
     version: int | None = Field(default=None, ge=0)
 
     @field_validator("data")
@@ -260,6 +268,8 @@ class UserExport(BaseModel):
     courses: dict[str, dict] = {}
     activity: list[ActivityOut] = []
     verified_exams: list[dict] = []
+    # También los caducados: son datos de la cuenta aunque ya no den acceso
+    entitlements: list["EntitlementOut"] = []
     exported_at: datetime
 
 

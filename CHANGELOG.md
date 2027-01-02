@@ -1,3 +1,4 @@
+
 # Cambios
 
 Los cambios importantes del proyecto, del más reciente al más antiguo. El formato sigue
@@ -18,10 +19,11 @@ cambios se agrupan por fecha de merge, con el número de pull request entre par�
 - Centro de aprendizaje (`#/cursos`): los siete cursos principales con su progreso, la siguiente lección y la lista
   de lecciones. «Todos los cursos» está en el menú lateral y el laboratorio se abre desde Practicar y desde Cursos.
 - Panel: «Tiempo estimado» (15 min por tarea del plan diario hecha en 30 días); la web sigue sin medir el tiempo real.
-
-### Arreglado
-- La prueba WCAG de Excel en tema claro fallaba 1 de cada 5 veces: axe medía durante la animación de entrada.
-
+- AI Academy (`#/ai-academy`, enlace en el menú «Otros cursos» y en la portada): catálogo de 20 cursos en 5
+  itinerarios, temario de cada curso con seguimiento por temas y las 8 lecciones de Fundamentos de IA: acertar su quiz habilita
+  «Marcar lección como completada», y la lección queda completada al pulsarlo. Sin APIs de pago ni XP. El progreso se guarda en el navegador y, con sesión, en
+  `/api/v1/course-state/aiacademy` (nuevo id en `COURSES`, sin tablas); el de la primera versión
+  (`pld:ai-academy:progress`) se migra solo. La zona se descarga al abrirla y no usa estilos en línea.
 - IA con NEXARO AI, Fase 4: «Preguntar al tutor IA» en el panel del asistente de cada lección (preguntar,
   pedir pista, explicar mi error y revisar mi código), solo si el servidor ofrece la IA y con sesión iniciada. El
   código solo viaja si se marca la casilla o se pide revisarlo; respuestas con Markdown seguro y la etiqueta «IA · no
@@ -38,6 +40,10 @@ cambios se agrupan por fecha de merge, con el número de pull request entre par�
   por defecto y validada al arrancar (URL sin credenciales ni ruta, host permitido, HTTPS fuera de la red local,
   token fuera de este equipo); cliente de servidor a servidor sin redirecciones, con tiempo de espera y tope de
   bytes; `GET /api/v1/ai/status` con sesión y el campo `ai` en `/health`. Sin interfaz ni rutas de generación todavía.
+- Rutas de aprendizaje (`#/rutas`, DEC-023): Python Developer, DAW Developer, Web Developer, Cybersecurity, AI Engineer y
+  Excel Professional. Cada una ordena cursos que ya existen, con objetivo, requisitos, criterio de cada paso y lo que falta
+  por publicar. El progreso es el de cada curso: no hay otro ni suma XP. Qué rutas sigues se guarda en el navegador y, con
+  sesión, en la cuenta (documento `paths`, sin tablas). Sustituye al prototipo del PR #229.
 - «Mi Carrera en IA» (`#/carrera`), Fase C del itinerario (DEC-012): resumen con la siguiente actividad
   (pausada si hay un examen o entrega de DAW a 7 días o menos), ruta de 8 módulos con sus unidades,
   32 competencias explicadas, proyectos y criterios, plan de 36 meses editable, objetivo económico solo en el
@@ -137,18 +143,57 @@ cambios se agrupan por fecha de merge, con el número de pull request entre par�
   (`docs/DEPLOY.md` §5).
 
 ### Corregido
+- Sincronización (PLD-003): un guardado sin `version` ya no sobrescribe un documento de progreso que
+  ya existe en la cuenta. El servidor responde 428 y lo registra (`pld.sync`); sin versión solo se puede
+  crear el documento. La web nunca sube sin versión: si no la conoce, lee y fusiona antes, y trata el 428
+  como un 409. Pruebas de concurrencia con PostgreSQL real (`STATE_TEST_DATABASE_URL`). Ver
+  `docs/SYNC_VERSIONING.md`.
+- Simulacros verificados (PLD-001): varios inicios a la vez de la misma cuenta ya no se saltan el límite diario
+  ni dejan dos simulacros abiertos. `start_exam` bloquea la fila del usuario antes de contar; prueba de
+  concurrencia con PostgreSQL en CI (`test_verified_concurrency.py`).
+- Cuentas compartidas (AUTH-02): si no se podía apartar el progreso de otra cuenta (almacenamiento del
+  navegador lleno), el fallo se ignoraba y la fusión subía ese progreso a la cuenta que entraba. Ahora el
+  cambio de dueño sale entero o no cambia nada, necesita menos espacio y, si aun así no cabe, la sesión no
+  se inicia y se explica por qué.
 - Curso de ciberseguridad: el progreso (semanas completadas y cuestionarios) solo vivía en el navegador y
   «Cerrar sesión» lo borraba sin copia en la cuenta, aunque el aviso decía que se subiría. Ahora es el
   documento `cybersecurity` de `/api/v1/course-state` (versión, 409, fusión al entrar, subida antes de
-  cerrar sesión y exportación RGPD). Cada semana guarda la fecha de su último cambio: al fusionar gana el
-  más reciente, así que desmarcar una semana en otro dispositivo no se deshace. El progreso guardado con la
+  cerrar sesión y exportación RGPD). Cada semana guarda la fecha de su último cambio: al fusionar gana
+  el más reciente, así que desmarcar una semana en otro dispositivo no se deshace. El progreso guardado con la
   versión anterior se lee y se sube al entrar.
+- Python en el navegador (PLD-004): un ejercicio ya no contamina los siguientes. Tras cada ejecución se
+  restauran los atributos de los módulos (`math.sqrt = …`), las clases y funciones de la biblioteca
+  estándar, `sys.path`, `sys.meta_path`, `sys.modules`, la carpeta, el entorno, `warnings`, `random` y
+  `decimal`; cada ejecución usa una carpeta temporal propia. Cuesta unos 8 ms por ejecución frente a los
+  ~2 s de reiniciar Pyodide; si no se puede restaurar, la página crea un Worker nuevo. Detalles y límites
+  en `docs/AISLAMIENTO_PYTHON.md`.
+- Navegación: un enlace cortado o mal codificado (`#/leccion/%E0`) dejaba la página en blanco en las lecciones, Teoría,
+  DAW, Excel y la Academia de programación; en las lecciones, además, la web no terminaba de arrancar y no recuperaba
+  la sesión. Ahora cada zona dice que no lo encuentra.
 - Excel profesional: en las preguntas de test la respuesta correcta era siempre la primera opción.
   Ahora las opciones se barajan con una semilla fija por pregunta.
+- Curso de ciberseguridad: la página de cada semana tenía dos títulos principales con el mismo `id` y el foco iba al del
+  curso. Ahora el título es el de la semana y es el que anuncia el lector de pantalla.
+- Límite de intentos por IP: opción `TRUST_CF_CONNECTING_IP` (desactivada por defecto) para usar la IP que
+  pone Cloudflare. Con la última de `X-Forwarded-For`, si es la de un proxy de Render, todos los visitantes
+  comparten 5 intentos por minuto. Cómo comprobarlo y activarlo, en `docs/DEPLOY.md`.
+- Certificado del PCAP: decía que las lecciones tenían «ejercicios corregidos» aunque se hubieran marcado a mano. Ahora dice
+  que están completadas, y la fecha de los certificados deja claro que es la de hoy («Generado el…»).
 - Excel profesional: «elige el resultado» muestra bien los errores (#¡DIV/0!) y los valores lógicos.
+- Pruebas del backend: las de límite de intentos fallaban a veces si el minuto cambiaba a mitad de la prueba.
+  Ahora usan un reloj parado (`limits_clock` en `conftest.py`); los límites no cambian.
+- Exportación de datos (RGPD): «Descargar mis datos» no incluía los derechos de acceso de la cuenta. Ahora están
+  todos, también los caducados.
+- Despliegue de Pages: `pages: write` e `id-token: write` solo los tiene el job que publica, no el que construye.
+- Lecciones completadas: si se completaba una mientras la cuenta se sincronizaba, desaparecía hasta volver a entrar; y si
+  el servidor fallaba en ese momento, el inicio de sesión daba error y no se reintentaba. Ahora se conserva lo cambiado
+  mientras tanto y el fallo se reintenta.
 - Excel profesional: contraste insuficiente del texto de los módulos «Próximamente» en tema claro.
 
 ### Cambiado
+- Dominio propio: la dirección pública pasa a ser `https://pythonlearningdashboard.com` (canonical, Open Graph, sitemap,
+  robots, enlaces de recuperación y CORS). La página de error y el aviso legal dejan de depender de la carpeta
+  `/python-learning-dashboard/`. Orden de activación y vuelta atrás en `docs/deployment/CUSTOM_DOMAIN_DEPLOYMENT.md`.
 - Seguridad (RT-004): la web ya no usa estilos en línea propios. Las barras de progreso pintan
   `data-meter="NN"` y `frontend/js/meters.js` lo pasa a `--value` con el CSSOM; los pocos `style="…"`
   fijos de `index.html` pasan a clases. La CSP publicada mantiene `'unsafe-inline'` en `style-src`

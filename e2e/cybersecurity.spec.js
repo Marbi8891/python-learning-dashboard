@@ -4,7 +4,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { test, expect, uniqueEmail } = require("./fixtures");
 
-const API = "http://127.0.0.1:8000";
+const API = "http://127.0.0.1:8012";
 const PASSWORD = "contraseña-segura";
 const course = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "frontend", "data", "cybersecurity", "course.json"), "utf8"));
 const dialog = (page) => page.locator("#account-dialog");
@@ -48,6 +48,8 @@ test("una semana completada sigue en la cuenta después de cerrar sesión y volv
   // Cerrar sesión sin conservar los datos: este navegador se queda sin el progreso…
   await page.locator("#account-button").click();
   await dialog(page).getByRole("button", { name: "Cerrar sesión" }).click();
+  // Cerrar sesión recarga la página: el aviso sale después de recargar, así que ya no hay navegación en curso
+  await expect(page.locator("#toast")).toContainText("Tus datos se han borrado de este navegador");
   await expect(page.locator("#account-label")).toHaveText("Iniciar sesión");
   expect(await page.evaluate(() => localStorage.getItem("pld:cybersecurity:v1"))).toBeNull();
 
@@ -72,4 +74,14 @@ test("el progreso guardado con la versión anterior (solo en el navegador) se su
   const saved = await savedDoc(request, headers);
   expect(saved.quiz["semana-01"].score).toBe(3);
   expect(saved.completed).toBeUndefined();
+});
+
+test("la página de una semana tiene un solo título principal, el suyo, y recibe el foco", async ({ page }) => {
+  await page.goto("/#/ciberseguridad");
+  await expect(page.locator("#cyber-view h1")).toHaveText(course.title);
+  await page.goto("/#/ciberseguridad/semana-02");
+  await expect(page.locator("#cyber-view h1")).toHaveCount(1);
+  await expect(page.locator("#cyber-view h1")).toHaveText(course.weeks[1].title);
+  await expect(page.locator("#cyber-view h1")).toBeFocused();
+  await expect(page.locator(".cyber-hero")).toContainText(course.title); // el curso sigue como contexto
 });
