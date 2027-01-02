@@ -2,7 +2,7 @@
 const { AxeBuilder } = require("@axe-core/playwright");
 const { test, expect, uniqueEmail } = require("./fixtures");
 
-const API = "http://127.0.0.1:8000";
+const API = "http://127.0.0.1:8012";
 const PASSWORD = "contraseña-segura";
 const step = (page, title) => page.locator(".path-step").filter({ has: page.getByRole("heading", { name: title }) });
 const card = (page, title) => page.locator(".path-card").filter({ has: page.getByRole("heading", { name: title }) });

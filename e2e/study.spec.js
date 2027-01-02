@@ -88,7 +88,7 @@ test("la preparación del PCAP se guarda en la cuenta y llega a otro dispositivo
 
 test("la web conserva el progreso guardado en la cuenta desde otro dispositivo", async ({ page, request }) => {
   // Otro cliente guarda su XP, racha y ruta en el objeto «app»; la web no debe borrarlo al guardar
-  const api = "http://127.0.0.1:8000";
+  const api = "http://127.0.0.1:8012";
   const email = uniqueEmail();
   const password = "contraseña-e2e-123";
   await request.post(`${api}/api/v1/auth/register`, {

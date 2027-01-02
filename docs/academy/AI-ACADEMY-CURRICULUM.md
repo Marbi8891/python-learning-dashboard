@@ -1,6 +1,6 @@
 # PLD AI Academy — Currículo completo
 
-**Versión:** 1.0 · **Estado:** propuesta curricular inicial · **Idioma:** español  
+**Versión:** 1.0 · **Estado:** propuesta curricular inicial · **Idioma:** español
 **Ruta principal:** Fundamentos → Aplicación → Desarrollo → Especialización → Proyecto final
 
 ## Propósito
@@ -61,7 +61,7 @@ Cada lección debe incluir: objetivos de aprendizaje medibles; explicación; eje
 - 01.7 IA estrecha, sistemas generales y conceptos que no deben confundirse
 - 01.8 Casos de uso y selección de problemas
 
-**Práctica:** mapa de soluciones de IA para una empresa ficticia.  
+**Práctica:** mapa de soluciones de IA para una empresa ficticia.
 **Evaluación:** test conceptual + clasificación de casos.
 
 ## 02. Datos y pensamiento computacional para IA (8 h)
@@ -74,7 +74,7 @@ Cada lección debe incluir: objetivos de aprendizaje medibles; explicación; eje
 - 02.7 Diseño de un problema medible
 - 02.8 Preparación de un conjunto de datos sencillo
 
-**Práctica:** detectar problemas en un dataset.  
+**Práctica:** detectar problemas en un dataset.
 **Proyecto corto:** definir problema, datos, métrica y riesgos.
 
 ## 03. IA Generativa y modelos de lenguaje (8 h)
@@ -101,7 +101,7 @@ Cada lección debe incluir: objetivos de aprendizaje medibles; explicación; eje
 - 04.9 Prompts para programación y depuración
 - 04.10 Evaluación, versionado y mejora de prompts
 
-**Laboratorio:** construir una biblioteca de 20 prompts con casos de prueba.  
+**Laboratorio:** construir una biblioteca de 20 prompts con casos de prueba.
 **Evaluación:** comparar prompt inicial y versión optimizada con rúbrica.
 
 ## 05. Herramientas y productividad con IA (14 h)
@@ -490,4 +490,3 @@ Cada curso debe registrar: versión, responsable/editor, fecha de revisión, fue
 8. Implementar evaluación final y certificado interno.
 9. Añadir analytics de aprendizaje.
 10. Diseñar integración de proveedor IA con configuración, límites, privacidad y trazabilidad.
-

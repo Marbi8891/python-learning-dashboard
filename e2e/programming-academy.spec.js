@@ -6,7 +6,7 @@ const path = require("node:path");
 const AxeBuilder = require("@axe-core/playwright").default;
 const { test, expect, uniqueEmail } = require("./fixtures");
 
-const API = "http://127.0.0.1:8000";
+const API = "http://127.0.0.1:8012";
 const PASSWORD = "contraseña-segura";
 const catalog = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "frontend", "data", "academia", "programming.json"), "utf8"));
 const foundations = catalog.modules.find((m) => m.id === "fs-fundamentos");

@@ -1,3 +1,4 @@
+
 # Calidad en cada push y pull request:
 #   backend: lint, formato, tests con cobertura del 100 % y migraciones en PostgreSQL
 #   cursos: el temario de los cursos de DAW, con cada respuesta comprobada
@@ -9,7 +10,6 @@ on:
     branches: [main]
   pull_request:
 
-# El token de GitHub solo puede leer el repositorio
 permissions:
   contents: read
 
@@ -31,7 +31,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          persist-credentials: false  # el token no se queda en .git/config al instalar dependencias
+          persist-credentials: false
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
@@ -52,15 +52,13 @@ jobs:
         run: python ../scripts/curriculum/build_curriculum.py --check
       - name: Catálogo de itinerarios profesionales al día y válido
         run: python ../scripts/career/build_career.py --check
+      - name: Datos ficticios del modo demostración al día y válidos
+        run: python ../scripts/demo/build_demo.py --check
       - name: Catálogo de la Academia de programación al día, válido y sin ids publicados perdidos
         env:
           BASE_REF: ${{ github.base_ref || 'main' }}
         run: |
-          # El registro de ids de la rama base: un PR no puede quitar un id del registro y del catálogo a la vez.
-          # Si la rama base aún no tiene registro (primera publicación), se compara con uno vacío.
           git fetch --no-tags --depth=1 origin "$BASE_REF"
-          # Solo un registro que no existe en la base cuenta como vacío. ls-tree lista la ruta si existe y falla
-          # (y con él el paso, bash -e) si no puede leer el árbol; git show también falla si no lee el objeto.
           listed=$(git ls-tree --name-only FETCH_HEAD scripts/academy/ids.lock.json)
           if [ -n "$listed" ]; then
             git show "FETCH_HEAD:scripts/academy/ids.lock.json" > "$RUNNER_TEMP/base-lock.json"
@@ -94,7 +92,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          persist-credentials: false  # el token no se queda en .git/config al instalar dependencias
+          persist-credentials: false
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
@@ -123,8 +121,6 @@ jobs:
           path: playwright-report/
           retention-days: 7
 
-  # Safari/WebKit (EVO-13): prueba de humo de la navegación, la portada y la cuenta (registro,
-  # cierre de sesión y cookies) en el motor de Safari. El resto de las e2e corre en Chromium (job e2e).
   webkit:
     runs-on: ubuntu-latest
     steps:
@@ -157,7 +153,6 @@ jobs:
           path: playwright-report/
           retention-days: 7
 
-  # Cursos de DAW: cada respuesta se comprueba ejecutando el código de verdad (SQLite, Node, Java y Python)
   cursos:
     runs-on: ubuntu-latest
     steps:

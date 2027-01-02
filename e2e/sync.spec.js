@@ -2,7 +2,7 @@
 // lo que la cuenta ya tenía (de otro dispositivo). Solo sube después de fusionar bien.
 const { test, expect, uniqueEmail } = require("./fixtures");
 
-const API = "http://127.0.0.1:8000";
+const API = "http://127.0.0.1:8012";
 const PASSWORD = "contraseña-segura";
 
 async function account(request) {

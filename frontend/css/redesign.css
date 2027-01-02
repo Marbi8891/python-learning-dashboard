@@ -743,3 +743,35 @@ a { text-decoration-thickness: 1px; }
 @media (prefers-reduced-motion: reduce) {
   .site-nav a, .btn, .cyber-week { transition: none; }
 }
+
+/* PCAP: distribuir el espacio vertical del sidebar sin ocultar navegación */
+@media (min-width: 901px) {
+  body[data-zone="pcap"] .sidebar {
+    overflow: hidden;
+  }
+
+  body[data-zone="pcap"] .sidebar__header {
+    flex: 0 0 auto;
+    min-height: 0;
+  }
+
+  body[data-zone="pcap"] .site-nav {
+    max-height: 320px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+
+  body[data-zone="pcap"] .path {
+    flex: 1 1 auto;
+    min-height: 120px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+
+  body[data-zone="pcap"] .stats-card,
+  body[data-zone="pcap"] .sidebar__footer {
+    flex: 0 0 auto;
+  }
+}

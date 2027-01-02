@@ -1,3 +1,4 @@
+from pathlib import Path
 """Las migraciones crean el esquema completo, coinciden con los modelos
 y se aplican sobre una base de datos que ya tiene datos.
 
@@ -22,7 +23,7 @@ def migration_db(tmp_path, monkeypatch):
     url = os.environ.get("MIGRATION_TEST_DATABASE_URL") or f"sqlite:///{tmp_path / 'm.db'}"
     url = Settings.use_psycopg_driver(url)
     monkeypatch.setattr(get_settings(), "database_url", url)
-    config = Config("alembic.ini")
+    config = Config(str(Path(__file__).resolve().parents[1] / "alembic.ini"))
     command.downgrade(config, "base")  # parte siempre de una base vacía
     yield config, url
     command.downgrade(config, "base")

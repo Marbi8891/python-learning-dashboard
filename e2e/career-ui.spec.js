@@ -4,7 +4,7 @@
 const AxeBuilder = require("@axe-core/playwright").default;
 const { test, expect, uniqueEmail } = require("./fixtures");
 
-const API = "http://127.0.0.1:8000";
+const API = "http://127.0.0.1:8012";
 const PASSWORD = "contraseña-segura";
 const FINANCE_KEY = "pld:career-finance";
 const SECTIONS = ["resumen", "ruta", "competencias", "proyectos", "plan", "objetivo", "preparacion"];

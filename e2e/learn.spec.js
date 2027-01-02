@@ -3,7 +3,7 @@
 const AxeBuilder = require("@axe-core/playwright").default;
 const { test, expect, uniqueEmail } = require("./fixtures");
 
-const API = "http://127.0.0.1:8000";
+const API = "http://127.0.0.1:8012";
 
 /** Empieza una sesión con ejercicios concretos (los mismos módulos que usa la app). */
 async function startSession(page, options) {

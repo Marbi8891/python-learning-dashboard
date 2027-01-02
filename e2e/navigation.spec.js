@@ -232,13 +232,21 @@ test("copiar y «Abrir en PyCharm» muestran la guía y la descarga", async ({ p
   await page.getByRole("button", { name: "Copiar al portapapeles" }).click();
   await expect(page.locator("#toast")).toHaveText("Código copiado al portapapeles");
   expect(await clipboard.writes()).toEqual([code]);
-  if (clipboard.read) expect(await clipboard.read()).toBe(code); // lo que hay de verdad en el portapapeles
+  if (clipboard.read) {
+    const clipboardText = (await clipboard.read()).replace(/\r\n?/g, "\n");
+    const expectedText = code.replace(/\r\n?/g, "\n");
+    expect(clipboardText).toBe(expectedText);
+  }
 
   // «Abrir en PyCharm»: vuelve a copiar el ejemplo y enseña la guía con la descarga
   await page.getByRole("button", { name: "Abrir en PyCharm" }).click();
   await expect(page.locator("#pycharm-hint")).toBeVisible();
   expect(await clipboard.writes()).toEqual([code, code]);
-  if (clipboard.read) expect(await clipboard.read()).toBe(code);
+  if (clipboard.read) {
+    const clipboardText = (await clipboard.read()).replace(/\r\n?/g, "\n");
+    const expectedText = code.replace(/\r\n?/g, "\n");
+    expect(clipboardText).toBe(expectedText);
+  }
   await expect(page.locator("#toast")).not.toContainText("No se pudo copiar");
 
   const download = page.waitForEvent("download");

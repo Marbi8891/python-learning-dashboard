@@ -1,3 +1,4 @@
+
 # Pruebas
 
 Los comandos se ejecutan desde la raíz del repositorio, salvo que se indique otra carpeta.
@@ -29,6 +30,7 @@ Las e2e arrancan solas el frontend (`e2e/serve_frontend.py`, un `http.server` co
 | Cursos de DAW | `python scripts/courses/<curso>_course.py --check` (`sql`, `js`, `java`, `entornos`, `marcas`, `programacion`) | Cada respuesta de código se ejecuta (SQLite, Node, Java y Python) |
 | Coherencia de los cursos de DAW | `cd backend && python -m pytest -q tests/test_daw_courses.py` | Ids estables (`scripts/courses/ids.lock.json`), contenidos vacíos, preguntas repetidas, referencias a unidades, lecciones, módulos y RA, enlaces y soluciones |
 | Itinerarios profesionales | `python scripts/career/build_career.py --check` | Catálogo de `frontend/data/career/` al día y válido (referencias, prerrequisitos sin ciclos, ids registrados); las pruebas del validador están en `test_career_catalog.py` |
+| Datos de la demo | `python scripts/demo/build_demo.py --check` | `frontend/data/demo/alex.json` al día y con ids que existen en el temario (las pruebas están en `tests/unit/demo-data.test.mjs` y `e2e/demo.spec.js`) |
 | Academia de programación | `python scripts/academy/build_academy.py --check` | Catálogo `frontend/data/academia/programming.json` al día y válido (ids registrados en `scripts/academy/ids.lock.json`, prerrequisitos sin ciclos, recursos https con licencia, preguntas, proyectos con requisitos y rúbrica, competencias evaluables); pruebas del validador en `test_academy_catalog.py`, del progreso en `tests/unit/academy-data.test.mjs` y de las vistas en `e2e/programming-academy.spec.js` |
 | Recursos de DAW | `python scripts/resources/build_resources.py --check` | Catálogo de recursos al día y válido (ids, módulos, lecciones, URL, licencias); las pruebas están en `test_resources.py` |
 | Frontend | `npm run test:unit` | Lógica del aprendizaje (dominio, confianza, retención), repaso espaciado común, recomendación, planificador, panel y Markdown seguro. También el aislamiento entre ejecuciones con el Pyodide real (`runner-isolation-pyodide.test.mjs`, PLD-004) |
@@ -86,6 +88,7 @@ Sin ella, fallan las e2e que ejecutan Python. Si cambias la versión, cámbiala 
 | Rutas de aprendizaje (`frontend/js/paths/*`) o publicar lecciones de un curso que use una ruta | `npm run test:unit` (`paths-data.test.mjs`: cada paso lleva a contenido real) y `npx playwright test e2e/learning-paths.spec.js` |
 | `scripts/courses/course_builder.py` | Lo de `scripts/courses/**` y `python -m unittest discover -s scripts/courses/tests` |
 | `backend/**` | Lint, formato y pytest con cobertura |
+| Modo demo, laboratorio o centro de cursos (`frontend/js/demo/**`, `lab/**`, `hub/**`, `scripts/demo/**`) | `python scripts/demo/build_demo.py --check`, `npm run test:unit` y `npx playwright test e2e/demo.spec.js` ([`DEMO-TESTING.md`](DEMO-TESTING.md)) |
 | `scripts/resources/**` | `python scripts/resources/build_resources.py --check` y `cd backend && python -m pytest -q tests/test_resources.py` |
 | `scripts/career/**` | `python scripts/career/build_career.py` y después `--check`; `cd backend && python -m pytest -q tests/test_career_catalog.py` |
 | `frontend/js/career/*` | `npm run test:unit` y `npx playwright test e2e/career.spec.js` |

@@ -1,7 +1,7 @@
 // Seguridad del frontend: CSP sin bloqueos, datos manipulados, cierre de sesión y marcos.
 const { test, expect, uniqueEmail, openLesson } = require("./fixtures");
 
-const API = "http://127.0.0.1:8000";
+const API = "http://127.0.0.1:8012";
 
 test("la web no usa estilos en línea propios: funciona con style-src sin 'unsafe-inline' (RT-004)", async ({ page }) => {
   // La CSP publicada sigue con 'unsafe-inline' solo porque el botón de Google (GSI) inyecta <style> y

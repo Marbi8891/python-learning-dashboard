@@ -47,7 +47,7 @@ def test_the_rest_of_the_page_is_untouched():
     published = production_csp.production_html(source)
     removed = sum(len(" " + origin) for origin in production_csp.DEV_ORIGINS)
     assert len(source) - len(published) == removed
-    assert source.replace(" http://127.0.0.1:8000 http://localhost:8000", "") == published
+    assert source.replace(" http://127.0.0.1:8012 http://localhost:8012", "") == published
 
 
 def test_rejects_insecure_origins_or_a_missing_policy():
@@ -56,7 +56,7 @@ def test_rejects_insecure_origins_or_a_missing_policy():
         production_csp.production_html(meta.format("connect-src 'self' http://evil.example"))
     with pytest.raises(ValueError, match="no hay"):
         production_csp.production_html("<html></html>")
-    assert production_csp.production_policy("img-src http://localhost:8000; ") == "img-src"
+    assert production_csp.production_policy("img-src http://localhost:8012; ") == "img-src"
 
 
 def test_command_line_checks_and_rewrites_a_copy(tmp_path, monkeypatch, capsys):
@@ -68,7 +68,7 @@ def test_command_line_checks_and_rewrites_a_copy(tmp_path, monkeypatch, capsys):
 
     monkeypatch.setattr(sys, "argv", ["production_csp", "--check", str(site)])
     assert production_csp.main() == 0
-    assert "http://localhost:8000" in (site / "index.html").read_text(encoding="utf-8")
+    assert "http://localhost:8012" in (site / "index.html").read_text(encoding="utf-8")
 
     monkeypatch.setattr(sys, "argv", ["production_csp", str(site)])
     assert production_csp.main() == 0

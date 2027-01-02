@@ -1,7 +1,7 @@
 // Lecciones completadas (/api/v1/progress/import): lo que cambia mientras la cuenta responde no se pierde.
 const { test, expect, uniqueEmail } = require("./fixtures");
 
-const API = "http://127.0.0.1:8000";
+const API = "http://127.0.0.1:8012";
 const PASSWORD = "contraseña-segura";
 
 async function account(request) {

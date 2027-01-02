@@ -1,3 +1,4 @@
+
 # Cambios
 
 Los cambios importantes del proyecto, del más reciente al más antiguo. El formato sigue
@@ -9,6 +10,15 @@ cambios se agrupan por fecha de merge, con el número de pull request entre par�
 ## [Sin publicar]
 
 ### Añadido
+- Demo Edition ([docs/DEMO-EDITION.md](docs/DEMO-EDITION.md)): modo demostración sin registro con `?demo=1` como
+  Alex Developer, un alumno ficticio (XP, nivel, 7 logros, racha, lecciones hechas y pendientes, actividad). Los datos
+  salen de `scripts/demo/build_demo.py` (`--check` en CI), se guardan solo en la pestaña (`sessionStorage`, prefijo
+  `pld:demo:`) y no se llama al servidor; una franja fija avisa de que son ficticios, con Reiniciar y Salir.
+- Laboratorio de Python (`#/laboratorio`): editor con resaltado de sintaxis, ejecución real en el Web Worker de
+  Pyodide, consola con errores explicados, Detener, Restablecer, ejemplos y 14 ejercicios del temario con sus pruebas.
+- Centro de aprendizaje (`#/cursos`): los siete cursos principales con su progreso, la siguiente lección y la lista
+  de lecciones. «Todos los cursos» está en el menú lateral y el laboratorio se abre desde Practicar y desde Cursos.
+- Panel: «Tiempo estimado» (15 min por tarea del plan diario hecha en 30 días); la web sigue sin medir el tiempo real.
 - AI Academy (`#/ai-academy`, enlace en el menú «Otros cursos» y en la portada): catálogo de 20 cursos en 5
   itinerarios, temario de cada curso con seguimiento por temas y las 8 lecciones de Fundamentos de IA: acertar su quiz habilita
   «Marcar lección como completada», y la lección queda completada al pulsarlo. Sin APIs de pago ni XP. El progreso se guarda en el navegador y, con sesión, en
@@ -148,8 +158,8 @@ cambios se agrupan por fecha de merge, con el número de pull request entre par�
 - Curso de ciberseguridad: el progreso (semanas completadas y cuestionarios) solo vivía en el navegador y
   «Cerrar sesión» lo borraba sin copia en la cuenta, aunque el aviso decía que se subiría. Ahora es el
   documento `cybersecurity` de `/api/v1/course-state` (versión, 409, fusión al entrar, subida antes de
-  cerrar sesión y exportación RGPD). Cada semana guarda la fecha de su último cambio: al fusionar gana el
-  más reciente, así que desmarcar una semana en otro dispositivo no se deshace. El progreso guardado con la
+  cerrar sesión y exportación RGPD). Cada semana guarda la fecha de su último cambio: al fusionar gana
+  el más reciente, así que desmarcar una semana en otro dispositivo no se deshace. El progreso guardado con la
   versión anterior se lee y se sube al entrar.
 - Python en el navegador (PLD-004): un ejercicio ya no contamina los siguientes. Tras cada ejecución se
   restauran los atributos de los módulos (`math.sqrt = …`), las clases y funciones de la biblioteca

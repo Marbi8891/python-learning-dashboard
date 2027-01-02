@@ -14,7 +14,7 @@ const { test, expect, uniqueEmail } = require("./fixtures");
 const CASES = JSON.parse(readFileSync(path.join(__dirname, "..", "tests", "fixtures", "excel", "reference-cases.json"), "utf8")).cases;
 const ENGINE = pathToFileURL(path.join(__dirname, "..", "frontend", "js", "excel", "formula", "index.js")).href;
 
-const API = "http://127.0.0.1:8000";
+const API = "http://127.0.0.1:8012";
 
 test("el progreso de Excel profesional se fusiona con la cuenta en los dos sentidos", async ({ page, request }) => {
   const email = uniqueEmail();
@@ -244,6 +244,8 @@ for (const colorScheme of ["light", "dark"]) {
       await page.goto(route);
       await expect(page.locator("#excel-view h1")).toBeVisible();
       await expect(page.locator("#excel-view [data-xl-question]").first().or(page.locator("#xl-path-title"))).toBeVisible();
+      // axe mezcla los colores de un texto que aún está apareciendo (opacidad de la animación de entrada)
+      await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running"));
       const results = await new AxeBuilder({ page }).include("#excel-view").withTags(WCAG).analyze();
       expect(results.violations, route).toEqual([]);
     }

@@ -1,7 +1,7 @@
 # Marca y uso de la denominación Python
 
-**Estado:** decisión provisional, 5 de noviembre de 2026.  
-**Alcance:** repositorio público, portfolio y posible evolución a SaaS.  
+**Estado:** decisión provisional, 5 de noviembre de 2026.
+**Alcance:** repositorio público, portfolio y posible evolución a SaaS.
 **Nota:** este documento es una guía de trabajo, no asesoramiento jurídico.
 
 ## Decisión provisional

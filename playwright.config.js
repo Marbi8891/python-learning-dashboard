@@ -33,7 +33,7 @@ module.exports = defineConfig({
     {
       command: "python ../e2e/start_backend.py",
       cwd: "backend",
-      url: "http://127.0.0.1:8000/api/health",
+      url: "http://127.0.0.1:8012/api/health",
       reuseExistingServer: !process.env.CI,
       timeout: 60_000,
     },

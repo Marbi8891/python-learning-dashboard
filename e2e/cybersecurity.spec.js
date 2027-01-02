@@ -4,7 +4,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { test, expect, uniqueEmail } = require("./fixtures");
 
-const API = "http://127.0.0.1:8000";
+const API = "http://127.0.0.1:8012";
 const PASSWORD = "contraseña-segura";
 const course = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "frontend", "data", "cybersecurity", "course.json"), "utf8"));
 const dialog = (page) => page.locator("#account-dialog");
